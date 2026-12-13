@@ -1,6 +1,6 @@
 """mart_buy_potions_exec
 
-Executable purchase while standing in front of a Mart clerk (Pewter/Viridian layout: stand at (2,5), clerk to the LEFT). Args: dir (default LEFT), item_index (0-based row in the BUY list; POTION is 1 in Pewter), qty (default 1). Talks to the clerk, picks BUY, moves to the item, raises the quantity with UP, confirms YES, then B-exits all menus.
+Buy potions at a Mart. Verified layout for Pewter Mart: stand at (2,5), face LEFT, then A to open BUY. POTION is the 2nd item (DOWN). Set quantity with UP, then confirm A, A, A. Back out with B, or DOWN DOWN A to QUIT. Exit by walking to (3,7) or (4,7), then pressing DOWN. The agent did all of this manually in about 10 steps; prefer the skill.
 
 effectiveness: medium
 """

@@ -1,6 +1,6 @@
 """pokecenter_heal
 
-Full Pokecenter heal: walk to the counter (3,3), face UP, talk to the nurse, choose HEAL and finish the dialog. Use it instead of manual A presses, which took 8 steps in Pewter.
+Pokecenter heal. The agent skipped this skill and healed manually in about 6 steps at Pewter. Prefer running this, or pokecenter_heal_from_door, to save steps. Nurse is reached from (3,3) facing UP.
 
 effectiveness: medium
 """

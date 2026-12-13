@@ -1,6 +1,6 @@
 """exit_building_via_mat
 
-Call this after standing on a building's exit mat (e.g., after nav_to to Pokecenter (3,7) or Gym (4,13)). Presses the exit direction (default DOWN) up to 3 times until the map changes. Returns the new location and position. Arg: direction (optional, default 'DOWN').
+Exit a building: nav_to the exit mat at (3,7) or (4,7) in standard buildings, then press DOWN to warp out. If an NPC is standing on one mat, use the other. Confirmed repeatedly at the Pewter Pokecenter and Mart.
 
 effectiveness: high
 """

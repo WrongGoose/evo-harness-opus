@@ -1,3 +1,3 @@
 # Current goal: deliver OAK's PARCEL
 
-Current goal: Boulder Badge obtained (Brock beaten, Squirtle Lv13). Next: go east from Pewter via Route 3, then Mt. Moon, to reach Cerulean City and challenge the Cerulean Gym (Misty, Water type). Heal at the Pokecenter before Mt. Moon.
+Current goal: the parcel is long delivered and the agent is past Pewter. Travel east along Route 3 to Mt. Moon, beating trainers and using POTIONs, and heal at the Pewter Pokecenter if needed.

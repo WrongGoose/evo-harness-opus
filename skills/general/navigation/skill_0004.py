@@ -1,8 +1,8 @@
 """cross_map_edge
 
-Crosses a map edge. Not used recently, because nav_to/nav_to_robust with exit_dir now covers this (verified: Route1 (10,35) + DOWN leads to Pallet Town (10,0)).
+Cross a map edge: stand on the edge tile and press toward it. Verified at Route3 (0,9) → LEFT → Pewter, and at Pewter (39,18) → RIGHT → Route3.
 
-effectiveness: medium
+effectiveness: high
 """
 d = str(args.get('direction', 'UP')).upper()
 tries = int(args.get('tries', 3))
