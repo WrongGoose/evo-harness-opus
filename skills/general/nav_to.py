@@ -1,8 +1,8 @@
 """BFS navigate to coords
 
-args x,y. BFS over get_map_data grid (walkable . ~ D I and warps), presses one direction per step, replans each step. Stops on arrival, map change, or stuck. Target may be a warp/door tile.
+args x,y. BFS over the get_map_data grid (walkable . ~ D I and warps). Presses one direction per step and replans each step. Stops on arrival, when the map changes, or when stuck. Verified: RedsHouse2f stairs (7,1), RedsHouse1f door mat (3,7), and Pallet Town north (it reports 'stuck' when Oak's scripted event interrupts, which is expected). Door mats at a map edge need one extra press in the exit direction after arriving.
 
-effectiveness: medium
+effectiveness: high
 """
 from collections import deque
 tx,ty=args.get('x'),args.get('y')
