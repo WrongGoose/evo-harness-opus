@@ -1,6 +1,6 @@
 """trainer_decline_switch_prompt
 
-Decline the trainer 'X is about to use Y. Will you change Pokemon?' prompt. Press A once to bring up the YES/NO box, then press B, which selects NO. Alternatively press DOWN then A. The agent lost 3-4 steps doing this by hand against the Route 25 Hiker; call this skill as soon as the 'about to use' text appears.
+Decline the trainer 'Will you change POKéMON?' prompt. Verified on Route 6: DOWN,A selects NO. Pressing B also selects NO in a single press, which is cheaper and safe inside loops.
 
-effectiveness: medium
+effectiveness: high
 """

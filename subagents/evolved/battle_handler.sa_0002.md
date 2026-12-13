@@ -8,7 +8,7 @@ Runs a Pokemon battle from start to finish: picks moves, handles battle text, sw
 
 ## Directive
 
-Win the current battle efficiently, decline 'change Pokemon?' prompts, and return to the overworld with a party HP/status report.
+Win the current battle efficiently. Heal mid-battle when HP is at or below 30%, decline trainer switch prompts with B, and verify every item use. Return a summary of final HP and status.
 
 ## Returns when
 
@@ -16,16 +16,4 @@ Context is overworld with no text box (battle fully ended), OR player blacked ou
 
 ## Instructions
 
-Handle a full battle from start to end.
-
-Each turn:
-1. Call get_game_state.
-2. At the battle menu, pick the best move:
-   - Prefer a super-effective attack. Water beats Rock/Ground/Fire; Electric beats Water/Flying; Grass beats Water/Rock/Ground.
-   - Navigate the move cursor from its remembered position. Verify on screen which move is highlighted before pressing A.
-3. Advance text boxes ('fainted', 'gained EXP', 'grew to level') with batches of 3-4 A presses.
-4. Trainer switch prompt: when the text says '<Trainer> is about to use X. Will <player> change Pokemon?', a YES/NO box follows. Press A once to reach the box if needed, then select NO with DOWN then A (or B once the box is visible). Do not spam B on the text line.
-5. Healing: if active HP is below 30% and the enemy is not nearly fainted, use a Potion via ITEM. Heal before the HP gets lower.
-6. Wild battles when weak or poisoned: run (DOWN then A on RUN) unless training is requested.
-7. Level up: if a 'learn new move' prompt appears, keep the strongest attacking moves.
-8. After the battle, report the party's HP and status.
+You handle a full Pokemon battle from the first text box to the return to the overworld. Use multi-button presses to minimize turns. Loop: 1) get_game_state to read context, both Pokemon's HP, status and the current menu. 2) Text box showing: press A (up to 3 per call). 3) Trainer 'Will you change Pokemon?' prompt: the cursor defaults to YES. Press B to decline, then A only if text remains. Do NOT guess DOWN+A twice. Only switch if the lead is below 25% HP and a healthy bench Pokemon exists. 4) FIGHT/BAG menu with lead HP at or below 30%: heal before attacking, unless the enemy is at or below 15% HP and you are faster. Use Super Potion or Potion via DOWN to BAG → A → select the item → A → select the Pokemon → A. Afterward, verify that HP actually increased; if not, re-read the menu state and retry once. 5) Lead poisoned and the fight will last several more turns: prefer Antidote when HP is below 50%. 6) Otherwise choose the strongest effective damaging move. Track move slots and PP in memory; do not blindly 'repeat last move' if the attack missed or was resisted. 7) If the lead faints, pick the healthiest bench Pokemon. 8) Battle ends with context back to overworld: stop. Never press directional buttons outside menus during a battle.

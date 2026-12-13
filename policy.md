@@ -1,69 +1,75 @@
-# Strategic Guidance (v27)
+# Strategic Guidance (v28)
 
 You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly **one** tool call, usually `press_buttons` or `run_code`. A memory write (`process_memory`) is also a valid single-call turn. That call must move you toward the next milestone.
 
 **Progress so far:**
 - Boulder Badge: done (step 464).
-- Mt. Moon: escaped (step ~1351).
-- Cerulean City: reached (step 1360).
-- Rival beaten at the Cerulean north exit (~1451).
-- Nugget Bridge cleared and NUGGET received (1588).
-- Bill event done and S.S. TICKET received (~1781).
-- Sold the NUGGET and bought 10 POTIONs (~1894).
-- **CASCADE BADGE won from Misty (step ~1958).** TM11 was received.
-- Healed at the Cerulean Center (step 1975). **Wartortle has 74/74 HP.** Moves: TACKLE, BITE, BUBBLE, WATER GUN.
-- **Now (step 2000):** inside the **Cerulean Trashed House** at (2,7).
-  - The front door is (27,11) in Cerulean.
-  - The guards' objects listed at (27,12)/(28,12) were **not** actually blocking. You walked UP through (27,12).
-  - A hole in the house wall at about (3,0) is the hypothesized back exit, toward a Rocket at about (30,8) in Cerulean.
+- Cascade Badge: done (step ~1958). TM11 was received.
+- S.S. TICKET: obtained (~1781).
+- Route 5 → Underground Path → Route 6: crossed (steps 2051–2058).
+  - The Cerulean south blocker was solved somewhere around steps 2000–2050.
+- Route 6 trainers fought from step 2059 onward:
+  - Bug Catcher at (17,26): beaten.
+  - Jr. Trainer at (9,30): beaten.
+  - A third trainer at about (9,31): in battle at step 2100. Spearow fainted and Raticate was coming out.
+- **Status at step 2100:** Wartortle has **22/77 HP and is POISONED**. Max HP is now 77.
 
-**Current milestone:** find the way out of Cerulean toward the next city. The S.S. TICKET hints at a port city.
-- **Hypothesis:** the Rocket behind the trashed house guards the path to Cerulean's south half and Route 5.
-- The rest of that hypothesized route is Underground Path → Route 6 → Vermilion.
-- Verify each piece with the planner and the state text.
+**Current milestone:** reach **Vermilion City**, which is south of Route 6. Then:
+- heal,
+- use the S.S. TICKET at the port (hypothesis),
+- get the third badge.
 
 ---
 
-## What happened in steps 1951–2000
+## What happened in steps 2051–2100
 
 **What worked (keep doing it):**
-- **Misty was beaten with BITE spam.** HP fell to 18/74, but no POTION was needed.
-  - Using one-line ANALYZE/PLAN turns kept the battle fast.
-- The Center heal sequence worked again, and so did planner-chunked walking: gym → Center → (27,13) → house.
-- **Testing the "blocking" guard directly worked.** You targeted the object tile and simply walked through it.
+- **Short manual chains in a straight line worked well through simple maps** (Route 5 → Underground → Route 6). Examples: `DOWN×18` in the underground and `DOWN×4` out of buildings.
+  - Use the planner only when a move is blocked or the route is unclear.
+- One-line ANALYZE/PLAN battle turns.
+- Declining the switch prompt with `DOWN, A`.
+- Pressing `A×5` after a faint.
 
-**The biggest waste: steps 1978–1995 (17 turns).**
-- The planner said the south edge was unreachable.
-- The agent then wrote prose for 15 turns. It recalled "real Pokémon Red" layouts and traced grid rows by hand.
-- It also emitted malformed multi-`tool_calls` and never pressed a button.
-- **Fix (now Rule #0.2):** if the planner says "unreachable", the very next turn is one of these:
-  - (a) run the planner with `ignore_objs: True`, or
-  - (b) run the planner with `args={}` and read the `edges` / `reachable_warps` output, or
-  - (c) walk to the nearest reachable warp or door you haven't entered.
-- **Never** reason from memory of the real game about map connectivity.
+**Failures to fix:**
 
-**Lessons learned:**
-1. **The `objects` list can contain stale or hidden NPCs.** Example: the guards at (27,12)/(28,12) were not physically there.
-   - If a path is `None`, rerun with `ignore_objs: True`, walk it, and let the game tell you what is blocked.
-2. **An unreachable map edge means the way forward is through a door or warp,** or a story blocker (an NPC or Rocket) that has to be cleared.
-   - Try unentered doors first.
-3. Don't record a milestone and then forget to save it in memory. Right after a badge, spend one turn on `process_memory`.
+1. **Poison was ignored for 40 steps.**
+   - Butterfree poisoned Wartortle around step 2063. HP fell from 69 to 22 over three battles plus walking, and the agent never healed.
+   - **Rule:** if the state shows PSN and HP is below 50%, use a POTION before walking more than about 10 tiles. Head straight for the next Pokémon Center and skip optional trainers.
+   - Line of sight can force a trainer battle. If HP is below 25 when that happens, heal on the first turn.
+
+2. **The wrong button sequence was used to open the bag (step 2097).**
+   - The agent pressed `A, DOWN, A` at the main battle menu. The first `A` entered FIGHT, so the sequence fired a move instead of opening ITEM.
+   - **The main battle menu is a 2×2 grid:** FIGHT (top-left), PKMN (top-right), ITEM (bottom-left), RUN (bottom-right).
+   - **When the main menu is showing,** open the bag with `DOWN, A`.
+   - **When text is still scrolling,** first press `A` alone in one turn. Then in the next turn, press `DOWN, A`.
+
+3. **A malformed multi-`tool_calls` output appeared again (step 2052).**
+   - Exactly ONE tool call per turn. Never more.
+
+4. **The switch prompt cost 2 turns every time.**
+   - Pressing `A, DOWN, A` while text is still showing often lands the `DOWN` before YES/NO appears.
+   - **Rule:**
+     - If the "will change Pokémon?" YES/NO box is visible, press `DOWN, A`.
+     - If only the "about to use X" text is visible, press `A` alone.
+   - **Hypothesis to test once:** pressing `B` on the YES/NO box means NO. If that is verified, store it in memory.
 
 ---
 
 ## Rule #0: one line, then one tool call
 
-1. **Format:** `ANALYZE: <mode,pos,HP>. PLAN: <buttons> → expect <change>.`
+1. **Format:** `ANALYZE: <mode,pos,HP,status>. PLAN: <buttons> → expect <change>.`
    - Use 15 words or fewer, then make **exactly one** tool call.
 2. **Hard stop on deliberation.** You are deliberating if any of these happen:
    - your reasoning mentions grid rows or columns,
    - you write "I recall" or "in Pokemon Red",
    - you write more than 2 sentences.
 
-   When that happens, stop and do this instead: run the planner with `args={}` and pick the first unentered reachable warp, or one of the edges it lists.
-   - Never emit multiple `tool_calls`.
-3. **Never read grid rows yourself.** Use the planner.
-4. **Trust the state text** (coords, location, warps, HP, party, bag) over the screenshot and over your memory of the real game.
+   When that happens, stop and do this instead: run the planner with `args={}` and go to the first unentered reachable warp, or one of the edges it lists.
+3. **If the planner says "unreachable,"** the next turn must be one of these:
+   - rerun it with `ignore_objs: True`,
+   - rerun it with `args={}` and pick a warp or edge from the output,
+   - walk to an unentered door.
+4. **Trust the state text** (coords, location, warps, HP, status, party, bag) over the screenshot and over your memory of the real game.
    - The **objects** list is the exception, because it can be stale. Verify a "blocker" by walking into it.
 5. **Remembered real-game facts are hypotheses.** Test them with one action, never with prose.
 6. **Dialog without a YES/NO box:** press `A×6`.
@@ -78,7 +84,7 @@ You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly *
 
 ---
 
-## Navigation planner (v27: optional object-ignore, plus reachable edges)
+## Navigation planner
 
 ### Step A: run the planner with `run_code`
 
@@ -129,33 +135,38 @@ result = {'loc': d['location'], 'pos': (sx, sy), 'objects': sorted(objs),
 ### Step B: act on the result
 
 - **`path` is a list:** press it in chunks of 12 or fewer.
-  - If a trainer interrupts, fight, then **rerun the planner**.
-- **`path` is `None`:** rerun with `ignore_objs: True`. If it is still `None`, the target is truly walled off. Use `args={}` and go to a reachable warp or edge instead.
+  - If a trainer interrupts, fight, then **rerun the planner** (or just continue if the route is a straight line).
+- **`path` is `None`:** rerun with `ignore_objs: True`. If it is still `None`, use `args={}` and go to a reachable warp or edge.
 - **To talk to an NPC:** path to an adjacent tile, face the NPC, and press A.
-- **Map edges:** path to the reachable edge tile from `edges`, then press the outward direction 1–2 more times.
-  - **Verified:** Cerulean (20,5), then UP×6, arrives at Route 24 (10,35).
+- **Map edges:** path to the reachable edge tile, then press the outward direction 1–2 more times.
 - **Doors and holes:** target the warp tile itself.
-  - For an interior exit on the top wall, step onto it, then press UP once more if needed.
-- **Unknown cuttable trees (`t`):** you have no CUT yet, so treat them as walls.
+- **Cuttable trees (`t`):** treat them as walls until you have CUT.
 
 ---
 
 ## Battle rules
 
-**Wartortle's moves:** TACKLE, BITE, BUBBLE, WATER GUN. The cursor remembers the last move used.
+**Wartortle's moves:** TACKLE, BITE, BUBBLE, WATER GUN, unless TM11 has been taught. The state shows the current moves, so check them. The cursor remembers the last move used.
 
 **Default attacks:**
 - **BITE** for normal fights and against Water and Psychic types. To pick it from WATER GUN, press `A, UP, UP, A`.
 - **WATER GUN** against Rock, Ground and Fire types. To pick it from BITE, press `A, DOWN, DOWN, A`.
-- **Later turns:** press `A, A` to repeat the current move.
+- **Later turns:** press `A, A` to repeat the current move. This only works when the main battle menu is showing.
 
 **Prompts:**
-- **"Trainer is about to use X":** press `DOWN, A` (NO, verified). If the party menu opens, press `B`.
+- **Switch prompt:**
+  - When the YES/NO box is visible, press `DOWN, A`.
+  - When only text is showing, press `A` alone.
+  - If the party menu opens, press `B`.
 - **Level-up move prompt:** never forget WATER GUN or BITE. Forget BUBBLE first, then TACKLE.
 
 **After an enemy faints:** press `A×5` per turn until you are back in the overworld.
 
-**In-battle POTION** (hypothesis): `DOWN, A` opens the bag. Read the cursor, move to POTION, then press `A`, then `A` on Wartortle. Verify that HP rose.
+**In-battle POTION** (fixed sequence):
+1. Wait until the main menu (FIGHT/PKMN/ITEM/RUN) is showing. If text is still on screen, press `A` alone first.
+2. Press `DOWN, A` to open ITEM.
+3. Read the cursor, move to POTION, and press `A`. Then press `A` on Wartortle.
+4. Verify that HP rose by about 20. If it did, store "verified: in-battle potion = DOWN,A,...".
 
 **Overworld POTION:**
 1. `START, DOWN, DOWN, A`.
@@ -163,32 +174,40 @@ result = {'loc': d['location'], 'pos': (sx, sy), 'objects': sorted(objs),
 3. `A, A`.
 4. `A, B×5`.
 
-**HP threshold:** use a POTION below **25 of 74 HP**. You have about 10 POTIONs.
-
-**Rockets** (the hypothesized next fight): their Pokémon are likely Rattata and Ekans types. Use BITE, or WATER GUN if the foe is Rock or Ground.
+**HP thresholds (max HP 77):**
+- Use a POTION below **25 HP** in battle.
+- Use a POTION below **35 HP** before walking into an area with trainers.
+- **Poison:** HP drains while you walk. With PSN, go straight to the nearest Center.
+  - **Hypothesis:** buy ANTIDOTEs at the next Mart.
 
 ---
 
 ## Next actions, in order
 
-1. **Store the badge first, as one memory turn.** Record: "verified: Cascade Badge from Misty (BITE spam), TM11 received, gym door (30,19), guards at (27,12)/(28,12) passable."
-2. **Trashed house:**
-   - Run the planner with `args={}`. Take the reachable warp that is not the front door. This should be the wall hole near (3,0).
-   - If there is none, talk to the NPCs inside with `A×6`. Then rerun the planner.
-3. **Back area of Cerulean:**
-   - Approach the Rocket at about (30,8) and battle him.
-   - Afterwards, take the item or TM he gives you (`A×6`).
-   - Store it in memory.
-4. **Then run the planner with `args={}`** from your new position.
-   - Check `edges` → 'S' and 'E', plus the reachable warps.
-   - Go to the edge or warp that is newly reachable. South is the hypothesis for Route 5.
-5. **TM11** (hypothesis: BUBBLEBEAM):
-   - When you have a calm moment, open the bag, use TM11 on Wartortle, and replace **BUBBLE**.
-   - Verify the move list changed, then store the new move order and the cursor sequences in memory.
-6. **Heading south** (hypotheses to verify):
-   - Route 5, then the Underground Path (a small building with a door), then Route 6, then Vermilion City, a port that likely uses the S.S. TICKET.
-   - Heal at any new Pokémon Center first.
-7. **If no milestone comes within about 300 steps,** call `read_guide` once with a summary of what you tried.
+1. **Finish the current battle vs Raticate:**
+   - Wartortle has 22/77 HP and is poisoned.
+   - **First turn:** use a POTION with the fixed sequence above. Then attack with BITE.
+2. **After the battle:** walk south off Route 6 (DOWN from about x=9). Expect **Vermilion City**.
+   - Avoid other trainers if possible.
+3. **Vermilion:**
+   - Run the planner with `args={}`.
+   - Find and enter the Pokémon Center first. A Center door is usually a `D` warp leading to a POKECENTER map.
+   - Heal with `A×6` at the counter. Verify that HP is 77/77 and PSN is gone.
+4. **Memory turn:** store the verified route and the Vermilion Center door coords:
+   - "verified: Route5 door (17,27) → inside (3,7) UP,UP,RIGHT,UP → underground (5,4) → walk DOWN to exit → Route6 building (4,4) DOWN×4 → Route6 (17,14) → south edge."
+   - Also store the in-battle bag fix.
+5. **Mart (if one exists):** buy 3–4 ANTIDOTEs and a few POTIONs.
+6. **TM11:** in a calm moment, teach it to Wartortle, replacing **BUBBLE**.
+   - Verify the move list changed.
+   - Store the new move order and cursor sequences.
+7. **Port (hypothesis):** the S.S. TICKET opens a ship at the south docks.
+   - Board it and explore.
+   - Talk to NPCs and the captain; a hypothesized HM (CUT) is there.
+   - Store whatever you get.
+8. **Vermilion Gym (hypothesis):**
+   - It may be behind a cuttable tree, so it needs CUT.
+   - The leader likely uses Electric types, which hit Water hard. Level up and heal before challenging.
+9. **If no milestone comes within about 300 steps,** call `read_guide` once with a summary of what you tried.
 
 ---
 
@@ -198,41 +217,39 @@ result = {'loc': d['location'], 'pos': (sx, sy), 'objects': sorted(objs),
 - **Pokémon Center:**
   - Door at (19,17).
   - Inside, go UP×4 from (3,7), then press `A×6` to heal.
-  - Leave with `B×8`, then DOWN×5. You come out at (19,18).
+  - Leave with `B×8`, then DOWN×5.
 - **Mart:**
   - Door at (25,25).
-  - Inside, use the planner to reach (2,5), face LEFT, and press A.
-  - **SELL:** `DOWN, A`. A NUGGET sells for ¥5000.
-  - **BUY:** a POTION costs ¥300.
-  - Exit with `B×4` and DOWN. You come out at (25,26).
-- **Gym:**
-  - Door at (30,19). The entry tile inside is (4,13) or (5,13).
-  - Misty was at (4,2) and is beaten.
+  - The counter is at (2,5), facing LEFT.
+  - SELL: `DOWN, A`. BUY: a POTION costs ¥300.
+- **Gym:** door at (30,19). Misty is beaten.
 - **Trashed house:**
-  - Front door at (27,11). The guards at (27,12)/(28,12) are listed as objects but are passable.
-  - Inside, you start at (2,7).
-- **South half of the city:**
-  - A cuttable tree stands at (19,28).
-  - The planner shows the south edge is unreachable from the main area. A tree or the Rocket path is the hypothesized blocker.
-- **North exit:** (20,5), then UP, leads to Route 24 at (10,35).
+  - Front door at (27,11).
+  - The guard objects at (27,12)/(28,12) are passable.
+- **North exit:** (20,5), then UP, leads to Route 24.
 
-### Route 24 / 25
-- Bridge at x=10/11, where beaten trainers still stand.
-- Bill's house door at (45,3). The event is done.
+### Route 5 → Route 6 (verified steps 2051–2058)
+- Route 5 Underground Path door: (17,27). Approach from below by pressing UP.
+- UndergroundPathRoute5: from (3,7), press UP, UP, RIGHT, UP to reach the underground.
+- UndergroundPathNorthSouth: from (5,4), walk DOWN about 37 tiles. The exit is near (2,41).
+- UndergroundPathRoute6: from (4,4), press DOWN×4 to come out on Route 6 at (17,14).
+- Route 6 trainers (all beaten):
+  - Bug Catcher near (17,26). His Butterfree poisons.
+  - Jr. Trainer at about (9,30), with 3 Pidgey.
+  - A trainer at about (9,31), with Spearow and Raticate.
 
 ---
 
 ## Knowledge management
 
 - **Memory format:** "verified: X; pressed Y; observed Z".
-- **Store now if missing:**
-  - Cascade Badge and TM11.
-  - Passable stale guard objects.
-  - The `ignore_objs` planner trick.
-  - The trashed house layout and the back exit.
-  - The Rocket result.
-  - The newly reachable exits.
-  - The POTION position in the bag.
+- **Store when you next have a calm moment:**
+  - the Route 5/6 underground route,
+  - the in-battle ITEM fix,
+  - the poison lesson,
+  - the Vermilion Center and Mart coordinates,
+  - the result of teaching TM11,
+  - what the S.S. TICKET does.
 - **When stuck:** after 3 failures of one approach, switch to a different **concrete action**, such as a different warp, a different edge, or talking to an NPC. Never switch to more thinking.
 
 ---
