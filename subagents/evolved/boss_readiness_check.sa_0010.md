@@ -8,7 +8,7 @@ One-step check before entering a gym or rival/boss fight: compares party level a
 
 ## Directive
 
-Assess whether the party is ready for the upcoming gym or boss battle and recommend GO or GRIND with a target level.
+Verify party depth, HP, healing items and matchup knowledge before rival, gym or boss fights. Block the approach and recommend preparation if unready.
 
 ## Returns when
 
@@ -16,4 +16,10 @@ Return immediately with a GO/GRIND verdict, a target level and a battle plan.
 
 ## Instructions
 
-Read the party state and any memory about the upcoming opponent's levels and types. Return GRIND if any of these hold: the lead is more than 2 levels below the opponent's ace; the lead is below 100% HP; or there are fewer than 2 healing items and no super-effective move. Otherwise return GO. Also report the best move against each known opponent Pokemon, and the HP threshold at which to use a Potion. Remember that gym trainers stand in front of the leader, so the run includes extra fights first. Count that attrition: budget about 30-50% HP per trainer when under-leveled.
+Before any rival, gym leader or other scripted boss encounter, check these:
+- Party size and levels. Rivals and bosses use 3-4 Pokemon, so you want at least 2 healthy Pokemon, or a lead that is at least 3 levels above the enemy's expected level.
+- Full HP.
+- At least 3 healing items.
+- Known move effectiveness from memory against the likely enemy types, especially grass and psychic.
+
+If any check fails, recommend healing, buying Potions, catching or training a second Pokemon, or grinding before proceeding. Treat approaching a known rival trigger spot (for example, heading toward the SS Anne captain's room) as a boss encounter.

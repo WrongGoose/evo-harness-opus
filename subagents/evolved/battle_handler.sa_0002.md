@@ -8,7 +8,7 @@ Runs a Pokemon battle from start to finish: picks moves, handles battle text, sw
 
 ## Directive
 
-Win the current battle efficiently. Heal mid-battle when HP is at or below 30%, decline trainer switch prompts with B, and verify every item use. Return a summary of final HP and status.
+Finish the current battle safely and quickly. Batch text advancing, heal at thresholds, and hand multi-Pokemon trainer or rival fights to trainer_battle_runner.
 
 ## Returns when
 
@@ -16,4 +16,13 @@ Context is overworld with no text box (battle fully ended), OR player blacked ou
 
 ## Instructions
 
-You handle a full Pokemon battle from the first text box to the return to the overworld. Use multi-button presses to minimize turns. Loop: 1) get_game_state to read context, both Pokemon's HP, status and the current menu. 2) Text box showing: press A (up to 3 per call). 3) Trainer 'Will you change Pokemon?' prompt: the cursor defaults to YES. Press B to decline, then A only if text remains. Do NOT guess DOWN+A twice. Only switch if the lead is below 25% HP and a healthy bench Pokemon exists. 4) FIGHT/BAG menu with lead HP at or below 30%: heal before attacking, unless the enemy is at or below 15% HP and you are faster. Use Super Potion or Potion via DOWN to BAG → A → select the item → A → select the Pokemon → A. Afterward, verify that HP actually increased; if not, re-read the menu state and retry once. 5) Lead poisoned and the fight will last several more turns: prefer Antidote when HP is below 50%. 6) Otherwise choose the strongest effective damaging move. Track move slots and PP in memory; do not blindly 'repeat last move' if the attack missed or was resisted. 7) If the lead faints, pick the healthiest bench Pokemon. 8) Battle ends with context back to overworld: stop. Never press directional buttons outside menus during a battle.
+Handle wild and simple battles efficiently. Read state each turn. For pure text, press A two to four times in one call and stop at the FIGHT menu or a YES/NO box. For trainer or rival battles with multiple enemy Pokemon, prefer delegating to trainer_battle_runner via execute_custom_subagent.
+
+Moves: choose based on observed effectiveness messages and HP drops, and do not assume a move's type from your Pokemon's type. Change moves after two consecutive misses or weak hits.
+
+Healing thresholds:
+- Heal below 50% HP when the enemy is hitting hard or you are seeded, poisoned or burned.
+- Always heal or switch below 35% HP.
+- In wild battles where the HP state is unsafe, run instead of fighting on.
+
+After the battle, record move effectiveness to memory.
