@@ -1,36 +1,42 @@
 """advance_dialogue
 
-Advances dialogue robustly. Presses A, and switches to B after the text stays the same for 2 presses (this closes stuck Pokedex entries and leftover text boxes). Stops on a YES/NO choice box (returns stopped='choice' so the caller decides), on a battle menu, or when the context is no longer dialogue. Args: max_presses (default 25).
+Advance narration by pressing A repeatedly until dialogue ends. If the same text persists for 3 checks (e.g. a Pokedex entry), press B once to close it. Stops at YES/NO choice prompts so the agent can decide, since B or the wrong option could decline a starter or gift. args: max_iters (default 25).
 
-effectiveness: low
+effectiveness: medium
 """
-max_presses = int(args.get('max_presses', 25)) if isinstance(args, dict) else 25
-log = []
+max_iters = int(args.get('max_iters', 25)) if isinstance(args, dict) else 25
+def read():
+    s = tools['get_game_state']() or {}
+    t = str(s.get('state_text', ''))
+    c = str(s.get('context', '')).lower()
+    return s, t, c
+def in_dialog(t, c):
+    if c:
+        return 'dialog' in c
+    return 'dialog' in t.lower()
 prev = None
 same = 0
-stopped = 'max_presses'
-for i in range(max_presses):
-    s = tools['get_game_state']()
-    t = str(s.get('state_text', ''))
-    low = t.lower()
-    if 'dialog' not in low:
-        stopped = 'no_dialog'
+status = 'max_iters'
+presses = 0
+for i in range(max_iters):
+    s, t, c = read()
+    if not in_dialog(t, c):
+        status = 'dialog_ended'
         break
-    if re.search(r'\bYES\b', t) and re.search(r'\bNO\b', t):
-        stopped = 'choice'
+    up = t.upper()
+    if 'YES' in up and 'NO' in up and ('?' in t):
+        status = 'choice_prompt'
         break
-    if re.search(r'\bFIGHT\b', t) and re.search(r'\bRUN\b', t):
-        stopped = 'battle_menu'
-        break
-    if prev is not None and t == prev:
+    if t == prev:
         same += 1
     else:
         same = 0
-    btn = 'B' if same >= 2 else 'A'
-    tools['press_buttons'](buttons=[btn], reasoning='advance_dialogue: press ' + btn + (' (text unchanged)' if btn == 'B' else ''))
-    log.append(btn)
-    if btn == 'B':
-        same = 0
     prev = t
-final = tools['get_game_state']()
-result = {'stopped': stopped, 'presses': log, 'pos': final.get('player_position'), 'location': final.get('location')}
+    if same >= 3:
+        tools['press_buttons'](buttons=['B'], reasoning='text stuck, press B to close (e.g. Pokedex entry)')
+        same = 0
+    else:
+        tools['press_buttons'](buttons=['A'], reasoning='advance dialogue')
+    presses += 1
+s, t, c = read()
+result = {'status': status, 'presses': presses, 'location': s.get('location'), 'pos': s.get('player_position'), 'state_text_tail': t[-300:]}

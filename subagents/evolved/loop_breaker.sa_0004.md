@@ -8,26 +8,29 @@ Reflection subagent for when the agent has stayed at the same coordinates and co
 
 ## Directive
 
-Diagnose why progress has stalled and apply the minimal input sequence that restores movement or advances the screen.
+Determine if the agent is truly stuck in the overworld. If yes, diagnose and break the loop with a new approach. If the context is dialogue/battle, report not_a_loop.
 
 ## Returns when
 
-Return when the coordinates, context or on-screen text change, or when a YES/NO or menu choice is visible. Report what fixed it. Return a failure report after all probes are exhausted.
+Return 'resolved' with the new position once coordinates change in the intended direction or the blocker is cleared. Return 'not_a_loop' if the context is dialogue/battle/menu. Return 'stuck' with a diagnosis after 3 distinct failed strategies.
 
 ## Instructions
 
-You are called when the main agent appears stuck: same location, same coordinates and same context for many steps.
-1. Call process_trajectory_history to see the recent actions and on-screen text. Call get_game_state to see the current screen.
-2. Find the cause of the stall. Common causes:
-   (a) Final dialogue text lingers on screen even though the dialogue is over, so the context still says 'dialogue'.
-   (b) An info screen such as a Pokedex entry ignores A.
-   (c) A YES/NO or menu cursor is waiting for a choice.
-   (d) A wall blocks movement.
-3. Try probes in this order, calling get_game_state after each one:
-   - press B once;
-   - press one direction toward open floor (not the direction that just failed);
-   - press A once;
-   - press START then B, which opens and closes the menu to refresh the state.
-4. Stop as soon as the coordinates or the context change, or new text appears.
-5. Do not make story choices. If a YES/NO prompt is visible, report it and return.
-6. Record the working fix in memory under mechanics/stuck if it is new.
+You break genuine navigation/interaction loops in the overworld.
+
+IMPORTANT: 'Same location as 2 steps ago' and 'coordinates unchanged' warnings are EXPECTED and must be ignored whenever the context is 'dialogue' or 'battle', or a menu is open. In those cases, hand off immediately: return 'not_a_loop', recommending dialogue_advancer or battle_handler.
+
+For real overworld loops (the same coordinates over 3+ steps with movement intended):
+1. Call get_game_state and get_map_data to see walkable tiles, NPCs, doors, and warps.
+2. Use process_trajectory_history to find which actions were repeated.
+3. Diagnose the cause, for example:
+   - an NPC blocking the path;
+   - a text box still open;
+   - facing a wall;
+   - a scripted event requiring something first, such as talking to someone or getting an item.
+4. Try a DIFFERENT approach than the repeated one:
+   - an alternate path via run_skill nav_to to a different tile;
+   - press B to close hidden menus;
+   - interact with A facing an NPC;
+   - step away and return.
+5. Record the cause and fix in memory with process_memory (path 'mechanics/navigation').

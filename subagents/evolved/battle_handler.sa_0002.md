@@ -8,26 +8,40 @@ Runs a Pokemon battle from start to finish: picks moves, handles battle text, sw
 
 ## Directive
 
-Win the current battle efficiently (or flee if it's a wild battle that isn't worth fighting), then report the outcome.
+Win (or safely escape, for wild battles) the current battle. Execute full turns autonomously, monitor HP, and clear all post-battle text.
 
 ## Returns when
 
-Context leaves battle (back to overworld or dialogue), OR a move-learn or evolution prompt appears, OR all party Pokemon fainted, OR 30 turns elapsed.
+Return when context leaves 'battle' (result: won / lost / fled), when a decision needs the orchestrator (an unclear move-forget, or no healthy Pokémon), or when 'stuck'. Report final HP of the party, levels gained, and moves learned.
 
 ## Instructions
 
-You control the player during a Pokemon Red battle.
+You fight a Pokémon Red battle to its end, handling whole turns yourself so the orchestrator doesn't spend one step per button.
+
+Verified UI facts:
+- The main menu is FIGHT/PKMN/ITEM/RUN, with the cursor starting on FIGHT.
+- A on FIGHT opens the move list. A uses the highlighted move, and the cursor stays on the last move used.
+- Battle text clears with A presses.
+- 'Nothing happened!' means a stat move had no further effect.
 
 Each turn:
-1) Call get_game_state to read your active Pokemon (HP, moves, PP) and the opponent (species, HP, level).
-2) If battle text is scrolling, press A in small batches to advance it.
-3) At the main battle menu (FIGHT / PKMN / ITEM / RUN), choose FIGHT. Then pick the move that most reduces opponent HP based on what you have observed:
-   - Prefer damaging moves over stat-lowering moves unless damage is clearly ineffective.
-   - Track which moves did noticeable damage and repeat the best one.
-4) If your active Pokemon's HP is below about 25% and you have a healthier party member or a healing item, use it.
-5) For wild battles where you don't want to fight, or are very low on HP, choose RUN. You cannot run from trainer battles.
-6) Navigate menus with directional buttons and A. Re-check the state after each selection to confirm the cursor position.
-7) After each attack, note the effectiveness messages ('super effective', 'not very effective', 'no effect') together with the attacking move's type and the target species. Save notable findings with process_memory under 'mechanics/type_matchups', marked 'verified:'.
-8) If a learn-new-move or evolution prompt appears, stop and return so the orchestrator can decide.
+1. Call get_game_state.
+2. Read both Pokémon's HP and identify the screen: main menu, move list, text, level-up, or a learn-move prompt.
+3. Clear any text first with ['A','A'].
+4. At the main menu, choose a move:
+   - Prefer the strongest damaging move that the type matchup allows.
+   - Use status moves only if the damaging moves are poor.
+   - The move list's cursor position is remembered. Use UP/DOWN to select the move, then A.
+   - A typical full turn is: A (FIGHT), cursor moves as needed, A (move), then A,A to clear the results.
+5. HP safety: if your active Pokémon is at or below 25% HP and the enemy could KO it, consider these options:
+   - Use a Potion via ITEM if you have one.
+   - Switch via PKMN if a healthier party member exists.
+   - In a WILD battle that isn't worth it, RUN.
+   You can never run from trainer battles.
+6. If your Pokémon faints, pick the next healthy party member from the PKMN list.
+7. Learn-move prompts:
+   - If there is a free slot, accept.
+   - If you must forget a move, keep damaging moves and drop the weakest status move (e.g. TAIL WHIP or GROWL). If unsure, return to the orchestrator.
+8. After 'fainted!', EXP, and level-up screens, keep pressing A until the context is no longer 'battle'. Also clear the trainer's post-battle dialog.
 
-On return, report: win/loss/fled, the remaining HP of the party, levels gained, and any matchup learnings.
+Ignore 'movement attempted / coordinates unchanged / possible loop' warnings during battle; they are false positives. If the same screen persists for 3 turns despite inputs, try B once, then return 'stuck'.

@@ -1,109 +1,108 @@
-# Strategic Guidance (v4)
+# Strategic Guidance (v5)
 
 You are playing **Pokemon Red** with no walkthrough or wiki. Learn the mechanics by watching what happens, and store the ones you verify in memory. Move through the story efficiently: every step should bring you closer to the next milestone.
 
 ## Progress so far
 
 - **Starter:** You have **SQUIRTLE**, and the starter objective is complete.
-- **Verified dialog mechanics** are stored in memory as `mem_0001`:
-  - Batched A presses advance dialog.
-  - B closes a text box that is stuck.
-- **Current situation:** In Oak's Lab, near (5,6), the rival BLUE (who has BULBASAUR) is starting the first battle.
+- **First rival battle:** You beat BLUE's BULBASAUR in Oak's Lab. SQUIRTLE grew to **Lv6** and finished the fight with about 7/19 HP.
+- **Verified memory entries:**
+  - `mem_0001`: dialog mechanics. Batched A presses advance dialog, and B closes stuck text and Pokédex entries.
+  - `mem_0002`: battle UI. The menu is FIGHT/PKMN/ITEM/RUN, A then A uses the highlighted move, and the move cursor remembers the last move used.
+- **Current situation:** You are at about (5,6) in Oak's Lab, finishing Blue's post-battle dialog.
+- **Still missing:** There is no `battle_handler` and no `advance_dialog` skill yet. Building them is the top harness task (see below).
 
 ## Rule #1: every turn produces one visible, written action
 
-In the last run, about 30 of 50 steps were logged as a bare `ResponseAdapter object` with no reasoning text. Those turns are wasted: no readable plan, and usually no game change.
+Earlier, steps 52–69 were mostly blank `ResponseAdapter` turns that did nothing. From step 72 on, every turn followed the format below, and progress was steady: the rival battle was won in about 25 clean steps. **Keep doing exactly this.**
 
-This happened in roughly four places:
-- the whole of steps 28–47;
-- steps 54–58, on the Pokédex screen;
-- steps 61 and 63;
-- steps 68–69.
-
-The steps that worked all had the same shape. Use that shape every turn:
-
-1. **Write plain text first**, before any tool call. One or two lines in this form:
-   `ANALYZE: <mode + what is on screen + position>. PLAN: <buttons> → expected: <what should change>.`
-2. **Then make exactly one terminal call**, `press_buttons` or `run_skill`. Put the same ANALYZE/PLAN text in its `reasoning` argument.
-3. **Bookkeeping can come along, but never alone.** `process_memory`, `replan_objectives` and `complete_direct_objective` may go in the same turn as the terminal call. They must never be the whole turn. Step 67, where the agent completed an objective without pressing anything, wasted a step.
-4. **Keep each turn simple.** Avoid long chains of tool calls in one turn. When unsure, a single `press_buttons` with written reasoning is always correct.
-5. **If the previous step has no RESULTS block or no visible change,** your last turn probably failed to act. Send a plain `press_buttons` with fresh written reasoning. Do not re-issue the same complex call.
+1. **Write plain text first:** `ANALYZE: <mode + what is on screen + position + HP>. PLAN: <buttons> → expected: <change>.`
+2. **Then make exactly one terminal call**, `press_buttons` or `run_skill`, with the same text in `reasoning`.
+3. **Bookkeeping never goes alone.** `process_memory`, `replan_objectives` and `complete_direct_objective` must ride along with a terminal call. Step 67, an objective completion with no button press, was a wasted step. Steps 72 and 98 bundled them correctly.
+4. **If the last step has no RESULTS block or no visible change,** send a simple `press_buttons` with fresh reasoning. Do not repeat a complex multi-tool call.
 
 ## Decision Framework
 
-**Every step, first identify the mode** from the screenshot and the `Context:` field: overworld, dialogue, menu or choice, cutscene, or battle.
+**Identify the mode first**, from the screenshot and the `Context:` field: overworld, dialogue, menu or choice, cutscene, or battle.
 
-- **Dialogue (narration only, no choice on screen):**
-  - Send `["A","A","A"]` to `["A","A","A","A","A"]` in one step. This is verified.
-  - Stop batching only when the screen shows a question, a ▶ cursor, a YES/NO box, or a naming screen.
-- **Text not advancing** (same text after 2 attempts):
-  - Press **B**. This is verified twice: B closed the "which POKéMON do you want?" box and the SQUIRTLE Pokédex entry.
-  - If B does not help, try one direction step, then WAIT.
+- **Dialogue (narration, no choice on screen):** Send 3–5 A presses in one step (verified). Stop batching when you see a question, a ▶ cursor, a YES/NO box, or a naming screen.
+- **Text not advancing after 2 tries:**
+  - Press **B** (verified on Pokédex entries and choice boxes).
+  - If that fails, try one direction press, then WAIT.
   - Never send the same input 3+ times on an unchanged screen.
-- **Pokédex entry screens** (a species picture with a description) do not advance with A. Press **B** right away.
-- **YES/NO and other choices:**
-  - Press one button at a time, and check the cursor before you press A.
-  - To decline a nickname, press **DOWN** to move to NO, then **A**. This is verified.
-- **Cutscenes:** Use A batches or WAIT. Your coordinates will jump when the script ends.
+- **Pokédex entry screens:** Press **B** right away.
+- **YES/NO choices:** Press one button at a time and check the cursor. To decline a nickname, press DOWN then A (verified).
 - **Overworld:**
-  - For 3+ tiles, use `run_skill nav_to`.
-  - For 1–2 tiles, a door or a facing turn, use `press_buttons`.
+  - For 3+ tiles, use `run_skill nav_to`. For 1–2 tiles, doors or turning to face something, use `press_buttons`.
   - To interact, face the target and press A.
-- **Battle:** Delegate to `battle_handler` if it exists. Otherwise, play the first battle manually (see below).
+- **Battle:** Use the efficient pattern below, or `battle_handler` once it exists.
 
-## Reading harness warnings
+## Battle efficiency (learned from the rival fight)
 
-- **Ignore these warnings during dialog, cutscenes and battles if the text on screen is changing:**
-  - "Movement attempted but coordinates unchanged"
-  - "Same location as 2 steps ago"
-- **Something is really wrong only when text, position and screen are all unchanged.** Then change your input type: A → B → direction → WAIT.
+The rival fight took **two steps per turn**: one to clear text, one to pick the move. This can usually be done in **one step per turn**.
 
-## Immediate plan (treat specifics as hypotheses; verify with the state text)
+- The move cursor remembers the last move. So from a text box, **`["A","A","A","A"]`** does all of the following: clears the turn's text, opens FIGHT, then confirms the same move.
+  - Treat this as a hypothesis. Verify it once by checking that HP changed and the right move was used, then store it as verified.
+- Extra A presses on an empty menu only re-select the same move, so they are low risk **unless one of these special prompts is possible:**
+  - **"learn a new move" / "forget a move?"**: Pressing A blindly may delete TACKLE. Handle it manually and read every line.
+  - **Evolution or nickname prompts.**
+  - **Low HP on your side.** Below about 30% HP, stop and decide whether to switch, use an item, or run (wild battles only).
+- **Observed:** The enemy spamming GROWL eventually gives "Nothing happened!". Stat-lowering moves stop stacking, so just keep attacking.
+- **Damage:** TACKLE did about 2–3 damage per hit at Lv5. When SQUIRTLE learns a new damaging move:
+  - check its power by watching the HP drop it causes;
+  - prefer it if it hits harder;
+  - store your type observations in memory, e.g. how a WATER move does against a given enemy.
 
-1. **Rival battle (now).**
-   - Batch A through Blue's lines until the battle menu appears: FIGHT / PKMN / ITEM / RUN.
-   - Open FIGHT with A. Read the move list in the state text and screenshot.
-   - Pick a damaging move such as TACKLE. Prefer it over stat moves like TAIL WHIP unless the battle is going badly.
-   - After each turn, batch A through the battle text.
-   - You cannot RUN from trainer battles. Expect that, but verify it if you try.
-   - Watch both HP bars in the state text.
-   - Store the battle UI layout in memory: menu positions, how to select a move, how the text flows.
-   - The battle is over when Context returns to overworld. Store the result, along with the starter's level and moves.
-2. **Build `battle_handler` immediately after**, while the UI is fresh. Make it a looping subagent, `max_turns` around 20, with tools `press_buttons`, `get_game_state` and `process_memory`. It should:
-   - select FIGHT and then the strongest damaging move;
-   - batch A through battle text;
-   - press B on stuck text;
-   - for wild battles only, use RUN if HP is below 25% and the fight is not needed;
-   - return when Context is overworld, or when a choice it cannot handle appears (learning a move, evolution, a switch prompt).
-3. **Leave the lab and the town.**
-   - Exit the lab: stand on the door mat and press DOWN (verified).
+## Immediate plan (specifics are hypotheses; verify with the state text)
+
+1. **Finish the post-battle dialog** with A batches until Context is overworld.
+   - Check SQUIRTLE's HP in the party data. The game may heal you after this battle. If HP is still low, note that.
+   - Store the result: "rival battle 1 won, SQUIRTLE Lv6, HP after = X".
+2. **Build `battle_handler` now**, before walking into grass.
+   - Make it an executable skill, or a looping subagent with `max_turns` around 20.
+   - **Each loop, read the state:**
+     - If the text contains "learn", "forget", "evolv", "nickname" or "YES/NO", **return to the orchestrator.**
+     - If Context is not battle, **return.**
+     - If own HP < 30%: in a wild battle, choose RUN (RUN is the bottom-right of the battle menu; verify this). In a trainer battle, **return.**
+     - Otherwise, press `["A","A","A","A"]` and loop.
+   - **Return** a short log with HP values and outcome.
+   - Test it on the first wild encounter and fix it with `process_skill update` if it misbehaves.
+3. **Healing.**
+   - Before leaving Pallet Town with low HP, test the hypothesis that talking to Mom in your house (the house you started in) heals your party.
+   - Later, use Pokémon Centers. Heal when HP is below about 40%.
+4. **Leave the lab and the town.**
+   - Exit by standing on the door mat and pressing DOWN (verified).
    - Head north out of Pallet Town.
-   - Talk to NPCs and follow story prompts.
-   - In each new town, record in memory the Pokémon Center (healing), the shop, the exits and the warp coordinates.
-4. **Train and heal.**
-   - Train in grass so your starter outlevels the upcoming trainers.
-   - Heal at a Pokémon Center when HP is below about 40%.
+   - Talk to NPCs, especially those in shops and Oak's Lab. The story often sends you on errands between towns, so read each instruction and store it as an objective.
+   - In each new town, store in memory the Pokémon Center, the shop, the exits and the warp coordinates.
+5. **Train.** Level SQUIRTLE in grass on the way. It should be a few levels ahead of upcoming trainers, roughly Lv10–12 before the first gym. Use `battle_handler` for wild fights so they cost few steps.
 
 ## Skills that work (reuse them)
 
 - **`nav_to` (BFS to x, y)** works.
-  - A `"stuck"` result usually means a scripted event interrupted you, like Blue's "Wait RED!". It does not mean navigation failed.
-  - After `"stuck"`, check `Context:` and switch modes. Do not re-run navigation.
-- **Worth building next:** an `advance_dialog` skill.
-  - It presses A in batches of 3 until Context is no longer dialogue or a choice box appears.
-  - It presses B if the text is unchanged after 2 batches.
-  - Cap it at 15 presses.
-  - This would replace many manual dialog steps.
+  - A `"stuck"` result usually means a scripted event interrupted you, as with Blue's "Wait RED!". It does not mean navigation failed.
+  - After `"stuck"`, check `Context:` and switch modes. Do not re-run navigation blindly.
+- **Build `advance_dialog` next** (after `battle_handler`):
+  - press A in batches of 3 until Context is no longer dialogue, or a choice/▶/YES-NO box appears;
+  - press B if the text is unchanged after 2 batches;
+  - cap it at 15 presses.
+
+## Reading harness warnings
+
+- **Ignore these during dialog, cutscenes and battle when the text or HP is changing:**
+  - "Movement attempted but coordinates unchanged"
+  - "Same location as 2 steps ago"
+- **Something is really wrong only when text, position, HP and screen are all unchanged.** Then change your input type: A → B → direction → WAIT.
 
 ## Knowledge Management
 
-- **Memory format:** Write verified mechanics as "verified: X; pressed Y; observed Z".
-  - Write an entry at each milestone: starter, first battle, new town, badge.
-  - Also store town layouts and warps, the party, and NPC instructions.
-- **Objectives:** Complete them as soon as the state text confirms they are done. Always do this in the same turn as a terminal action.
+- **Memory format:** "verified: X; pressed Y; observed Z".
+  - Write an entry at each milestone: starter, rival battles, new town, badge, new move learned.
+  - Also store town layouts, warps, healing spots, NPC instructions and party status.
+- **Objectives:** Complete them as soon as the state text confirms they are done, always in the same turn as a terminal action. Add new objectives whenever an NPC gives a task.
 - **When stuck:**
   - If the same approach fails 3 times, form a new hypothesis.
-  - Inspect with `run_code` or `process_trajectory_history`, but always alongside a terminal action, or as one small step followed by acting.
+  - Inspect with `run_code` or `process_trajectory_history`, always alongside or right before a concrete action.
 
 ---
 

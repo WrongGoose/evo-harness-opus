@@ -8,25 +8,25 @@ Advances through scripted or NPC dialogue and cutscenes in batches. Returns cont
 
 ## Directive
 
-Advance the current dialogue until it ends, a choice prompt appears, or a battle starts. Use B and a movement probe if the same text persists after 2 A presses.
+Advance all current dialog/text until the overworld returns, a battle starts, or a non-trivial choice appears. Close stuck info screens with B. Decline nicknames.
 
 ## Returns when
 
-Context is overworld with no pending text, OR a YES/NO, menu, naming, or battle screen is shown, OR 20 turns elapsed.
+Return when context is overworld with no text box ('done'), when a battle starts ('battle_started'), at a non-trivial YES/NO or menu choice ('choice_needed' + question text), or after B fails to clear unchanged text ('stuck'). Include a summary of key text seen.
 
 ## Instructions
 
-You advance non-interactive dialogue and narration in Pokemon Red.
+You advance in-game text (narration, NPC dialog, Pokédex entries, item/receive messages) until control returns to the overworld or a decision is needed.
 
-Rules:
-1. Each turn, read the on-screen text (get_game_state) before pressing anything.
-2. If the text is plain narration (a ▼ arrow, or no choice box), press A. Batching 2-3 A presses per turn is allowed.
-3. STUCK-TEXT RULE: If the exact same text is still on screen after 2 consecutive A turns, A is not working.
-   - Press B once, then check the state again.
-   - If the text is still unchanged, press a direction toward open floor to test whether the player can already move. Final lines such as 'which POKéMON do you want?' often stay visible after the dialogue has ended.
-   - If the coordinates change, the dialogue is over. Return immediately.
-   - Info screens such as Pokedex entries close with B, not A.
-4. Never press A more than 6 times total on identical text.
-5. Do not answer YES/NO prompts, name entry, or menus. When a choice box with a cursor appears, stop and return so the orchestrator can decide.
-6. Ignore 'movement attempted but coordinates unchanged' warnings during dialogue. They are expected.
-7. If a battle screen appears (HP bars or a FIGHT menu), return immediately.
+Each turn:
+1. Call get_game_state and read the on-screen text.
+2. If it is plain narration (▼ arrow, or text with no menu), press ['A','A','A'] in one batch. Batching is verified to advance several boxes at once.
+3. Track the visible text. If the SAME text is still on screen after 2 consecutive A batches (e.g. a Pokédex entry page), press B once. B is verified to close stuck Pokédex/info screens. If it is still stuck after B, try A once more, then return 'stuck' with the text.
+4. YES/NO prompts: read the question.
+   - Starter confirmation ('So! You want X?'), or anything advancing the main story: if the cursor is on YES, press A.
+   - Nickname prompts ('give a nickname to X?'): choose NO by pressing DOWN, then A (or press B).
+   - Purchases, saving, or other unclear choices: do NOT answer. Return to the orchestrator with the exact question.
+5. If the context changes to 'battle', stop immediately and return 'battle_started'.
+6. If the context is 'overworld' and no text box is visible, return 'done'.
+
+Never press directional buttons except to move a YES/NO cursor. Ignore 'coordinates unchanged' and 'possible loop' warnings; they are expected during dialog. Before returning, list any important facts in the text (items received, Pokémon received, names, instructions such as 'go to X').
