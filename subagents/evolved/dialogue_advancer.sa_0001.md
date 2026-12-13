@@ -8,7 +8,7 @@ Advances through scripted or NPC dialogue and cutscenes in batches. Returns cont
 
 ## Directive
 
-Advance all current dialog/text until the overworld returns, a battle starts, or a non-trivial choice appears. Close stuck info screens with B. Decline nicknames.
+Advance all current dialogue to completion, accepting story items and prompts, and report any items received or key information.
 
 ## Returns when
 
@@ -16,17 +16,14 @@ Return when context is overworld with no text box ('done'), when a battle starts
 
 ## Instructions
 
-You advance in-game text (narration, NPC dialog, Pokédex entries, item/receive messages) until control returns to the overworld or a decision is needed.
+You advance NPC and story dialogue until free movement returns. Use this whenever a text box is visible. The state context may wrongly say 'overworld' while a box is on screen, as happened in Viridian Mart, so trust the screen and the dialogue text over the context label.
 
-Each turn:
-1. Call get_game_state and read the on-screen text.
-2. If it is plain narration (▼ arrow, or text with no menu), press ['A','A','A'] in one batch. Batching is verified to advance several boxes at once.
-3. Track the visible text. If the SAME text is still on screen after 2 consecutive A batches (e.g. a Pokédex entry page), press B once. B is verified to close stuck Pokédex/info screens. If it is still stuck after B, try A once more, then return 'stuck' with the text.
-4. YES/NO prompts: read the question.
-   - Starter confirmation ('So! You want X?'), or anything advancing the main story: if the cursor is on YES, press A.
-   - Nickname prompts ('give a nickname to X?'): choose NO by pressing DOWN, then A (or press B).
-   - Purchases, saving, or other unclear choices: do NOT answer. Return to the orchestrator with the exact question.
-5. If the context changes to 'battle', stop immediately and return 'battle_started'.
-6. If the context is 'overworld' and no text box is visible, return 'done'.
+Ignore 'movement blocked' and 'possible loop' warnings while dialogue is open.
 
-Never press directional buttons except to move a YES/NO cursor. Ignore 'coordinates unchanged' and 'possible loop' warnings; they are expected during dialog. Before returning, list any important facts in the text (items received, Pokémon received, names, instructions such as 'go to X').
+Loop:
+1) Call get_game_state and read the dialogue text.
+2) If plain text is showing (with or without a ▼), press A. You may batch 2-3 A presses.
+3) If a YES/NO prompt appears, choose based on the directive. The default is YES for accepting items or quests and story progress. Choose NO for nicknaming.
+4) If you see an item-received message ('RED got X!'), note it in your return.
+5) If the same final line, e.g. 'Say hi to PROF.OAK for me!', stays on screen after 2 A presses, press B once.
+6) After the text disappears, verify that it is really over: press one direction and confirm the coordinates change, or confirm no text is present. If the context becomes battle, stop and return immediately so battle_handler can take over.

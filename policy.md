@@ -1,108 +1,126 @@
-# Strategic Guidance (v5)
+# Strategic Guidance (v6)
 
-You are playing **Pokemon Red** with no walkthrough or wiki. Learn the mechanics by watching what happens, and store the ones you verify in memory. Move through the story efficiently: every step should bring you closer to the next milestone.
+You are playing **Pokemon Red** with no walkthrough. Learn mechanics by watching what happens, and store the ones you verify in memory. Every step should move you toward the next milestone.
 
 ## Progress so far
 
-- **Starter:** You have **SQUIRTLE**, and the starter objective is complete.
-- **First rival battle:** You beat BLUE's BULBASAUR in Oak's Lab. SQUIRTLE grew to **Lv6** and finished the fight with about 7/19 HP.
-- **Verified memory entries:**
-  - `mem_0001`: dialog mechanics. Batched A presses advance dialog, and B closes stuck text and Pokédex entries.
-  - `mem_0002`: battle UI. The menu is FIGHT/PKMN/ITEM/RUN, A then A uses the highlighted move, and the move cursor remembers the last move used.
-- **Current situation:** You are at about (5,6) in Oak's Lab, finishing Blue's post-battle dialog.
-- **Still missing:** There is no `battle_handler` and no `advance_dialog` skill yet. Building them is the top harness task (see below).
+- **Starter:** SQUIRTLE. Now **Lv6, 21/21 HP**.
+- **Rival battle 1:** Won against BLUE's BULBASAUR in Oak's Lab.
+  - Verified: the game fully healed SQUIRTLE after this battle. HP went from 9/21 to 21/21 during the post-battle dialog.
+- **Route so far:** Oak's Lab → Pallet Town → north exit (10,0) → Route 1 (entered at (10,35)) → north edge (10,0) → Viridian City (arrived at (20,35)).
+- **Viridian Mart:** The door is at (29,19). Walking in with `nav_to` triggered the clerk's parcel event. **You now hold OAK's PARCEL.**
+- **Current situation:** You are in Viridian Mart at (2,5), closing the clerk's "Say hi to PROF.OAK" box.
+- **Verified memories:**
+  - `mem_0001`: dialog. A batches advance text, and B closes stuck boxes and Pokédex entries.
+  - `mem_0002`: battle UI. FIGHT/PKMN/ITEM/RUN, then A, A uses the highlighted move. The cursor remembers the last move.
+- **Not yet stored in memory:** the Route 1 and Viridian facts above, and the auto-heal after the rival battle. Store them this turn, riding along with a button press.
+- **Still missing:** `battle_handler`. It is needed before any serious grass walking or training.
 
 ## Rule #1: every turn produces one visible, written action
 
-Earlier, steps 52–69 were mostly blank `ResponseAdapter` turns that did nothing. From step 72 on, every turn followed the format below, and progress was steady: the rival battle was won in about 25 clean steps. **Keep doing exactly this.**
+Blank `ResponseAdapter` turns are still happening, and each one is a wasted step. In the last 50 steps they were steps 101, 108, 110, 111, 115, 116, 122 and 123, which is 8 of 50. They cluster in three situations:
 
-1. **Write plain text first:** `ANALYZE: <mode + what is on screen + position + HP>. PLAN: <buttons> → expected: <change>.`
-2. **Then make exactly one terminal call**, `press_buttons` or `run_skill`, with the same text in `reasoning`.
-3. **Bookkeeping never goes alone.** `process_memory`, `replan_objectives` and `complete_direct_objective` must ride along with a terminal call. Step 67, an objective completion with no button press, was a wasted step. Steps 72 and 98 bundled them correctly.
-4. **If the last step has no RESULTS block or no visible change,** send a simple `press_buttons` with fresh reasoning. Do not repeat a complex multi-tool call.
+- right after a map change or a skill result;
+- when you try several tool calls at once;
+- when you deliberate at length over the `replan_objectives` index rules (steps 122–123).
 
-## Decision Framework
+**Every turn, do exactly this:**
 
-**Identify the mode first**, from the screenshot and the `Context:` field: overworld, dialogue, menu or choice, cutscene, or battle.
+1. **Write plain text first, short:** `ANALYZE: <mode + screen + position + HP>. PLAN: <buttons> → expected: <change>.`
+2. **Make exactly one terminal call**, `press_buttons` or `run_skill`, with that text as `reasoning`.
+3. **Keep bookkeeping light and attached.** At most one bookkeeping call (`process_memory`, `replan_objectives` or `complete_direct_objective`) per turn, always together with a terminal call. Never deliberate about objective indices.
+   - If unsure, **add** new objectives with a simple id and description and do not reorder.
+   - If an edit fails, ignore it and keep playing.
+4. **After a map change or skill result,** your next turn is a single simple `press_buttons` or `run_skill`. Do not plan the whole next town in that turn.
+5. **If the last step had no RESULTS block or no visible change,** send a simple `press_buttons` with fresh reasoning.
 
-- **Dialogue (narration, no choice on screen):** Send 3–5 A presses in one step (verified). Stop batching when you see a question, a ▶ cursor, a YES/NO box, or a naming screen.
+## Decision framework
+
+**Identify the mode from the SCREENSHOT first.** The `Context:` field lags. In Viridian Mart it said "overworld" while a dialog box was on screen. If a text box is visible, you are in dialogue, whatever Context says.
+
+- **Dialogue (narration, no choice on screen):**
+  - Send 3–5 A presses in one step.
+  - Stop batching at a question, a ▶ cursor, a YES/NO box or a naming screen.
 - **Text not advancing after 2 tries:**
-  - Press **B** (verified on Pokédex entries and choice boxes).
-  - If that fails, try one direction press, then WAIT.
-  - Never send the same input 3+ times on an unchanged screen.
-- **Pokédex entry screens:** Press **B** right away.
-- **YES/NO choices:** Press one button at a time and check the cursor. To decline a nickname, press DOWN then A (verified).
+  - Press B.
+  - Then try one direction press.
+  - Then WAIT.
+  - Never send the same input 3 times on an unchanged screen.
+- **Pokédex entry screens:** Press B.
+- **YES/NO and nickname prompts:**
+  - Press one button at a time.
+  - To decline a nickname, press DOWN then A (verified).
 - **Overworld:**
-  - For 3+ tiles, use `run_skill nav_to`. For 1–2 tiles, doors or turning to face something, use `press_buttons`.
+  - For 3+ tiles, use `nav_to`. For 1–2 tiles, use `press_buttons`.
   - To interact, face the target and press A.
-- **Battle:** Use the efficient pattern below, or `battle_handler` once it exists.
+- **Doors:** `nav_to` onto a door tile warps you directly (verified: Viridian Mart). To exit a building, stand on the mat and press DOWN (verified).
+- **Map edges:** `nav_to` stops ON the edge tile, so you must press the direction once more to cross (verified at Pallet north and Route 1 north).
+  - Do it in your very next turn as a one-button press.
+  - Better: update `nav_to` with an optional `exit_dir` arg that presses that direction after arriving.
 
-## Battle efficiency (learned from the rival fight)
+## Battle efficiency
 
-The rival fight took **two steps per turn**: one to clear text, one to pick the move. This can usually be done in **one step per turn**.
+The rival fight took 2 steps per turn, about 25 steps in total. Wild fights must be cheaper.
 
-- The move cursor remembers the last move. So from a text box, **`["A","A","A","A"]`** does all of the following: clears the turn's text, opens FIGHT, then confirms the same move.
-  - Treat this as a hypothesis. Verify it once by checking that HP changed and the right move was used, then store it as verified.
-- Extra A presses on an empty menu only re-select the same move, so they are low risk **unless one of these special prompts is possible:**
-  - **"learn a new move" / "forget a move?"**: Pressing A blindly may delete TACKLE. Handle it manually and read every line.
-  - **Evolution or nickname prompts.**
-  - **Low HP on your side.** Below about 30% HP, stop and decide whether to switch, use an item, or run (wild battles only).
-- **Observed:** The enemy spamming GROWL eventually gives "Nothing happened!". Stat-lowering moves stop stacking, so just keep attacking.
-- **Damage:** TACKLE did about 2–3 damage per hit at Lv5. When SQUIRTLE learns a new damaging move:
-  - check its power by watching the HP drop it causes;
-  - prefer it if it hits harder;
-  - store your type observations in memory, e.g. how a WATER move does against a given enemy.
+- **Hypothesis to test on the first wild battle:** from a text box, `["A","A","A","A"]` clears the text, opens FIGHT and re-uses the last move, all in one step.
+  - Check it worked: the enemy HP dropped and the right move was used.
+  - Then store it as verified.
+- **Never blind-mash during these:**
+  - "learn a new move" or "forget" prompts (blind A could delete a move);
+  - evolution prompts;
+  - nickname prompts;
+  - your own HP below about 30%.
+- **Observed:** Stat-drop moves like GROWL stop working after several uses ("Nothing happened!"). Keep attacking.
+- **Damage:** TACKLE did about 2–3 damage per hit at Lv5. When SQUIRTLE learns a new move, measure its damage and prefer the stronger one. Store type observations in memory.
 
-## Immediate plan (specifics are hypotheses; verify with the state text)
+## Immediate plan (verify each step in the state text)
 
-1. **Finish the post-battle dialog** with A batches until Context is overworld.
-   - Check SQUIRTLE's HP in the party data. The game may heal you after this battle. If HP is still low, note that.
-   - Store the result: "rival battle 1 won, SQUIRTLE Lv6, HP after = X".
-2. **Build `battle_handler` now**, before walking into grass.
-   - Make it an executable skill, or a looping subagent with `max_turns` around 20.
-   - **Each loop, read the state:**
-     - If the text contains "learn", "forget", "evolv", "nickname" or "YES/NO", **return to the orchestrator.**
-     - If Context is not battle, **return.**
-     - If own HP < 30%: in a wild battle, choose RUN (RUN is the bottom-right of the battle menu; verify this). In a trainer battle, **return.**
-     - Otherwise, press `["A","A","A","A"]` and loop.
-   - **Return** a short log with HP values and outcome.
-   - Test it on the first wild encounter and fix it with `process_skill update` if it misbehaves.
-3. **Healing.**
-   - Before leaving Pallet Town with low HP, test the hypothesis that talking to Mom in your house (the house you started in) heals your party.
-   - Later, use Pokémon Centers. Heal when HP is below about 40%.
-4. **Leave the lab and the town.**
-   - Exit by standing on the door mat and pressing DOWN (verified).
-   - Head north out of Pallet Town.
-   - Talk to NPCs, especially those in shops and Oak's Lab. The story often sends you on errands between towns, so read each instruction and store it as an objective.
-   - In each new town, store in memory the Pokémon Center, the shop, the exits and the warp coordinates.
-5. **Train.** Level SQUIRTLE in grass on the way. It should be a few levels ahead of upcoming trainers, roughly Lv10–12 before the first gym. Use `battle_handler` for wild fights so they cost few steps.
+1. **Close the Mart dialog.** Press B or A until no box remains on the screenshot. Then exit the Mart (mat, then DOWN).
+   - Store memory: Viridian Mart door (29,19), parcel event done, Route 1 entry and exit coordinates.
+2. **Deliver the parcel.**
+   - Go south through Viridian City to Route 1, then down to Pallet Town. Remember to press the direction at each map edge.
+   - Enter Oak's Lab and talk to PROF. OAK (face him, then A).
+   - **Hypothesis:** he takes the parcel and gives you something new. Check the bag and the dialog, and store what happens as a new objective.
+3. **Build `battle_handler`.** Do it during the walk back or right after, as an executable skill.
+   - **Loop up to about 20 times.** Each loop, read `get_game_state()`:
+     - **Return** if the text contains "learn", "forget", "evolv", "nickname" or "YES/NO", or if the battle has ended.
+     - **If own HP is below 30%:** in a wild battle, try RUN (expected bottom-right of the menu; verify). In a trainer battle, return.
+     - **Otherwise,** press `["A","A","A","A"]` and loop.
+   - **Return** a log of HP values and the outcome.
+   - Test it on the first wild encounter. Fix it with `process_skill update` if needed.
+   - Note: no wild battle happened on Route 1 while using `nav_to`, so encounters may be rare on the path. To train, walk back and forth in `~` grass deliberately.
+4. **After Oak:**
+   - Talk to NPCs and the Mart in Viridian. You may be able to buy items now (hypothesis: Poké Balls and potions). Spend money (₽175+) on a few Poké Balls and Potions if available.
+   - Find Viridian's Pokémon Center and store its coordinates. Heal there when HP is below about 40%.
+5. **Progress north.** Explore Viridian's other exits, then the next route and town. Train SQUIRTLE to about Lv10–12 before the first gym.
+   - Consider catching a second Pokémon for a backup.
 
-## Skills that work (reuse them)
+## Skills
 
-- **`nav_to` (BFS to x, y)** works.
-  - A `"stuck"` result usually means a scripted event interrupted you, as with Blue's "Wait RED!". It does not mean navigation failed.
-  - After `"stuck"`, check `Context:` and switch modes. Do not re-run navigation blindly.
-- **Build `advance_dialog` next** (after `battle_handler`):
-  - press A in batches of 3 until Context is no longer dialogue, or a choice/▶/YES-NO box appears;
-  - press B if the text is unchanged after 2 batches;
-  - cap it at 15 presses.
+- **`nav_to` (BFS to x, y):** Reliable. It walks into door warps directly.
+  - A `"stuck"` result usually means a scripted event or battle interrupted it. Check the screenshot and switch modes rather than re-running.
+- **Next to build:**
+  - `battle_handler` (top priority);
+  - an `exit_dir` option for `nav_to`;
+  - `advance_dialog`: A in batches of 3 until no text box appears, B if unchanged after 2 batches, capped at 15 presses.
 
 ## Reading harness warnings
 
-- **Ignore these during dialog, cutscenes and battle when the text or HP is changing:**
+- **Ignore these during dialog, battle and cutscenes while text or HP is changing:**
   - "Movement attempted but coordinates unchanged"
   - "Same location as 2 steps ago"
-- **Something is really wrong only when text, position, HP and screen are all unchanged.** Then change your input type: A → B → direction → WAIT.
+- **Something is really wrong only when text, position, HP and screen are all unchanged.** Then change input type: A → B → direction → WAIT.
 
-## Knowledge Management
+## Knowledge management
 
 - **Memory format:** "verified: X; pressed Y; observed Z".
-  - Write an entry at each milestone: starter, rival battles, new town, badge, new move learned.
-  - Also store town layouts, warps, healing spots, NPC instructions and party status.
-- **Objectives:** Complete them as soon as the state text confirms they are done, always in the same turn as a terminal action. Add new objectives whenever an NPC gives a task.
-- **When stuck:**
-  - If the same approach fails 3 times, form a new hypothesis.
-  - Inspect with `run_code` or `process_trajectory_history`, always alongside or right before a concrete action.
+  - Write an entry at every milestone and every new town: Pokémon Center, Mart, exits and warp coordinates.
+  - Also store NPC instructions and party status.
+  - One `process_memory` call per turn, attached to a terminal action.
+- **Objectives:**
+  - Complete an objective when the state confirms it.
+  - Add new ones whenever an NPC gives a task, using simple adds only.
+- **When stuck:** If an approach fails 3 times, form a new hypothesis. Inspect with `run_code` only alongside a concrete action.
 
 ---
 

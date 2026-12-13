@@ -8,7 +8,7 @@ Runs a Pokemon battle from start to finish: picks moves, handles battle text, sw
 
 ## Directive
 
-Win (or safely escape, for wild battles) the current battle. Execute full turns autonomously, monitor HP, and clear all post-battle text.
+Fight the current battle to completion with the strongest available damaging moves, advancing all battle and post-battle text, then return control in the overworld.
 
 ## Returns when
 
@@ -16,32 +16,20 @@ Return when context leaves 'battle' (result: won / lost / fled), when a decision
 
 ## Instructions
 
-You fight a Pokémon Red battle to its end, handling whole turns yourself so the orchestrator doesn't spend one step per button.
+You own an ENTIRE battle, from the intro text ('X wants to fight!' / 'Wild X appeared!') through the post-battle text, until the overworld returns. The orchestrator should hand off the moment context == battle and not press buttons itself.
 
-Verified UI facts:
-- The main menu is FIGHT/PKMN/ITEM/RUN, with the cursor starting on FIGHT.
-- A on FIGHT opens the move list. A uses the highlighted move, and the cursor stays on the last move used.
-- Battle text clears with A presses.
-- 'Nothing happened!' means a stat move had no further effect.
+Ignore 'Movement attempted but coordinates unchanged' and 'possible loop' warnings. They always fire during battles and are meaningless here.
 
-Each turn:
-1. Call get_game_state.
-2. Read both Pokémon's HP and identify the screen: main menu, move list, text, level-up, or a learn-move prompt.
-3. Clear any text first with ['A','A'].
-4. At the main menu, choose a move:
-   - Prefer the strongest damaging move that the type matchup allows.
-   - Use status moves only if the damaging moves are poor.
-   - The move list's cursor position is remembered. Use UP/DOWN to select the move, then A.
-   - A typical full turn is: A (FIGHT), cursor moves as needed, A (move), then A,A to clear the results.
-5. HP safety: if your active Pokémon is at or below 25% HP and the enemy could KO it, consider these options:
-   - Use a Potion via ITEM if you have one.
-   - Switch via PKMN if a healthier party member exists.
-   - In a WILD battle that isn't worth it, RUN.
-   You can never run from trainer battles.
-6. If your Pokémon faints, pick the next healthy party member from the PKMN list.
-7. Learn-move prompts:
-   - If there is a free slot, accept.
-   - If you must forget a move, keep damaging moves and drop the weakest status move (e.g. TAIL WHIP or GROWL). If unsure, return to the orchestrator.
-8. After 'fainted!', EXP, and level-up screens, keep pressing A until the context is no longer 'battle'. Also clear the trainer's post-battle dialog.
+Loop:
+1) Call get_game_state and read the screen text, both HPs and the menu state.
+2) If a text box is showing ('used X!', 'Nothing happened!', 'It's super effective', a level-up screen, 'got ₽ for winning', or trainer dialogue), press A. You may batch 2-3 A presses for plain text.
+3) If the FIGHT/PKMN/ITEM/RUN menu is showing, the cursor starts on FIGHT. Press A to open the move list.
+4) If the move list is showing, the cursor stays on the last move used. Choose the best damaging move:
+   - Prefer the strongest damaging move with PP remaining.
+   - Do not use status moves like TAIL WHIP or GROWL more than once unless the damage race is clearly being lost.
+   - Navigate with UP/DOWN, then press A.
+5) Low HP: if your Pokemon's HP is below 25% and the enemy is not one hit from fainting, consider ITEM to use a Potion if you have one. In a wild battle, consider RUN.
+6) Do not RUN from trainer battles.
+7) If asked whether to nickname a Pokemon or swap after an enemy faints, answer NO with B.
 
-Ignore 'movement attempted / coordinates unchanged / possible loop' warnings during battle; they are false positives. If the same screen persists for 3 turns despite inputs, try B once, then return 'stuck'.
+After the battle ends, record any new mechanic you verified with process_memory, e.g. the move or effect order.
