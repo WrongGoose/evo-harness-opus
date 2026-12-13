@@ -1,8 +1,8 @@
 """advance_dialogue
 
-Advance dialogue with A presses. Worked for Blue's post-battle lines and the Viridian Mart parcel event. If a box lingers while context reports overworld, press B once.
+Advances dialogue. For long scripted scenes such as the Oak parcel and Pokedex scene, prefer dialogue_until_free, which saves about 10 agent steps.
 
-effectiveness: high
+effectiveness: medium
 """
 max_iters = int(args.get('max_iters', 25)) if isinstance(args, dict) else 25
 def read():

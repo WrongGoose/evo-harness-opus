@@ -1,117 +1,144 @@
-# Strategic Guidance (v7)
+# Strategic Guidance (v8)
 
 You are playing **Pokemon Red** with no walkthrough. Learn mechanics by watching what happens, and store the ones you verify in memory. Every step should move you toward the next milestone.
 
 ## Progress so far
 
-- **Starter:** SQUIRTLE, now **Lv7, about 13/23 HP** (it just grew to Lv7 on Route 1).
-- **Rival battle 1:** Won against BLUE in Oak's Lab. Verified: the game fully healed SQUIRTLE afterwards.
-- **Parcel:** **OAK's PARCEL is in the bag** (from the Viridian Mart clerk, door at (29,19)). Deliver it to PROF. OAK in Oak's Lab, Pallet Town.
-- **Current situation:** Route 1, about (12,23), walking **south** to Pallet Town. Just won the second wild RATTATA battle, and the level-up box may still be on screen.
+- **Starter:** SQUIRTLE, **Lv7, about 13/23 HP**. Moves include TACKLE and TAIL WHIP.
+- **Done:**
+  - Rival battle 1 won.
+  - OAK's PARCEL fetched from the Viridian Mart.
+  - **Parcel delivered to OAK** at step 167, and that objective was completed.
+- **Current situation:** In Oak's Lab at (5,3), facing OAK, in the middle of the **Pokédex scene**.
+  - BLUE is present.
+  - The last text was "On the desk there is my invention…".
+  - Expect to receive a POKéDEX, and possibly other items.
+  - BLUE may also challenge you.
 - **Verified memories:**
   - `mem_0001`: dialog. Batched A advances text, and B closes stuck boxes.
   - `mem_0002`: battle UI. FIGHT/PKMN/ITEM/RUN, and the cursor remembers the last move.
-  - `route_pallet_viridian`: Pallet (10,0) → UP → Route 1 (10,35) → (10,0) → UP → Viridian (20,35). The Mart is at (29,19).
+  - `route_pallet_viridian`: Pallet (10,0) → UP → Route 1 (10,35) → (10,0) → UP → Viridian (20,35). The Mart door is at (29,19). Oak's Lab door is at (12,11) in Pallet.
   - `battle_batch_A`: from an enemy-move text box, [A,A,A] cleared the text and used TACKLE.
-- **Route 1 wild Pokémon so far:** RATTATA Lv3 (TACKLE, TAIL WHIP), 15 HP, which took about 3 TACKLEs to faint. Each fight cost SQUIRTLE about 5–6 HP.
+- **Route 1 wild Pokémon:** RATTATA Lv3, 15 HP. It takes about 3 TACKLEs to faint. Each fight costs SQUIRTLE about 5–6 HP.
 
-## Top priority #1: fix `nav_to` (it crashes with `'grid'`)
+## What worked last window (keep doing it)
 
-Twice on Route 1 (steps 130 and 139) `nav_to` returned `error: "'grid'"`. Both times a wild battle had started mid-walk. The position had changed, so the skill did walk.
+- **`nav_to` is FIXED** (step 153) and is reliable now:
+  - It guards against a missing grid.
+  - It supports jumping DOWN over `↓` ledges.
+  - It takes an `exit_dir` argument.
+  - Verified: Route 1 (11,24) → (10,35) in one call. Pallet → Oak's Lab door in one call. Lab entrance → (5,3) in one call.
+  - **Store this in memory** if you haven't: "verified: nav_to fixed; KeyError 'grid' was battle interrupt; ledges ↓ passable downward."
+- **Talking to an NPC:** nav_to the adjacent tile, then press the facing direction, then A. This worked for OAK.
+- **Long dialog:** steady A batches with no deliberation. Reasoning was one line per step, which is ideal.
 
-- **Diagnosis (hypothesis):** during a battle or dialog, `get_map_data()` returns no `'grid'` key. The code does `data['grid']` and raises a KeyError.
-- **Fix:**
-  1. `process_skill read nav_to`, attached to a press_buttons.
-  2. Next turn, `process_skill update`:
-     - Replace `data['grid']` with `data.get('grid')`.
-     - If the grid is missing or empty, or the location changed unexpectedly, set `result={'status':'interrupted','reason':'no grid - battle/dialog?','pos':...}` and stop.
-     - Wrap the main loop in `try/except Exception as e`, and return `str(e)` in `result` instead of crashing.
-     - Add optional `exit_dir`. After arriving on a map-edge tile, press that direction once to cross the edge.
-- **Until it is fixed:** treat an `'grid'` error as "a battle or dialog started". Look at the screenshot and switch to battle or dialogue mode. Do not re-run `nav_to` while a battle is on screen.
+## Rule #1: every turn produces one visible, written action (still failing)
 
-## Top priority #2: build `battle_handler` (wild fights still cost about 8–10 steps each)
+Blank `ResponseAdapter` turns happened in **8 of the last 50 steps**: 142, 144, 154, 155, 156, 172, 173, and 152 had no terminal action. The triggers:
 
-Measured in the last two battles:
-- 4 A presses from the intro only reached the FIGHT menu.
-- 6 A presses also only reached FIGHT.
-- [A,A] from FIGHT sometimes needed another step.
-
-Presses inside one batch seem to get dropped while text is animating. **Hypothesis to test:** put `WAIT` tokens between A presses, e.g. `["A","WAIT","A","WAIT","A"]`, so each press lands on a ready screen.
-
-Build it as an executable skill, so a whole wild fight is **one** `run_skill` step:
-
-1. **Inspect first, once.** `run_code` to print `tools['get_game_state']().keys()` and the `state_text` during the next battle. This shows how HP, enemy HP and battle text appear. Attach it to a press_buttons.
-2. **Skill loop** (max about 25 iterations). Each iteration, read `get_game_state()`:
-   - **Return if:**
-     - the location or context shows overworld (battle over);
-     - the text contains "learn", "forget", "evolv", "nickname", "YES" or "NO", or "Delete";
-     - in a trainer battle, own HP is below 30%.
-   - **If own HP is below 30% in a wild battle:** try RUN. Hypothesis: it is DOWN, RIGHT, A from FIGHT. Verify it.
-   - **Otherwise:** press `["A","WAIT","A","WAIT","A"]` and continue.
-   - **Stuck check:** if the state is unchanged 3 iterations in a row, press B once, then return.
-3. **Return value:** `result = {'outcome':..., 'hp_log':[...], 'last_text':...}`.
-4. **Use it on the next encounter.** If it fails, fix it with `process_skill update`. Do not fall back to 10 manual steps forever.
-
-## Rule #1: every turn produces one visible, written action
-
-Blank `ResponseAdapter` turns are still happening: 10 of the last 50 steps (101, 108, 110, 111, 115, 116, 122, 123, 142, 144). They happen:
-- after a map change;
-- after a skill result;
-- while planning objective indices;
-- in the middle of battles when you start over-deliberating.
+- **Mid-battle:** right after a FIGHT-menu press.
+- **Right after writing a large `process_skill update`:** three blank turns in a row.
+- **During long dialog** when you start predicting the story.
 
 **Every turn:**
 
-1. **Write one short line:** `ANALYZE: <mode + screen + pos + HP>. PLAN: <buttons> → expected: <change>.`
-2. **Make exactly one terminal call** (`press_buttons` or `run_skill`) with that line as `reasoning`. A turn without one is wasted.
-3. **Bookkeeping:** at most one extra call (`process_memory`, `process_skill`, `replan_objectives`, `complete_direct_objective`), always together with the terminal call.
-   - Objectives: simple **add** only. Never reason about indices. If an edit fails, ignore it.
-4. **After a map change or skill result:** next turn is one simple action. Do not plan the whole town.
-5. **In battle, don't re-deliberate.** If the screen is FIGHT or text, press the A batch.
-6. **If you notice you are deliberating longer than 3 sentences,** stop and press the obvious button.
+1. **Write one short line:** `ANALYZE: <mode + screen text + pos + HP>. PLAN: <buttons> → expected: <change>.`
+2. **Make exactly one terminal call** (`press_buttons` or `run_skill`) with that line as `reasoning`.
+3. **Bookkeeping:** at most one extra call, always together with the terminal call.
+   - **Code payloads:** keep them compact, under about 60 lines.
+   - **If you are writing code,** pair it with a trivial `press_buttons(["WAIT"])` so the turn still counts.
+4. **After a skill update, map change, or skill result,** the next turn is one simple action. Do not plan routes in prose. `nav_to` does the BFS for you, so just call it.
+5. **In battle or dialog, do not predict what comes next.** Read the on-screen text and press the batch.
+6. **More than 3 sentences of thinking** means stop and press the obvious button.
 
-## Decision framework
+## Top priority: build `battle_handler` now (3rd window running without it)
 
-**Read the mode from the SCREENSHOT, not `Context:`.** It lags (it said "overworld" during Mart dialog, and "battle" after the fight ended).
+The last wild fight took 11 steps (140–150) for one RATTATA. The handler must make a whole wild fight **one** `run_skill`.
 
-- **Dialogue:**
-  - 3–5 A presses per step.
-  - Stop batching at a question, ▶ cursor, YES/NO box or naming screen.
-- **Text stuck after 2 tries:** B → one direction → WAIT. Never the same input 3× on an unchanged screen.
-- **Pokédex entry screens:** press B.
-- **Nickname prompt:** DOWN then A declines it (verified).
-- **Level-up stat box:** a single A closes it.
-  - Watch for a "trying to learn" or "forget" prompt. Read it and answer one button at a time.
-  - Keep TACKLE unless the new move is clearly better.
-  - Measure the damage of any new move and store the result.
-- **Overworld:**
-  - For 3+ tiles use `nav_to`; for 1–2 tiles use press_buttons.
-  - To interact, face the target and press A.
-- **Doors:**
-  - `nav_to` onto a door tile warps you in (verified).
-  - To exit a building, stand on the mat and press DOWN (verified).
-- **Map edges:** `nav_to` stops ON the edge tile. Press the direction once more next turn (verified 4×), or use `exit_dir` once it is added.
+**Step 1: inspect.** At the next battle, or BLUE's battle if one comes, attach this `run_code` to a button press:
+
+```python
+s = tools['get_game_state']()
+print(s.keys())
+print(s['state_text'][:1500])
+```
+
+This shows how the following appear in `state_text`:
+- own HP;
+- enemy HP;
+- the dialog text;
+- the `Context:` line.
+
+**Step 2: save the skill.** Keep the code compact:
+
+```python
+import re
+log=[]; last=None; same=0
+for i in range(args.get('max_iter',30)):
+    s=tools['get_game_state'](); t=s.get('state_text','')
+    low=t.lower()
+    if 'context: battle' not in low and i>0:
+        result={'outcome':'ended','log':log}; break
+    if any(k in low for k in ['learn','forget','evolv','nickname','delete','yes/no']):
+        result={'outcome':'prompt','text':t[-400:],'log':log}; break
+    sig=(s.get('player_position'), t[-300:])
+    same = same+1 if sig==last else 0; last=sig
+    if same>=3:
+        tools['press_buttons'](buttons=['B'],reasoning='stuck')
+        result={'outcome':'stuck','log':log}; break
+    tools['press_buttons'](buttons=['A','WAIT','A','WAIT','A'],reasoning='battle A batch')
+    log.append(i)
+else:
+    result={'outcome':'max_iter','log':log}
+```
+
+- **Adapt the end check** to whatever field actually marks battle versus overworld. Note that `Context:` can lag by a step.
+- **Add an HP check** once you know the HP format:
+  - Return if own HP is below 30% in a trainer fight.
+  - In a wild fight, try RUN. The hypothesis is DOWN, RIGHT, A from the main menu; verify it once by hand first.
+
+**Step 3: use and fix it.** Use it on every encounter. If it misbehaves, fix it with `process_skill update`. Do not fall back to manual 10-step fights.
 
 ## Immediate plan
 
-1. **Close the level-up box** (A) and handle any move prompt carefully.
-2. **Fix `nav_to`** (priority #1) with a read/update attached to button presses.
-3. **Go to Pallet.**
-   - `nav_to` (10,35) on Route 1, then press DOWN to reach Pallet Town.
-   - Then go to the Oak's Lab door and talk to PROF. OAK (face him, A).
-   - **Hypothesis:** he takes the parcel and gives you something. Check the bag and dialog, store the result, and add the new task as an objective.
-4. **Build `battle_handler`** (priority #2). Do it at the next wild encounter at the latest.
-5. **Check HP and heal.** After Oak, if HP is below about 40%, look for a way to heal. Test hypotheses:
-   - talking to people in Pallet houses;
-   - Viridian's Pokémon Center (find it and store its coordinates).
-6. **Viridian.**
-   - Revisit the Mart. Hypothesis: buying is possible now. Spend ₽ on Poké Balls and Potions.
-   - Talk to NPCs.
-   - Explore the other exits.
-7. **Train and progress.**
+1. **Finish the Pokédex scene** with A batches.
+   - Watch for a BLUE battle. If one starts, play it carefully: TACKLE, and check HP every turn. Store the result.
+   - When control returns, **check the bag/state text** to confirm POKéDEX and any other items. Store "verified: received X from Oak".
+   - Add the new task Oak gives as an objective.
+2. **Heal before more grass.** HP is about 13/23. Test these in order:
+   1. **Hypothesis:** talking to OAK again gives something more. One try only, and compare the bag before and after.
+   2. **Hypothesis:** your home in Pallet heals you if you talk to the person inside. Test it once, and compare HP before and after.
+   3. Find Viridian's **Pokémon Center**. Look for a building door in Viridian and enter it, then talk to the counter NPC. Store the coordinates and the healing procedure.
+3. **Visit other Pallet houses briefly.** Talk to NPCs, and check whether any of them gives an item. Check the bag after each talk.
+4. **Viridian Mart.** Hypothesis: you can buy now that the parcel is delivered. Buy Poké Balls and a few Potions with your ₽. Verify by checking the bag.
+5. **Train and catch.**
    - Train SQUIRTLE to about Lv10–12 in `~` grass using `battle_handler`.
-   - Catch a second Pokémon once you have Poké Balls.
-   - Head toward the first gym.
+   - Catch a second Pokémon: weaken it to low HP, then ITEM → Poké Ball. Verify that the party grew.
+6. **Explore Viridian's other exits** to find the way to the first gym. Store each exit and blocker in memory.
+   - If an NPC blocks a path, read the dialog. It usually hints at a requirement; add that requirement as an objective.
+
+## Decision framework
+
+**Read the mode from the SCREENSHOT, not `Context:`.** It lags.
+
+- **Dialogue:**
+  - `["A","WAIT","A","WAIT","A"]` per step. This advanced about one box per step in Oak's scene.
+  - **Test once:** a longer `["A","WAIT","WAIT","A","WAIT","WAIT","A","WAIT","WAIT","A"]`. If it advances more boxes per step, store it and use it.
+  - Stop batching at a question, ▶ cursor, YES/NO box, or naming screen.
+- **Text stuck after 2 tries:** B → one direction → WAIT. Never press the same input 3× on an unchanged screen.
+- **Pokédex entry screens:** press B.
+- **Nickname prompt:** DOWN then A declines it (verified).
+- **Level-up stat box:** a single A closes it.
+  - On a "learn" or "forget" prompt, read it and answer one button at a time.
+  - Keep TACKLE unless the new move is clearly better.
+  - Measure the new move's damage and store it.
+- **Overworld:**
+  - For 3+ tiles use `nav_to`, adding `exit_dir` to cross map edges. For 1–2 tiles use press_buttons.
+  - To interact with an NPC or object, stand adjacent, press the facing direction, then A.
+- **Doors:**
+  - `nav_to` onto a door tile warps you in (verified).
+  - To exit a building, stand on the mat and press DOWN (verified).
+- **If `nav_to` returns `interrupted`:** a battle or dialog started. Run `battle_handler` or the dialog batch, then re-run `nav_to`.
 
 ## Reading harness warnings
 
@@ -123,9 +150,12 @@ Blank `ResponseAdapter` turns are still happening: 10 of the last 50 steps (101,
 ## Knowledge management
 
 - **Memory format:** "verified: X; pressed Y; observed Z".
-  - Store at every milestone, at every new town (Pokémon Center, Mart, exits and warps), for wild species and their HP, and for move damage.
-  - **Also store skill bugs and their fixes,** e.g. "nav_to KeyError 'grid' when battle starts → fixed by guard".
-- **Objectives:** complete one when the state confirms it. Add new ones when an NPC gives a task.
+  - Store at every milestone (the Pokédex is next), at every new town (Pokémon Center, Mart, exits), for healing methods, wild species and their HP, catch results, and move damage.
+  - Store skill bugs and their fixes.
+- **Objectives:**
+  - Complete one when the state confirms it.
+  - Add new ones when an NPC gives a task, and do simple **add** only.
+  - Never reason about indices. If an edit fails, ignore it.
 - **When stuck:** if an approach fails 3 times, change the hypothesis. A crashed skill gets fixed, not re-run.
 
 ---

@@ -1,8 +1,8 @@
 """battle_spam_first_move
 
-Spam A to use the first or remembered move until the battle ends. Confirmed in the rival battle and in Route 1 Rattata battles: [A,A,A] per turn clears the text, opens FIGHT and uses TACKLE.
+Spams the first move in battle. Not used in recent steps; the agent battled by hand with A,A,A batches. Prefer wild_battle_until_overworld, which checks whether the battle has ended.
 
-effectiveness: high
+effectiveness: medium
 """
 max_presses = int(args.get('max_presses', 80))
 min_hp_pct = float(args.get('min_hp_pct', 0))

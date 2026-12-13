@@ -1,3 +1,3 @@
 # Current goal: deliver OAK's PARCEL
 
-verified: Holding OAK's PARCEL from Viridian Mart. Next, return south via Route 1 to Pallet Town and enter Oak's Lab (lab exit mat (5,11); Pallet lab door ~ (12,11)). Talk to Oak to deliver it, which should give the POKeDEX. SQUIRTLE reached Lv7 on Route 1 (HP 13/23 at step 150). Possible first move to learn: Bubble at Lv8.
+verified: OAK's PARCEL delivered to Oak (step 167). Oak stands at (5,2) in the lab; talk from (5,3) facing UP. The Pokedex handout dialogue with rival BLUE is in progress, so keep pressing A. NEXT: receive the POKEDEX, then heal SQUIRTLE (Lv7, 13/23 HP) at home or the Viridian Pokemon Center. Then head north through Viridian City and Route 2 / Viridian Forest to Pewter City (Brock).

@@ -1,11 +1,8 @@
 """cross_map_edge
 
-Cross a map edge from an edge tile by pressing the direction off the map (UP at a north edge, DOWN at a south edge, etc.). First reach the edge tile with nav_to or nav_to_robust. Args: direction (UP/DOWN/LEFT/RIGHT), optional tries (default 3). Verified routes:
-- Pallet (10,0) UP -> Route1 (10,35)
-- Route1 (10,0) UP -> Viridian (20,35)
-- Viridian (20,35) DOWN -> Route1 (10,0)
+Crosses a map edge. Not used recently, because nav_to/nav_to_robust with exit_dir now covers this (verified: Route1 (10,35) + DOWN leads to Pallet Town (10,0)).
 
-effectiveness: high
+effectiveness: medium
 """
 d = str(args.get('direction', 'UP')).upper()
 tries = int(args.get('tries', 3))

@@ -8,38 +8,34 @@ Travels from the current position to a target map or coordinate across one or mo
 
 ## Directive
 
-Travel to the destination given by the orchestrator (map name and optional x,y). Handle wild battles and dialogue on the way, and fall back to manual movement if nav_to errors.
+Navigate to the given target using nav_to. Transparently handle wild-battle interruptions and resume, cross map edges with exit_dir, and return when you arrive or are genuinely blocked.
 
 ## Returns when
 
-Return success when the player is on the destination map (and at the target coordinates if given) with no battle or dialog active. Return failure with the last position, HP and blocking reason if no progress is made for 3 consecutive overworld turns or the party faints.
+Player is at the target coords/map, OR blocked repeatedly (report obstacle), OR HP is below 30% and healing is advised. Return: final location/coords, battles fought, current HP.
 
 ## Instructions
 
-You move the player to a destination that may be several maps away. Loop as follows.
-1) Call get_game_state. Note the map, coords, context and party HP.
-2) If context is battle, or the screen shows battle text or menus, fight:
-   - On any text box (intro, 'Enemy X used Y', 'missed', 'Critical hit', faint, EXP), press [A,A,A]. This clears the text and re-uses the remembered move, usually TACKLE.
-   - On the FIGHT menu, press [A,A].
-   - If a 'learn new move?' or 'delete a move?' prompt appears, stop pressing blindly. Read the screen and choose deliberately. Default to keeping TACKLE plus the new attacking move.
-   - If party HP is below 25% and the battle is wild, try RUN: from the main battle menu press DOWN, RIGHT, A.
-   - Continue until context returns to overworld, then go back to step 1.
-3) If context is dialogue, or a text box is visible even when context says overworld, press A. If the same box persists after two A presses, press B.
-4) In the overworld, pick the next waypoint:
-   - a door or warp tile, or
-   - the map-edge tile leading toward the destination.
-   Known exits:
-   - Pallet north exit (10,0) -> UP -> Route1 (10,35).
-   - Route1 north edge (10,0) -> UP -> Viridian City (20,35).
-   - Viridian south edge (20,35) -> DOWN -> Route1 (10,0).
-   - Route1 south edge (10,35) -> DOWN -> Pallet Town.
-   - Indoor exit mats: stand on the mat, then press DOWN.
-   Call run_skill nav_to with that waypoint.
-5) If nav_to returns an error such as "'grid'" or 'stuck', do not retry it more than once from the same position. Fall back:
-   - Call get_map_data to view walkable tiles.
-   - Press direction buttons in short batches of 3-5 steps toward the waypoint. Prefer paths that avoid tall grass when HP is low.
-   - Re-check state after each batch.
-   - If coordinates do not change after a batch, try a perpendicular direction for 1-2 tiles, then resume.
-6) At an edge or mat tile, press the crossing direction once and confirm that the map changed.
-7) When you discover a new working transition, save it with process_memory under locations/.
-Never spend more than 3 consecutive turns without a coordinate or map change in the overworld. If that happens, return a failure with your position and what you tried.
+You travel to a target location (coords on the current map and/or a map edge or warp), possibly across several maps.
+
+Movement:
+- Use run_skill nav_to with args {x, y, exit_dir optional}. nav_to supports jumping DOWN over ledges.
+- After each nav_to call, check the result and call get_game_state.
+
+If nav_to fails or returns early (errors like KeyError 'grid', or the position is not the target):
+- First check whether the context is battle. A wild battle interrupting movement is the usual cause.
+- If it is battle, fight it with batched inputs: [A,A,A] per turn from any text box to attack with the remembered move; [A,A] after faint/EXP text; A once for a level-up box. Be careful with move-learn prompts and keep damaging moves.
+- Then call nav_to again from the new position.
+- If the context is dialogue, advance it with A batches.
+- Do not rewrite nav_to yourself unless it fails 3 times in a row in the overworld with no battle. In that case, read it with process_skill, fix the specific error with guards, update it, and retry.
+
+Crossing map edges:
+- Arrive on the edge tile, then press the direction once (or pass exit_dir).
+- Verify the location changed.
+
+HP safety:
+- If the lead Pokemon's HP falls below 30% while traveling and a Pokemon Center or home is nearer than the goal, report back so the orchestrator can heal, rather than pressing on through tall grass.
+
+Stop conditions:
+- Return when the target is reached.
+- Return when blocked 3 times by the same obstacle (report it).
