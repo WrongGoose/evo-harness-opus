@@ -1,8 +1,8 @@
 """advance_dialogue
 
-Single dialogue advance. For multi-page speech, use skill_0008 dialogue_until_free or face_and_talk instead; manual advancing cost about 35 steps in steps 162-200.
+Advance dialogue with A. Warning: blind A×6 batches restart dialogue when facing an NPC once the text ends (seen with the Captain); prefer dialogue_until_free, which checks the context after each press.
 
-effectiveness: low
+effectiveness: medium
 """
 max_iters = int(args.get('max_iters', 25)) if isinstance(args, dict) else 25
 def read():

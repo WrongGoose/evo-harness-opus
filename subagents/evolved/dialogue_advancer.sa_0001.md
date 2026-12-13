@@ -8,7 +8,7 @@ Advances through scripted or NPC dialogue and cutscenes in batches. Returns cont
 
 ## Directive
 
-Advance the current dialogue to completion without re-triggering it, and return control in overworld or battle.
+Advance the current dialogue to completion in small A batches, avoid restarting NPC conversations, and stop as soon as the overworld returns.
 
 ## Returns when
 
@@ -16,12 +16,12 @@ Overworld with no text box (dialogue_done), battle context started (battle_start
 
 ## Instructions
 
-Advance dialogue efficiently and safely.
-
-Each turn:
-1. Call get_game_state.
-2. If context is dialogue and there is no YES/NO or menu box, press A 4-6 times in one call.
-3. If a YES/NO box is shown, choose according to the directive (default YES unless it is a 'change Pokemon?' prompt or a 'nickname?' prompt, where the default is NO via DOWN then A, or B). Never assume B closes a YES/NO box opened in battle.
-4. Loop detection: if the same line reappears after the dialogue already ended once, the player re-talked to the NPC by pressing A while facing them. Switch to pressing B 3-4 times, then one direction key away from the NPC.
-5. Stop as soon as context becomes overworld or battle. Do not press A in the overworld.
-6. Never use more than 3 consecutive A-only batches without checking whether the text has changed; if it has not changed, use B.
+Advance dialogue efficiently without re-triggering conversations.
+- Press A in batches of at most 2-3, then check the context or screen.
+- Stop immediately when the context returns to overworld.
+- Re-triggered NPC talk:
+  - If the same NPC opening line reappears after the text seemed finished, the conversation has restarted because extra A presses hit an adjacent NPC you are facing.
+  - In that case press B (not A) one at a time until you reach the overworld, then step away or turn before doing anything else.
+- YES/NO prompts: do not blindly press A. Read the prompt and choose deliberately, usually YES for receiving items or accepting key events.
+- Item-receipt lines ('RED got X!', 'received X'): note the item and keep advancing.
+- Ignore 'coordinates unchanged' warnings during dialogue; they are expected.

@@ -1,3 +1,3 @@
 # Current goal: deliver OAK's PARCEL
 
-STALE (parcel delivered long ago). Current goal: on the S.S. Anne, finish the rival battle on 2F, reach the captain to get HM01 CUT, then exit to Vermilion City and challenge Lt. Surge (Vermilion Gym; needs CUT for the bush).
+Current goal (updated): OAK's PARCEL was delivered long ago. HM01 (CUT) has been obtained from the S.S. Anne captain. Next: teach CUT to PARAS, use CUT on the small tree blocking the Vermilion Gym, then beat Lt. Surge (Electric). Wartortle is weak to Electric, so consider ground-type options or leveling up first.

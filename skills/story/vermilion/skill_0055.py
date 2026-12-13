@@ -1,6 +1,6 @@
 """ss_anne_rival_route
 
-SS Anne 2F rival: from (27,12) walk RIGHT x9 and UP x3 to (36,9), then UP. The rival triggers at about (36,8). Advance the dialogue with A (about 4 presses of A×6) until the battle starts. Rival team around this point: Pidgeotto, Raticate, Kadabra, Ivysaur (Leech Seed + Razor Leaf, high crit damage). Heal Wartortle to full before the encounter. Against Ivysaur, potion once HP is under 50% or once seeded. The captain's room is further north after the battle (Cut HM).
+S.S. Anne route to the rival on 2F at (36,8). Verified: rival party Pidgeotto/Raticate/Kadabra/Ivysaur, all beaten with BITE. Captain's room warp is directly UP at (36,4). Follow with ss_anne_captain_hm01_and_exit.
 
-effectiveness: medium
+effectiveness: high
 """

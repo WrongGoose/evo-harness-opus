@@ -1,6 +1,6 @@
 """exit_looping_npc_dialogue_with_b
 
-Use when an NPC's dialogue keeps restarting because A re-talks to the NPC after the last line (seen with Bill after the S.S. Ticket). Presses B until the context is overworld, then optionally steps away so later A presses cannot re-trigger the NPC.
+Exit a looping NPC dialogue (e.g. the S.S. Anne Captain after HM01): stop spamming A×6, which restarts the talk, and press B or a single A while checking the context after each press.
 
 effectiveness: high
 """
