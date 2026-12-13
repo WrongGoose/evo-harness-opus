@@ -1,6 +1,6 @@
 """BFS navigate to coords
 
-BFS navigate to coords (args x,y). Worked reliably: it stops on arrival or on a map change (warps), and returns 'stuck' when a scripted event such as Oak's grass interception blocks movement. After 'stuck', check the context for dialogue.
+args x,y, optional exit_dir (UP/DOWN/LEFT/RIGHT, pressed once after arrival to cross a map edge or exit mat), optional max_moves. BFS over the get_map_data grid; walkable tiles are . ~ D I, and the target tile is always allowed. Supports jumping DOWN over ↓ ledges. Returns as soon as the map changes, e.g. on a door warp. Verified many times: Route1 to Pallet, Pallet door to OaksLab, inside the lab, and Pallet (5,5) to RedsHouse1f.
 
 effectiveness: high
 """

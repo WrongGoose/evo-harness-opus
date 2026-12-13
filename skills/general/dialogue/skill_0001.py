@@ -1,8 +1,8 @@
 """advance_dialogue
 
-Advances dialogue. For long scripted scenes such as the Oak parcel and Pokedex scene, prefer dialogue_until_free, which saves about 10 agent steps.
+Single dialogue advance. For multi-page speech, use skill_0008 dialogue_until_free or face_and_talk instead; manual advancing cost about 35 steps in steps 162-200.
 
-effectiveness: medium
+effectiveness: low
 """
 max_iters = int(args.get('max_iters', 25)) if isinstance(args, dict) else 25
 def read():

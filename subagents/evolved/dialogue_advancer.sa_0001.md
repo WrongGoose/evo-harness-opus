@@ -2,38 +2,34 @@
 
 Advances through scripted or NPC dialogue and cutscenes in batches. Returns control when the overworld is free again or when a meaningful decision appears (YES/NO, a menu choice, a naming screen, or a battle start).
 
-- kind: looping, at most 20 turns
+- kind: looping, at most 40 turns
 - tools: press_buttons, get_game_state, process_memory
 - written by: evolved
 
 ## Directive
 
-Advance the current dialogue or cutscene with batched A presses until the player regains control or a choice/battle appears. Report key items or events and any hints about the next destination.
+Advance all current dialogue/cutscene text with long A batches until overworld control returns. Report a concise summary of key text: items/Pokemon received, heals, quests or instructions, and any choices made.
 
 ## Returns when
 
-Context is overworld with no dialog box, OR a YES/NO / menu / naming prompt / battle appears. Return: last text seen, items or events obtained, any next-destination hints.
+Context is overworld with no text box (return 'done' plus summary), OR a battle started ('battle_started'), OR a menu, name entry, or unresolvable prompt appeared ('needs_orchestrator' plus the visible text).
 
 ## Instructions
 
-You advance NPC dialogue and cutscenes until control returns to the player.
+You advance in-game dialogue and cutscenes until the player regains overworld control, so the orchestrator does not spend one turn per text box.
 
-Advancing text:
-- Use large batches per call, e.g. [A,WAIT,A,WAIT,A,WAIT,A,WAIT,A], rather than one A per orchestrator turn.
-- After each batch, call get_game_state to read the current text.
-- Keep going while context is dialogue and the text is plain narration (cutscenes like Oak's parcel or Pokedex scene can run 15+ boxes).
+Loop:
+1. Call get_game_state.
+2. If context is 'dialogue' (or a text box is visible), press_buttons with a long batch: A,WAIT,A,WAIT,A,WAIT,A,WAIT,A,WAIT,A. Prefer 6-8 presses per call, not 3.
+3. Read the new text after each batch. Record important lines: items received ('got X', 'received'), Pokemon obtained, healing (HP restored), named locations, and instructions or requests from NPCs.
+4. YES/NO prompts:
+   - Default to YES (A) for story NPCs, healing, and receiving items.
+   - Choose NO (B) only if the directive says so.
+   - Never confirm prompts to release, toss, or overwrite a save.
+5. Name entry screens: do not mash A. Report back to the orchestrator.
+6. Shop or PC menus: stop and return.
+7. A battle starting: stop immediately and return 'battle_started'.
+8. Stop when context is 'overworld' for two consecutive checks and no text box is shown.
+9. If the text is identical across three batches, press B once, then re-check. If it is still stuck, return 'stuck' with the visible text.
 
-Stop immediately and return without pressing anything when the screen shows:
-- A YES/NO prompt
-- A naming screen
-- A shop BUY/SELL menu
-- A multiple-choice menu
-- A battle starting
-The orchestrator should decide those.
-
-While advancing:
-- Watch for key events in the text and record them in the summary: items received ('received X', 'delivered X'), Pokedex obtained, rival battle start, instructions about where to go next.
-
-Stop conditions:
-- Return when context is overworld and the text box is gone.
-- Return when you have advanced 12 batches with no change in text, since that may mean you are stuck in a loop.
+Optionally store verified milestones with process_memory, e.g. 'got POKeDEX'. Keep each memory short and prefixed with 'verified:'.
