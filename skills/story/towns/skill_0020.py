@@ -1,8 +1,8 @@
 """pokecenter_heal_from_door
 
-Heal from the Pokecenter door. Use this instead of pressing A manually about 8 times; the manual route cost about 10 steps at the Mt Moon center. The nurse stands at (3,3) facing UP in the Mt Moon / Route 4 center.
+Heals at a Pokecenter from the entrance (3,7): walks UP x4 to (3,3), presses A through the nurse dialog and HEAL, and closes the dialog. Verified at the Cerulean Pokecenter. Prefer this over manual per-step A presses.
 
-effectiveness: medium
+effectiveness: high
 """
 st = tools['get_game_state']()
 pos = st.get('player_position')

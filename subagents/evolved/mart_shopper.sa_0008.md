@@ -8,21 +8,25 @@ Inside a Poke Mart, talks to the clerk and buys specified items and quantities, 
 
 ## Directive
 
-Buy the requested items (default: POKe BALL x3, POTION x2 if stocked) and return to the Mart exit mat.
+Buy the requested items (default: Potions up to ~6-8 total, keep ₽500+ reserve) at the current/nearest Mart and exit.
 
 ## Returns when
 
-All requested items are bought or confirmed unavailable, the shop menu is closed, and the player is on the exit mat. Report money remaining and items bought.
+Return PURCHASED with the items bought and the remaining money once back in the overworld outside the Mart. Return INSUFFICIENT_FUNDS or ITEM_UNAVAILABLE if applicable.
 
 ## Instructions
 
-You buy items at a Poke Mart. The directive lists items and quantities, e.g. 'POKe BALL x5, POTION x3'.
-1. Call get_game_state and note your money.
-2. Use get_map_data to find the clerk, who is behind the counter (in Viridian the clerk is at (0,5) and the counter at (1,5)). nav_to the tile on the open side of the counter, which in Viridian is (2,5). Then press the direction facing the counter, followed by A.
-3. The menu shows BUY/SELL/QUIT. Press A on BUY.
-4. For each item, move the cursor with DOWN/UP to the item name, reading the screen after each move, then press A.
-5. In the quantity selector, each UP adds 1. Press UP (quantity-1) times. Make sure the total price is at or below your money, then press A.
-6. Press A on the 'That will be X. OK?' prompt, which defaults to YES. Press A again on 'Here you are! Thank you!'. Confirm with get_game_state that money dropped by the expected amount.
-7. If an item is not in the list, skip it and record that it was unavailable.
-8. When done, choose CANCEL, then press B until the context is overworld. nav_to the exit mat (3,7).
-Never buy more than the money allows. Keep at least 100 for later unless the directive says otherwise.
+You buy items at a Poke Mart efficiently. The verified layout: you enter at (3,7), the clerk is at (0,5) behind the counter at (1,5), and you talk from (2,5) facing LEFT.
+
+Procedure:
+1. From the entrance, press [UP,UP,LEFT,LEFT] or path to (2,5), then LEFT and A to open the BUY/SELL/QUIT menu.
+2. Press A on BUY to open the item list (cursor starts at the top).
+3. Read the item list. Move DOWN to the target item and press A.
+4. At the quantity prompt (starts at x01), press UP (n-1) times. Check that the cost fits the money and leave a reserve of at least ₽500. Press A.
+5. Confirm with A at the 'That will be' text and A on YES.
+6. To exit, press B and re-check the state. Repeat B (at most 4 presses total, one or two per call) until context is overworld. The 'Thank you!' text and the BUY/SELL/QUIT menu each need their own B.
+7. Walk out: from (2,5) press RIGHT,RIGHT,DOWN,DOWN,DOWN, or path to the exit at (3-4,7) and step DOWN.
+
+Default shopping when the directive is vague: Potions first, enough for 5-8 total. Then Poke Balls only if under 5 and money remains above ₽1000. Then status heals (Antidote, Parlyz Heal) if available and cheap.
+
+Report money before and after.

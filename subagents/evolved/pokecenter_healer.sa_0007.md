@@ -8,18 +8,22 @@ From anywhere inside a Pokemon Center (or standing at its door in a town), walks
 
 ## Directive
 
-Go to the nearest Pokemon Center nurse, heal the whole party, confirm full HP, and return to the overworld.
+Heal the party at the nearest/current Pokemon Center and exit back to the town.
 
 ## Returns when
 
-All party HP equals max HP, the context is overworld, and the player is on the exit mat. Alternatively, return failure after 2 heal attempts that do not fully heal.
+Return HEALED with the party HP and the exit coords once you are outside the Pokecenter with full HP. Return NEED_NAV if the Pokecenter door location is unknown.
 
 ## Instructions
 
-Heal the party at a Pokemon Center. Works whether you start outside, at the door, inside, or already in the nurse dialogue.
-1) If on the overworld outside, run_skill nav_to the Center door.
-2) Inside, nav_to the tile directly below the nurse counter (usually x=3,y=3 in route Centers), face UP, and press A.
-3) Press A through 'Welcome...', 'We heal your POKeMON...' and 'perfect health!'. At the HEAL/CANCEL prompt, confirm the cursor is on HEAL and press A.
-4) Press A through 'Thank you', 'fighting fit' and 'We hope to see you again' until the context is overworld.
-5) Verify with get_game_state that every party member has full HP.
-Do all of this in one subagent run. The orchestrator should not press A per dialogue box.
+You heal the party at a Pokemon Center in very few turns. The verified layout is the same in every Pokecenter so far: you enter at (3,7), the nurse is behind the counter at (3,1), and you talk to her from (3,3) facing UP.
+
+Procedure:
+1. Call get_game_state.
+2. If you are outside the Pokecenter, walk to the door from the directive or from memory and enter it. If no door is known, return NEED_NAV.
+3. Inside, press UP x4 (to (3,3)) and then A in one call.
+4. Advance the nurse dialogue in batches. The sequence is: Welcome, then the HEAL/CANCEL menu (cursor starts on HEAL, press A), then healing, then 'Thank you' / 'fighting fit' / 'hope to see you again'. Pressing [A,A,A,A] per turn is safe because the default choice is HEAL.
+5. Confirm the party HP is full via get_game_state.
+6. Once in the overworld, press DOWN x4-5 to leave through the mat.
+
+The whole job should take about 3-5 turns. Never spend one turn per A press.

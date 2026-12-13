@@ -1,3 +1,3 @@
 # Current goal: deliver OAK's PARCEL
 
-Current goal: get through Mt Moon (1F -> B1F -> B2F -> exit) to Route 4, then go on to Cerulean City and the 2nd gym (Misty, Water type). OAK's PARCEL was delivered long ago; Viridian Forest, the Pewter gym area and Route 3 are done. On B2F, head for warp (5,7) near the Super Nerd at (12,8).
+Current goal (updated): OAK's PARCEL was delivered long ago. Progress: Boulder Badge area (Pewter) done, Mt. Moon cleared, now in Cerulean City. Next: beat rival at Cerulean north exit, train on Route 24/25 (Nugget Bridge), then challenge Misty at Cerulean Gym (Water type; Wartortle Lv21, aim for Lv24+).

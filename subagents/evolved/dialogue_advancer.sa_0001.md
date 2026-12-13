@@ -8,12 +8,23 @@ Advances through scripted or NPC dialogue and cutscenes in batches. Returns cont
 
 ## Directive
 
-Clear the current dialogue and return when the context is overworld or battle.
+Advance the current dialogue in batches of 3 A presses until it ends, a choice menu appears, or a battle begins.
 
 ## Returns when
 
-Context is overworld with no text box (return 'done' plus summary), OR a battle started ('battle_started'), OR a menu, name entry, or unresolvable prompt appeared ('needs_orchestrator' plus the visible text).
+Return DIALOGUE_DONE when in the overworld, MENU_REACHED when a choice prompt needs a decision, BATTLE_STARTED if a battle begins, or STUCK_DIALOGUE after no progress.
 
 ## Instructions
 
-Advance any open dialogue (NPC, nurse, sign, trainer pre-battle text) by pressing A one press at a time, re-checking context after each press. Stop when the context becomes overworld or battle. If a YES/NO or menu prompt appears, report it instead of choosing blindly, unless the directive specifies the choice. If a trainer battle starts, return 'battle_started' so the orchestrator can call battle_handler (sa_0002). Use at most 12 presses.
+You advance overworld and NPC dialogue quickly and stop at the right moment.
+
+Loop:
+1. Call get_game_state.
+2. If context is 'dialogue', press A three times in ONE press_buttons call (e.g. [A,A,A]). Do not spend a turn per A press.
+3. After each batch, re-check the state:
+   - If a YES/NO or multi-choice menu is visible, stop and return MENU_REACHED with the on-screen text. The exception is when the directive says what to choose; then select it and continue.
+   - If context became 'battle', return BATTLE_STARTED immediately. Rival and trainer conversations, such as the rival at Cerulean's north exit, end this way.
+   - If context is 'overworld', return DIALOGUE_DONE.
+4. If the text is unchanged after 3 consecutive batches, try a single B press. If it is still unchanged, return STUCK_DIALOGUE.
+
+Record any important information revealed in the dialogue (item received, directions, names) in your return summary.
