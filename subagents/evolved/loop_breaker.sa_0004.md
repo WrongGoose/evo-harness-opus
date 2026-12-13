@@ -8,26 +8,24 @@ Reflection subagent for when the agent has stayed at the same coordinates and co
 
 ## Directive
 
-Break the current loop with a concrete button action now. Delegate pocket/no-path situations to region_escape_solver and ban repeatedly failing skills.
+Detect the stall (movement or deliberation). Reduce it to one testable question and execute the cheapest physical test now, or hand off to region_escape_solver.
 
 ## Returns when
 
-Return 'resolved' with the new position once coordinates change in the intended direction or the blocker is cleared. Return 'not_a_loop' if the context is dialogue/battle/menu. Return 'stuck' with a diagnosis after 3 distinct failed strategies.
+Return after one or more game actions have produced a state change (new coords, new map, new dialogue), along with the logged finding.
 
 ## Instructions
 
-Detect and break non-acting loops.
+You break loops, including DELIBERATION loops. Trigger conditions:
+- 3 or more consecutive turns with no game action (only thinking/tool_calls/memory reads);
+- 3 or more turns at the same coordinates outside battle/dialogue;
+- repeated identical button sequences with no state change.
 
-TRIGGERS (any one):
-- position unchanged for 5+ steps;
-- 3+ consecutive turns with no press_buttons and no successful movement;
-- the same skill error twice;
-- reasoning that repeatedly re-reads map rows or compares the screenshot with the state.
+On trigger:
+1. Summarize in one line the question the agent keeps circling (e.g. 'which Cerulean exit leads south').
+2. Forbid further recall of game-world knowledge. Decide only from observed map data and tests.
+3. Pick the single cheapest physical test that would answer the question: walk to an edge, enter an unexplored door, or talk to the NPC blocking a path. Execute it with press_buttons or the path executor in the same turn.
+4. If the question is about reachability, delegate to region_escape_solver instead of reasoning further.
+5. Log the outcome with process_memory so the same question is never re-deliberated.
 
-RESPONSE:
-1. Stop all analysis. Trust state coordinates over the screenshot.
-2. Immediately press a concrete movement toward the nearest unexplored tile, untried warp or adjacent NPC (face it and press A).
-3. If the agent is in an apparent dead-end pocket, delegate to region_escape_solver.
-4. If a skill keeps failing, ban it for the rest of the session and use press_buttons directly.
-
-Each invocation must end with at least one press_buttons action.
+Never return without having issued at least one game action.

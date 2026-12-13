@@ -1,8 +1,8 @@
 """nav_to_robust
 
-Superseded by plan_walk_full, which adds ledge handling, objects-as-walls, chunked replanning and battle/map-change stops. The agent bypassed this skill in favor of ad-hoc run_code.
+Robust nav_to. If the target is reported unreachable, immediately run reachable_edges_report instead of reasoning about map layout. Check reachable warps: houses with back doors often connect regions (e.g. Cerulean trashed house).
 
-effectiveness: low
+effectiveness: medium
 """
 import collections
 tx=int(args['x']); ty=int(args['y'])

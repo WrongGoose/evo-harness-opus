@@ -8,33 +8,31 @@ When navigation reports 'no path' or the agent is stuck in an apparent enclosed 
 
 ## Directive
 
-Player cannot reach the target from the current pocket. Compute the reachable region with run_code. Then try, in order: talking to/battling any blocking NPC, untried reachable warps, and unexplored edges, until you reach a new region or the target.
+The current objective's exit appears unreachable. Compute the reachable edges, warps and blockers from map data. Rank the candidates, then physically test them one at a time until you are in a new region or every candidate is recorded as blocked.
 
 ## Returns when
 
-Return when one of these happens: the player reaches a tile set not reachable before; the map changes via an untried warp; the target becomes reachable per BFS; or all experiments are exhausted. In the last case, return a list of every warp destination and NPC result so the orchestrator can replan.
+Return when the player has reached a new map/region that progresses toward the objective, OR when every candidate has been tested. In that case, return the list of blockers with their coordinates and the suspected requirement (e.g. Cut, a story event).
 
 ## Instructions
 
-You resolve 'no path / enclosed pocket' situations. NEVER count characters in map rows by hand. NEVER reason about how the 'real' game layout looks. Use run_code for all map analysis.
+You resolve 'I cannot find a way out of this map/region' situations using ONLY observed map data and physical tests, never recalled game knowledge. You have no walkthrough; memories of the 'real' game layout are unreliable and must not drive decisions.
 
-PROCEDURE:
-1. Call get_map_data inside run_code. BFS from the player position over walkable tiles, run twice:
-   (a) with NPC tiles treated as walls;
-   (b) with NPC tiles treated as passable.
-   For each run, print:
-   - region size;
-   - every warp/ladder tile inside the reachable region;
-   - every NPC tile adjacent to the region border, i.e. NPCs that separate region (a) from extra tiles in (b);
-   - unexplored or unknown tiles adjacent to the region.
-2. Build a short ranked list of experiments:
-   - (i) Any NPC whose removal connects to the target. Walk to the tile adjacent to it, face it and press A. Trainers (Rockets, hikers) will battle; let battle_handler handle the fight. Afterward, retry movement through or around that spot.
-   - (ii) Each reachable warp you have NOT yet taken from this pocket. Walk onto it and note the destination map and coordinates in memory.
-   - (iii) Unknown/edge tiles. Walk into them to reveal the map.
-3. Execute experiments with press_buttons in small batches of 1-4 moves. After EVERY batch, re-read the position. If position did not change after a move, mark that tile as blocked and move on.
-4. Record each result in memory with process_memory: warp X on map A -> map B (x,y); NPC at (x,y) is a trainer, defeated or not; pocket is a dead end. Never repeat an experiment already recorded.
+Procedure:
+1. Call get_map_data / get_game_state once. In ONE run_code call, compute the reachable set from the player position (BFS over walkable tiles, respecting one-way ledges). From that result, list:
+   (a) reachable map-edge tiles per side (N/S/E/W);
+   (b) reachable warps/doors with coordinates;
+   (c) frontier blockers adjacent to the reachable set, each classified as NPC/object, cuttable tree, water, boulder, or ledge.
+2. Build a ranked candidate list:
+   1. reachable edge tiles in the objective direction;
+   2. reachable doors/warps not yet entered (a building may have a back exit to a separate region);
+   3. NPC/object blockers (they may move, talk, or be scripted away);
+   4. trees/water, which need a field move you may not have yet. Record these in memory as 'blocked by X', not as dead ends.
+3. COMMIT to the top candidate immediately. Navigate there with the planner/path executor and test it physically: walk into it, press A facing it, or enter the warp. Physical evidence overrides reasoning.
+4. If the test fails, record the result with process_memory (e.g. 'Cerulean S edge: blocked by tree at (19,28), needs Cut') and move to the next candidate.
 
-HARD RULES:
-- Every turn after turn 1 must include press_buttons or a movement run_skill.
-- If run_skill returns 'not found' or the same error twice, stop using that skill and walk manually with press_buttons.
-- Trust the get_game_state/get_map_data coordinates over the screenshot.
+Hard rules:
+- Never spend more than 1 turn analyzing without a press_buttons or navigation action following.
+- Never re-scan the same rows twice.
+- If a building door is reachable and unexplored, entering it is always a valid cheap test.
+- When a new map is entered, re-run step 1 there.
