@@ -1,54 +1,59 @@
-# Strategic Guidance (v19)
+# Strategic Guidance (v20)
 
-You are playing **Pokemon Red** with no walkthrough. Every turn must end in a button press or a skill run that moves you toward the next milestone.
+You are playing **Pokemon Red** with no walkthrough. Every turn must end in a button press or a code/skill call that moves you toward the next milestone.
 
-**Boulder Badge: DONE (step 464).** No milestone since then, about 740 steps.
+**Boulder Badge: DONE (step 464).** No milestone since then, about 840 steps.
 
 **Current milestone: get out of Mt. Moon to Cerulean City, then win the Cerulean Gym badge.**
 
 ---
 
-## Rule #0: about 38 of the last 50 turns were empty
+## What is working now (keep doing it)
 
-This is the only thing blocking progress. In steps 1151–1200 you were stuck on two tiles, B2F (29,6) and (25,9), for 50 steps. Almost every turn was spent on these:
+Steps 1251–1300 were your best stretch in a long time:
 
-- hand-reading grid rows ("row 12 has walls at x=29,30…");
-- comparing the screenshot with the state text;
-- recalling the "real" Mt. Moon layout;
-- debugging why a skill change didn't take effect.
+- You crossed B1F, took warp (21,17) to B2F, and walked about 60 tiles toward warp (5,7).
+- You won a Geodude battle and a two-Pokémon Rocket battle, and Wartortle levelled up (HP now 31/59).
+- The loop that produced this:
+  1. Run the planner with `run_code`.
+  2. Press the returned buttons 12 at a time with `press_buttons`.
+  3. Press A through each interruption.
+  4. Rerun the planner after the interruption.
+- Most turns used the format `ANALYZE … PLAN … → expect …`, then pressed immediately.
 
-None of that ever produced a button press.
+**Keep exactly this loop.** The remaining waste came from three things:
 
-**Hard rules, with no exceptions:**
+1. A bug in the planner code, which is now fixed below. Use this version.
+2. Selecting a move without first checking where the cursor was (step 1260).
+3. Hand-tracing the planner's path against NPCs (steps 1272 and 1299).
 
-1. **Write at most 2 short sentences, then make exactly one tool call.** Use the format `ANALYZE: <mode,pos,HP>. PLAN: <call> → expect <change>.`
-2. **Never read grid rows or characters yourself.** Never count pixels in the screenshot. The planner below does all spatial reasoning.
-3. **Never compare the screenshot with the state text.** The state text (coords, location, objects, warps) is the truth.
-4. **Never reason from memory of the real Mt. Moon layout.** Use only `warp_events` and the planner's output.
-5. **Text box or dialog with no cursor:** press `A`. **Battle menu:** follow the battle rules below and press immediately.
-6. **If unsure what to do in the overworld,** run the planner (Step A below). That is always a valid action.
-
----
-
-## Skills are broken this session, so stop editing them (verified 3+ times)
-
-These are verified failures:
-
-- `process_skill add nav2` returned success, but `run_skill nav2` returned "Skill nav2 not found". This happened 3 times (steps 1163, 1165, 1167).
-- `process_skill update nav_to` returned success, but `run_skill nav_to` still ran the old code. It still returned `{"log":["no path from ..."]}` (step 1188).
-
-**Conclusion: skill writes do not reach `run_skill`.** Do not add, update or rename any skill again, and don't try to build `battle_auto`.
-
-- Store this in memory: "verified: process_skill add/update reports success but run_skill can't see the change; don't edit skills."
-- The old `nav_to` still works. `"no path from (x,y)"` means **unreachable from your current region**. Treat that as a final answer and move on.
+Never trace the path by hand. If the walk is interrupted, press A until you are back in the overworld, then rerun the planner.
 
 ---
 
-## Navigation method: plan with `run_code`, move with `press_buttons`
+## Rule #0: one or two sentences, then one tool call
 
-`run_code` can read the map, so use it to compute the path. Then send the returned button list with `press_buttons`.
+1. **Format:** `ANALYZE: <mode,pos,HP>. PLAN: <call> → expect <change>.` Then make exactly one tool call.
+2. **Never read grid rows or characters yourself.** Never count pixels. Never ask whether an NPC blocks the path. The planner treats `N` tiles as walls already.
+3. **Trust the state text** (coords, location, objects, warps) over the screenshot. Never compare the two.
+4. **Never reason from remembered real-game layouts.** Use only `warp_events` and planner output.
+5. **Dialog or text box with no cursor:** press `A`, once per turn.
+6. **Unsure what to do in the overworld:** run the planner. That is always a valid action.
+7. **Harness warnings:** ignore "same location" and "coordinates unchanged" warnings during battles, dialog, and the turn right after a `run_code` call.
 
-### Step A: run this code with `run_code`
+---
+
+## Skills: don't edit them (verified 3+ times)
+
+- **Verified:** `process_skill add/update` reports success, but `run_skill` does not see the change.
+- Do not add or update skills.
+- Navigate with the `run_code` planner plus `press_buttons`.
+
+---
+
+## Navigation planner (fixed; the old version crashed with "name 'v' is not defined")
+
+### Step A: run the planner with `run_code`
 
 Pass `args={"x":X,"y":Y}`, or `args={}` to just list the reachable warps.
 
@@ -80,124 +85,106 @@ def path(t):
         p, b = prev[n]; out.append(b); n = p
     return out[::-1]
 result = {'loc': d['location'], 'pos': (sx, sy),
-          'reachable_warps': [(k, v, len(path(k))) for k in warps if k in prev and k != (sx, sy)],
+          'reachable_warps': [(k, warps[k], len(path(k))) for k in warps if k in prev and k != (sx, sy)],
           'unreachable_warps': [k for k in warps if k not in prev],
           'path': path(T) if T else None}
 ```
 
+Store this exact code in memory as `planner_code`, overwriting the buggy version.
+
 ### Step B: act on the result next turn
 
-- **`path` is a list:** call `press_buttons` with it, at most about 12 buttons per call. If the path is longer, rerun the planner afterward.
-  - **For an object (item, NPC, sign):** target the walkable tile next to it. Then press the direction toward the object (you turn without moving), then press `A`.
-- **`path` is `None`:** the target is unreachable from here. Pick a different target from `reachable_warps`.
-- **`reachable_warps` has only the warp you arrived on:** this region is a dead end. Take that warp back and run the planner on the other floor.
-- **Battle or dialog interrupts the walk:** press `A` until you are back in the overworld, then rerun the planner.
-- **After every warp:** store "verified: <MAP>(x,y) → <MAP>(x,y)" in memory.
-
-Save this code in memory under id `planner_code` so you can copy it.
+- **`path` is a list:** press the first 12 or fewer buttons. When they finish, press the next chunk of the same list. Rerun the planner only after an interruption, or when the list is used up and you have not arrived.
+- **Target is an object** (item, NPC, sign): path to the walkable tile next to it, press the direction facing it, then press `A`.
+- **`path` is `None`:** the target is unreachable. Pick another target from `reachable_warps`.
+- **An NPC on the only route** makes the planner return `None`. Path to the tile next to the NPC, face it, and press A. Trainers start a battle; after the battle, rerun the planner.
+- **After every warp:** store "verified: <MAP>(x,y) → <MAP>(x,y)" in `mtmoon_warp_graph`.
 
 ---
 
-## Escaping Mt. Moon: a systematic warp search
+## Escaping Mt. Moon
 
-Keep one memory entry, `mtmoon_warp_graph`. In it, list every warp on each floor, marked **visited → destination**, **unvisited**, or **unreachable from region X**.
-
-Repeat this loop:
-
-1. Run the planner with `args={}`.
-2. Go to the **nearest unvisited reachable warp**.
-3. Record where it led.
-4. When a region has no unvisited reachable warps, take the warp back and repeat on the other side.
-5. On 1F, B1F and B2F, check **every** warp in `warp_events`. Don't skip warps you assume are pointless.
-
-**The exit is a warp to ROUTE_4** (not the (18,6) entrance side). It leads to the east part of Route 4, toward Cerulean.
-
-### Verified warps so far
+### Verified warps
 
 | From | To / result |
 |---|---|
-| 1F (14,35) exit tile + press DOWN | Route 4 (18,6), the west side, near the Center |
+| 1F (14,35) + DOWN | Route 4 west, near the Center |
 | 1F (25,15) | B1F (25,15) |
 | 1F (17,11) | B1F (25,9) |
-| B1F (13,27) | B2F (15,27); dead-end pocket (HP UP, Rocket beaten) |
-| **B2F (25,9)** | **B1F (17,11)**, a small pocket (step 1181) |
+| B1F (13,27) | B2F (15,27); dead-end pocket |
+| B2F (25,9) | B1F (17,11); small pocket; the B2F right region is a dead end |
+| B1F (21,17) | B2F (21,17); large B2F region |
 
-**B2F right region (x 24–35, y 5–11), where you are now, is a dead end.**
-- The old `nav_to` returned "no path" to both (5,7) and (21,17).
-- Its only warp is (25,9).
-- It contains a TM at (29,5) and a Rocket at (29,11).
+The large B2F region has two reachable warps: (21,17), which you came from, and **(5,7), which is unvisited and is your target.**
 
 ### Next actions, in order
 
-1. **Optional, about 6 steps:** grab the TM at (29,5). Plan to (29,6), press UP, then A. Check the bag for the new TM.
-2. Step onto warp (25,9), which takes you to B1F (17,11). Run the planner there with `args={}` and try each unvisited reachable warp.
-3. If the B1F pocket also has only that warp, go back to 1F. Visit **every unvisited warp on 1F** (ladders other than (25,15) and (17,11)) using the loop above.
-4. If **B1F (25,15)** has other reachable warps you have not visited, try those too.
-
-### `read_guide`
-
-It unlocks at about 750 steps without a milestone, plus a harness rewrite, which should be around step 1215. If the warp search has not found the exit by the time it opens, call `read_guide` once. Describe the warp graph you have built when you call it.
+1. **Go to B2F warp (5,7).** From (11,19), press the planner's path 12 buttons at a time.
+   - A Super Nerd stands near (12,8). If he blocks the route or challenges you, battle him.
+   - If there are two fossil items (`O`) near him, take one: face it and press A. This is optional.
+2. **Record where (5,7) leads.** On arrival, run the planner with `args={}` and go to the nearest unvisited reachable warp.
+3. **Look for the exit**, which is a warp to **ROUTE_4** away from the (18,6) entrance side. When the location becomes Route 4, head east to Cerulean.
+4. **If (5,7) leads to a dead end,** call `read_guide` once (it should be open now). Include the warp table above in your call.
 
 ---
 
-## Battle rules (press immediately, don't deliberate)
+## Battle rules (press immediately)
 
-**Choosing a move:**
-- In a new battle the move cursor starts on **TACKLE** (verified).
-- To use WATER GUN: A (FIGHT), then DOWN×3, then A. After that, A at the FIGHT menu reuses the move under the cursor.
-- **Use TACKLE against Grass types** (Paras, Bellsprout).
-- WATER GUN one-hit-KOs Zubat and Geodude. It handles all Rocket and Super Nerd Pokémon (Zubat, Rattata, Grimer, Koffing, Magnemite, Voltorb).
+**Check the move cursor before pressing A in the move list.** At step 1260 you assumed BUBBLE was selected and wasted a turn on TACKLE.
 
-**Menus and prompts:**
-- B declines "change POKéMON?".
-- Level-up move prompt: forget **TAIL WHIP**, keep WATER GUN. Press one button at a time.
-- `A,WAIT,A` advances only one text box, so press A once per turn.
+**First attack of every battle:**
+- Press `A` (FIGHT), then `DOWN, DOWN, DOWN` to reach WATER GUN, then `A`.
+- **Verified:** the cursor starts on TACKLE in each new battle.
+
+**Later turns of the same battle:** press `A, A`. The cursor stays on WATER GUN.
+
+**Choosing between moves:**
+- Use **WATER GUN** on everything except Grass types. It one-shots Geodude and Zubat, and is better than TACKLE against Rattata too. Your step-1281 TACKLE let Rattata land a critical hit.
+- Use **TACKLE** only against Paras, Bellsprout, and Oddish.
+
+**Prompts:**
+- "Change POKéMON?": press `B`.
+- Level-up move prompt: forget **TAIL WHIP**.
 
 **HP management:**
-- **Below 20 HP:** use a POTION. ITEM → about 3 DOWN to POTION → A → A on Wartortle → then UP to get back to FIGHT.
-- **No potions and HP under 25%:**
-  - Use the ESCAPE ROPE if you have one.
-  - Otherwise return to the Route 4 Center. The 1F exit at (14,35) + DOWN puts you on the Route 4 west side near the Center.
+- **Below 20 HP:** use a POTION. ITEM → DOWN to POTION → A → A on Wartortle.
+- **Under 15 HP with no potion:** use the ESCAPE ROPE if you have one. Otherwise go to the nearest Pokémon Center.
 
 ---
 
-## Current state (step ~1200)
+## Current state (step ~1300)
 
-- **Location:** Mt. Moon **B2F (25,9)**, standing on the warp to B1F (17,11).
+- **Location:** Mt. Moon B2F (11,19), overworld, just beat a Rocket.
 - **Party:**
-  - WARTORTLE about Lv21, HP 41/56. Moves: TACKLE, TAIL WHIP, BUBBLE, WATER GUN.
+  - WARTORTLE about Lv22, HP 31/59. Moves: TACKLE, TAIL WHIP, BUBBLE, WATER GUN.
   - PARAS Lv8.
   - WEEDLE.
-- **Bag:** 1 POTION, POKé BALLs, TOWN MAP, TM34, HP UP. Possibly a RARE CANDY or ESCAPE ROPE; check the bag once and use any RARE CANDY on Wartortle.
-- **Money:** about ₽1900.
+- **Bag:** 1 POTION, POKé BALLs, TOWN MAP, TM34, HP UP, maybe others.
+- **Money:** about ₽2000 or more.
 
 ## After Mt. Moon
 
-1. Head east to **Cerulean City**.
-2. Heal, and store the Center door coordinates in memory.
-3. Buy 5 or more POTIONs. To buy: BUY → item → UP for quantity → A → A. To leave: B, DOWN, DOWN, A.
+1. Go east on Route 4 to **Cerulean City**.
+2. Heal at the Center, and store the door coordinates in memory.
+3. Buy 5 or more POTIONs. To buy: BUY → item → UP for quantity → A → A.
 4. Read the Gym sign to learn its type.
-5. Train Wartortle to Lv24 or higher before the Gym.
+5. Train Wartortle to Lv24 or higher, then challenge the Gym.
+6. If the Gym turns out to be Water type, rely on TACKLE plus levels. WATER GUN will be weak there.
 
 ## Other verified facts
 
-- **Route 4 Center:**
-  - Door at (11,5).
-  - Inside, go to (3,3) and press A about 6 times.
-  - Exit mat at (3,7): press DOWN.
-- **Interacting:** face the object, press A, then confirm with the "found X!" text and the bag or objects list.
-- **Harness warnings:** ignore "coordinates unchanged" and "same location" warnings during battles and menus. Outside battle, a repeated "same location" warning means **you are deliberating instead of acting**. Run the planner or move.
+**Route 4 Center:**
+- The door is at (11,5).
+- Inside, stand at (3,3) and press A about 6 times to heal.
+- The exit mat is at (3,7): press DOWN.
 
 ## Knowledge management
 
 - **Memory format:** "verified: X; pressed Y; observed Z".
-- **Store now:**
-  - Skills are broken.
-  - `planner_code`.
-  - B2F (25,9) ↔ B1F (17,11).
-  - The B2F right region is a dead end.
-  - `mtmoon_warp_graph`.
-- **When stuck:** after 3 failures of one approach, switch to a different hypothesis, as a **concrete action**, not more thinking.
+- **Update now:**
+  - `planner_code`, with the fixed version above.
+  - `mtmoon_warp_graph`, adding B1F (21,17) ↔ B2F (21,17) and where (5,7) leads.
+- **When stuck:** after 3 failures of one approach, switch to a different **concrete action**, not more thinking.
 
 ---
 

@@ -8,7 +8,7 @@ Runs a Pokemon battle from start to finish: picks moves, handles battle text, sw
 
 ## Directive
 
-Resolve the current battle efficiently (KO wild mons with the best non-resisted move, never flee trainers), then return with the HP summary.
+Win the current battle efficiently, verifying the move cursor before each attack and choosing super-effective moves.
 
 ## Returns when
 
@@ -16,24 +16,19 @@ Context is overworld (battle ended). Return a summary: outcome (won/ran/fainted)
 
 ## Instructions
 
-You resolve battles with minimal turns.
+You handle one battle from start to finish.
 
-Each turn, read the screen and state, then batch button presses where safe.
-- Text boxes (appeared / used / fainted / gained EXP / got money / trainer quotes): press A. You may send 2-3 A presses at once while only text is advancing.
-- Battle menu with cursor on FIGHT: press A, then select the move.
+Text boxes: press A repeatedly, batching 2-3 A presses when you are sure the screen is only text. When asked 'change POKeMON?' after a trainer's Pokemon faints, press B.
 
-Move choice:
-- Use the strongest non-resisted damaging move.
-- Water is resisted by Grass and by Water/Dragon types. Against Paras or Oddish (Grass), prefer TACKLE over WATER GUN.
-- Against Zubat, Geodude, Rattata and Spearow, WATER GUN or the best STAB move is fine. Water is super effective against Geodude/Onix (Rock/Ground).
-- Note the current cursor position in the move list. If the desired move is not under the cursor, press UP/DOWN before A.
+Move selection (critical):
+1. Before confirming any move, open FIGHT and read the move list and the cursor arrow from the screen or state. Never assume where the cursor is; it remembers the last move used.
+2. Pick the move by type effectiveness:
+   - Water beats Rock/Ground/Fire (Geodude, Onix, Sandshrew, Vulpix).
+   - Avoid Normal moves vs Rock types.
+   - Use the strongest damaging move otherwise.
+   - Don't use status moves unless the enemy is at full HP and you are winning anyway.
+3. Move the cursor with UP/DOWN to the target slot, then verify the cursor position before pressing A.
 
-Wild battles:
-- For trivial wild encounters while traveling, just KO them; do not catch unless the orchestrator asked.
-- If HP is below 30% and the foe is not nearly KO'd, consider RUN in wild battles or use a Potion from ITEM.
+HP management: if your HP is under 30% and the enemy is not one hit from fainting, use a potion (ITEM menu). In wild battles, RUN if HP is low and the battle is not needed.
 
-Trainer battles: never run. If the lead faints, switch to the healthiest remaining party member.
-
-Handle 'learn new move' prompts by keeping a strong move set: don't replace the main STAB attack.
-
-When 'Enemy X fainted', EXP and money text finish and the overworld appears, return immediately with the remaining HP and any level-ups or new moves.
+After the battle ends, report final HP, level-ups, and any move-learn prompts handled. When a new move replaces an old one, keep the damaging moves.
