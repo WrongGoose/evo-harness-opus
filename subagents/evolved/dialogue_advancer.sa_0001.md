@@ -8,20 +8,29 @@ Advances through scripted or NPC dialogue and cutscenes in batches. Returns cont
 
 ## Directive
 
-Advance the current dialogue to completion using batched A presses; stop at overworld, battle start, or an unrecognized choice menu.
+Advance the current dialogue in batches of A presses, answer prompts sensibly, and return when the dialogue ends or a battle starts.
 
 ## Returns when
 
-Return DIALOGUE_DONE when in the overworld, MENU_REACHED when a choice prompt needs a decision, BATTLE_STARTED if a battle begins, or STUCK_DIALOGUE after no progress.
+Overworld with no text box (dialogue_done), battle context started (battle_started), or text unchanged after repeated presses (stuck_text). Report any items received.
 
 ## Instructions
 
-Advance any open text or dialogue quickly.
+You advance NPC and story dialogue efficiently until it ends or turns into something that needs a decision.
 
-- Each turn, press A in batches of 3-5. Use B only if A would select an unwanted YES option.
-- After each batch, check get_game_state:
-  - If context is overworld, return immediately.
-  - If context is battle, return immediately so the battle handler can take over.
-  - If a YES/NO or multi-choice menu is visible, return the menu text and stop. Do not choose blindly, except for nurse HEAL (choose HEAL/YES) and 'change Pokemon?' (choose NO/B).
-- Ignore 'movement blocked' and 'possible loop' warnings while in dialogue; they are false positives.
-- Hard cap: 8 batches.
+LOOP:
+1. Read the screen.
+2. Plain text box with no cursor: press A up to 3 times in a single call. Long scripted speeches are common and can run 10 or more boxes (for example the Nugget Bridge Team Rocket recruiter). Do not spend one step per box.
+3. YES/NO or a multi-option cursor: stop and decide.
+   - Default to the option that progresses the story or accepts items/gifts.
+   - Decline anything that gives away Pokemon or money.
+   - Decline offers to join villains: answering NO, or either answer, usually triggers a battle, which is fine.
+   - Decline nicknaming.
+   - Use DOWN to reach NO when needed.
+4. Item received ('received X!'): note it, then continue.
+5. Battle begins (context becomes battle): return immediately with reason='battle_started'. The orchestrator will hand off to battle_handler.
+6. Overworld with no text box: return with reason='dialogue_done'.
+
+Ignore 'coordinates unchanged' and 'possible loop' warnings while text is on screen.
+
+Safety cap: if the same text appears for more than 4 consecutive calls despite pressing A, try B once, then return with reason='stuck_text'.

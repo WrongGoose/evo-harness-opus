@@ -1,65 +1,58 @@
-# Strategic Guidance (v22)
+# Strategic Guidance (v23)
 
-You are playing **Pokemon Red** with no walkthrough. Every turn must end in a button press or a code/skill call that moves you toward the next milestone.
+You are playing **Pokemon Red** with no walkthrough. Every turn must end in exactly **one** button press or code/skill call that moves you toward the next milestone.
 
 **Progress so far:**
 - Boulder Badge: done (step 464).
 - Mt. Moon: escaped (step ~1351).
 - Cerulean City: reached (step 1360).
-- **Rival (BLUE) beaten at the Cerulean north exit (step ~1451).**
-- Healed at the Center (step ~1461).
-- Now training on **Route 24, Nugget Bridge**:
-  - Beat the Bug Catcher at (10,31).
-  - Beat or are finishing the Lass at (10,28).
-  - **Wartortle reached Lv23.**
+- Rival (BLUE) beaten at the Cerulean north exit (step ~1451).
+- Nugget Bridge (Route 24): all 5 bridge trainers beaten (steps 1495–1581).
+- **NUGGET received** at the north end of the bridge (step 1588).
+- **Wartortle is Lv24 and learned BITE**, which replaced TAIL WHIP (step 1578).
+- **Now (step 1600):** a Team Rocket member at the bridge's north end is giving a recruitment speech at (10,15). A battle against him is expected to follow.
 
-**Current milestone: train on Nugget Bridge and the route beyond it to Lv25 or higher, then win the Cerulean Gym badge.**
-
----
-
-## What is working (keep doing it)
-
-Steps 1453–1500 were efficient. In about 47 steps you healed, crossed town, entered Route 24, and won two trainer battles. Keep this loop:
-
-1. Run the planner with `run_code`.
-2. Press the returned path 12 buttons at a time with `press_buttons`.
-3. Press A through each interruption (trainer dialog, battle text).
-4. Rerun the planner only after an interruption, or when you arrive somewhere unexpected.
-
-Things that worked well and should continue:
-- Pressing `A, DOWN, DOWN, DOWN, A` in one call for the first attack of a battle (step 1495).
-- Using the one-line format `ANALYZE … PLAN … → expect …`, then pressing immediately.
-
-**Wastes to remove:**
-- **Step 1476 produced a broken response again** (a raw "ResponseAdapter" object and no valid action). This is the second time; step 1360 was the first.
-  - Keep reasoning to at most 2 sentences.
-  - End with **exactly one** valid tool call.
-  - Never output an empty turn.
-- **Step 1463 spent a long paragraph speculating.** When you are in the overworld and unsure, just run the planner.
-- **Single-A battle text takes many turns.** After the first message of a battle's end ("Enemy X fainted!"), press `A, A` per turn instead of one A.
-  - Do not batch A when the next text may be a prompt: "Will RED change POKéMON?", "learn a new move", or a YES/NO box. Press those one at a time and read the screen.
-- **Pokémon Center heal:** after reaching (3,3), press `A, A, A` per turn rather than one A. The nurse sequence needs about 6 A presses total, and an extra A just re-talks to her, which is harmless. Then press `B, B` and `DOWN×5` to leave.
+**Current milestone:** beat the Rocket, explore Route 24/25 north and east (trainers, plus the house at the end), then win the Cerulean Gym badge.
 
 ---
 
-## Rule #0: one or two sentences, then one tool call
+## What happened in steps 1551–1600
 
-1. **Format:** `ANALYZE: <mode,pos,HP>. PLAN: <call> → expect <change>.` Then make exactly one tool call.
-2. **Never read grid rows or characters yourself, and never count pixels.** The planner treats `N` tiles as walls already.
-3. **Trust the state text** (coords, location, objects, warps, enemy species, HP) over the screenshot.
-4. **Treat remembered real-game facts as hypotheses.** Verify them with state text, signs, or the planner before relying on them.
-5. **Dialog with no cursor:** press `A`. Use `A, A` when you are confident no choice prompt is coming.
-   - Long rival or NPC speeches take 8 or more presses. That is normal.
-6. **Unsure what to do in the overworld:** run the planner. That is always a valid action.
-7. **Ignore harness warnings** ("same location", "coordinates unchanged", "possible loop") during battles, dialog, menus, and the turn after `run_code`. They are expected there.
+**What worked:**
+- Bridge trainers were engaged correctly. For example: RIGHT, UP×3, then A on the trainer at (11,19).
+- The first-attack combo was used: `A, DOWN, DOWN, DOWN, A`.
+- The move-learn flow was handled correctly: YES, then DOWN, then A to forget TAIL WHIP.
+- Keep the one-line `ANALYZE … PLAN … → expect …` format.
+
+**Wastes to fix:**
+1. **Broken responses happened 3 more times**: steps 1584, 1589 and 1595. Each logged as a raw "ResponseAdapter" object or a bare "tool_calls", so the turn was lost.
+   - They happened on dialog turns where the reasoning got longer or more hesitant.
+   - **Fix:** keep the reasoning to one line, then make exactly ONE `press_buttons` call. Never put two tool calls in one turn (step 1567 combined `complete_direct_objective` with `press_buttons`; don't).
+   - If you are unsure during dialog, press `A`. That is always valid.
+2. **The Rocket speech took more than 12 turns of single A presses.** The move-learn sequence took 11 turns.
+   - A **YES/NO prompt is a visible separate box with a ▶ cursor** on the screen. If you can't see that box, there is no choice to make.
+   - Text without that box is safe to batch: press `A, A, A` per turn.
+   - Only press a single A when the box is visible, or when the previous text literally ended with a question mark *and* you can't tell whether a box is showing.
+3. **Battle-end text** ("fainted", XP, "defeated", prize): press `A, A, A` per turn.
+   - Exception: when a level-up just happened, a move-learn may follow. Press `A, A` and read the screen.
+
+---
+
+## Rule #0: one line, then one tool call
+
+1. **Format:** `ANALYZE: <mode,pos,HP>. PLAN: <buttons> → expect <change>.` Then make exactly one tool call.
+2. **Never read grid rows yourself, and never count pixels.** Use the planner, which treats `N` tiles as walls.
+3. **Trust the state text** (coords, location, objects, warps, enemy species, HP, party moves) over the screenshot.
+4. **Treat remembered real-game facts as hypotheses.** Verify them with state text, signs, or the planner.
+5. **Dialog with no YES/NO box:** press `A, A, A`. Long speeches are normal.
+6. **Unsure in the overworld:** run the planner.
+7. **Ignore harness warnings** ("same location", "coordinates unchanged", "possible loop") during battle, dialog, menus, and the turn after `run_code`.
 
 ---
 
 ## Skills: don't edit them (verified 3+ times)
 
-- **Verified:** `process_skill add/update` reports success, but `run_skill` does not see the change.
-- Do not add or update skills.
-- Navigate with the `run_code` planner plus `press_buttons`.
+`process_skill add/update` reports success, but `run_skill` does not see the change. Do not add or update skills. Navigate with the `run_code` planner plus `press_buttons`.
 
 ---
 
@@ -108,47 +101,52 @@ result = {'loc': d['location'], 'pos': (sx, sy),
 - **Map edges:** path to the last walkable tile on the edge, then press the direction once or twice more to cross.
   - **Verified:** Cerulean (20,5), then UP×6, arrives at Route 24 (10,35).
 - **Objects** (signs, NPCs, items, trainers): path to an adjacent walkable tile, face the object, then press A.
-  - **Verified:** a bridge trainer standing in your path (for example the one at (10,28) while you stand at (10,29)) can be engaged by pressing UP and then A.
-- **`path` is `None`:** pick another target. If an NPC blocks the only route, walk next to it and press A.
+- **Unknown destination** (for example the far end of a route): target the farthest walkable tile in the direction you want, or an edge tile.
+- **`path` is `None`:** pick another target. If an NPC blocks the route, walk next to it and press A.
 - **After entering a new building or map:** store the door coordinates in memory as "verified: …".
 
 ---
 
-## Battle rules (press immediately)
+## Battle rules
 
-**First attack of every new trainer or wild battle:**
-- Press `A, DOWN, DOWN, DOWN, A` in one call. This is FIGHT, then WATER GUN.
-- **Verified:** the cursor starts on TACKLE in each new battle.
+**Wartortle's moves now** (confirm the order in the party moves in the state text): TACKLE, BITE, BUBBLE, WATER GUN.
+- The cursor starts on slot 1 in each new battle.
+- From slot 1, press DOWN×1 for BITE or DOWN×3 for WATER GUN.
 
-**Later turns, including the trainer's next Pokémon in the same battle:** press `A, A`.
-- **Verified (step 1482):** the cursor stays on WATER GUN when the trainer sends out a new Pokémon.
-- **When switching moves mid-battle, check where the cursor is first.** From WATER GUN, press UP×3 to reach TACKLE.
+**First attack of every new battle:**
+- WATER GUN: `A, DOWN, DOWN, DOWN, A`.
+- BITE: `A, DOWN, A`.
 
-**Choosing a move by the enemy species shown in the state text:**
-- Use **WATER GUN** on everything except Grass and Water types.
-- Use **TACKLE** against:
+**Later turns:** press `A, A`. The cursor stays on the last move used (verified step 1482).
+- To switch moves, count from the current slot. For example, WATER GUN to BITE is UP×2.
+
+**Choosing a move by enemy species:**
+- **WATER GUN:** everything except Grass and Water types.
+- **BITE** (stronger than TACKLE):
   - Grass types: Bulbasaur, Oddish, Bellsprout, Paras.
   - Water types: Staryu, Starmie, Goldeen, Psyduck, Horsea, Shellder.
 
 **Prompts:**
-- "Will RED change POKéMON?": press `B` (verified step 1481).
-- Level-up move prompt: forget **TAIL WHIP**.
+- "Will RED change POKéMON?": press `B`.
+- Level-up move prompt:
+  - Press `A, A` through the text until the YES/NO box appears.
+  - Never forget WATER GUN or BITE. Forget BUBBLE first, then TACKLE.
 
 **HP management:**
-- **Wartortle below 20 HP in battle:** use a POTION. Press ITEM, then DOWN to POTION, then A, then A on Wartortle.
-- **Between bridge trainers:** if HP is below 50%, either use a POTION from the START menu or walk back to the Center. The Center is close: Route 24 (10,35), then DOWN into Cerulean, then the door at (19,17).
+- **Wartortle below 20 HP in battle:** press ITEM, then DOWN to POTION, then A, then A on Wartortle.
+- **Between fights:** if HP is below 50%, use a POTION from the START menu or go back to the Center.
+  - Route to the Center: Route 24 (10,35), then DOWN into Cerulean, then the door at (19,17).
 
 ---
 
-## Current state (step ~1500)
+## Current state (step 1600)
 
-- **Location:** Route 24, Nugget Bridge, (10,29). You are finishing the Lass battle (vs Pidgey). The level-up screen just showed.
+- **Location:** Route 24 at (10,15). This is the end of Nugget Bridge, in the Rocket recruitment dialog.
 - **Party:**
-  - WARTORTLE Lv23, HP about 59/64. Moves: TACKLE, TAIL WHIP, BUBBLE, WATER GUN.
+  - WARTORTLE Lv24, HP 45/66. Moves: TACKLE, BITE, BUBBLE, WATER GUN.
   - PARAS Lv8.
   - WEEDLE.
-- **Bag:** about 7 POTIONs, POKé BALLs, TOWN MAP, TM34, HP UP.
-- **Money:** about ₽1726.
+- **Bag:** about 7 POTIONs, POKé BALLs, TOWN MAP, TM34, HP UP, **NUGGET**.
 
 ## Verified locations
 
@@ -156,48 +154,45 @@ result = {'loc': d['location'], 'pos': (sx, sy),
 - **Arrival:** you enter from Route 4 at (0,18).
 - **Pokémon Center:**
   - Door at (19,17).
-  - Inside, go UP×4 from (3,7) to (3,3), then press A about 6 times to heal.
-  - Exit by pressing DOWN×5. You come out at (19,18).
+  - Inside, go UP×4 from (3,7) to (3,3), then press `A, A, A` twice to heal.
+  - Leave with `B, B`, then DOWN×5. You come out at (19,18).
 - **Mart:**
   - Door at (25,25).
   - Inside, stand at (2,5), face LEFT, and press A.
   - Buy sequence: BUY, then DOWN to POTION, then UP×N for quantity, then A, then A.
   - Exit with `B×4`, then DOWN to (4,7). You come out at (25,26).
+  - **Hypothesis:** the NUGGET sells for a lot of money via SELL. Do this if you need POTIONs.
 - **North exit:** (20,5), then UP, leads to Route 24 at (10,35).
 
-### Route 24 (Nugget Bridge)
-- Bridge trainers line x=10 going north.
-  - Bug Catcher at (10,31): beaten.
-  - Lass at (10,28): being beaten now.
-- More trainers are likely further north. That is a hypothesis; check the `objects` list.
+### Route 24
+- The bridge runs along x=10 from y=31 to y=15. All bridge trainers are beaten.
+- The NUGGET giver / Rocket is at the north end.
 
 ---
 
 ## Next actions, in order
 
-1. **Finish the Lass battle.**
-   - Press `A, A` through the XP and prize text.
-   - Decline the move-learn prompt only if it would replace WATER GUN. Forget TAIL WHIP.
-2. **Continue north along the bridge.**
-   - Each turn, check `objects` for the next trainer and walk up until a battle triggers, or face the trainer and press A.
-   - Beat every trainer. A reward or event at the north end is a hypothesis; talk to whoever is there.
-3. **Past the bridge, explore Route 24/25** (north, then east).
-   - Fight trainers.
-   - Read signs. A house or important NPC may be at the end; talk to them, since it may trigger a story event.
-4. **Optional: catch a Grass-type** in tall grass (`~`) if one appears (Oddish or Bellsprout).
-   - Weaken it with TACKLE, then use ITEM → POKé BALL.
-   - It would help against a Water gym.
-5. **Goal before the gym:** Wartortle Lv25 or higher and at least 5 POTIONs.
-   - If you are short on POTIONs, restock at the Mart (25,25).
+1. **Finish the Rocket dialog.**
+   - Press `A, A, A` per turn until either a battle starts or a YES/NO box appears.
+   - If a YES/NO box appears, pick NO. Either answer is fine.
+2. **Beat the Rocket.** Use WATER GUN, which suits likely enemies such as Ekans or Zubat. That is a hypothesis; check the species in the state text.
+   - Store "verified: beat Rocket at Nugget Bridge end" in memory.
+3. **Heal if HP is below 50%.** Use a POTION from START → ITEM, which is faster than walking back.
+4. **Explore north, then east (Route 24 → Route 25).**
+   - Beat trainers on the way for XP.
+   - Read signs.
+   - At the end there is likely a house (hypothesis). Enter it and talk to everyone inside, pressing `A, A, A` through dialog.
+   - This may trigger a story event or item; store it in memory.
+   - Limit: about 200 steps for this leg.
+5. **Return to Cerulean and heal at the Center (19,17).** Restock POTIONs to at least 5 if needed (sell the NUGGET).
 6. **Find the Gym.**
-   - In Cerulean, run the planner with `args={}` to list warps.
-   - The Gym is a building warp you haven't entered.
-   - Read its sign or talk to the gym-guide NPC to learn its type, then store the type in memory.
+   - In Cerulean, run the planner with `args={}` and pick a building warp you haven't entered.
+   - Read its sign or talk to the guide to learn the gym type. Store the type in memory.
 7. **Gym strategy if the Gym is Water type:**
-   - Use TACKLE, plus a Grass-type if you caught one.
+   - Use BITE as the main attack.
    - Use a POTION whenever Wartortle is below 25 HP.
-   - If you lose, heal, gain 2 more levels on the routes, and retry.
-8. **After the badge:** store it in memory, then look for the next route or event. NPCs and signs give hints.
+   - If you lose, heal, gain 2 levels on Route 24/25, and retry.
+8. **After the badge:** store it in memory, then follow NPC and sign hints toward the next route.
 
 **If no milestone comes within about 300 steps from now,** call `read_guide` once with a summary of what you tried.
 
@@ -206,11 +201,11 @@ result = {'loc': d['location'], 'pos': (sx, sy),
 ## Knowledge management
 
 - **Memory format:** "verified: X; pressed Y; observed Z".
-- **Store:**
-  - Door and warp coordinates for each new building.
-  - Rival and gym outcomes, and the gym type.
-  - Route 24/25 trainer positions and anything you are given there.
-- **Rival beaten at Cerulean:** store this as verified if it isn't stored yet.
+- **Store now if missing:**
+  - Rival beaten at Cerulean.
+  - Nugget Bridge cleared and NUGGET received.
+  - Wartortle learned BITE (slot 2).
+- **Store as you go:** new door/warp coordinates, the gym type and outcome, and any key items or NPC events.
 - **When stuck:** after 3 failures of one approach, switch to a different concrete action, not more thinking.
 
 ---

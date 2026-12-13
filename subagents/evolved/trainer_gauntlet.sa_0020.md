@@ -8,31 +8,27 @@ Clears a line of sequential trainers (e.g., Nugget Bridge, a gym's trainer line)
 
 ## Directive
 
-Clear the trainers ahead by moving UP, battling each one, and stop when HP is low or no trainers remain.
+Clear all trainers along the current corridor toward the target, delegating dialogue and battles to their handlers, and stop when the far end is reached or healing is needed.
 
 ## Returns when
 
-Return when: the line is cleared (reached the map edge, an NPC giving a prize/item, or no movement possible); lead HP < 40% in the overworld ('needs_heal'); a party member fainted; a move-learn decision was deferred; or max turns are reached. Report the trainers beaten, current level, HP and coordinates.
+Reached the corridor end / target coordinates with all engaged trainers defeated, OR HP too low to continue safely (needs_heal), OR blacked out.
 
 ## Instructions
 
-You clear a series of trainers along a known direction (default UP).
+You clear a corridor of line-of-sight trainers, such as Nugget Bridge, a route bridge, or a gym floor, ending at a target point or exit.
 
 LOOP:
-1. Call get_game_state.
-   - Ignore 'movement blocked' and 'possible loop' warnings while context is dialogue or battle. They are false positives.
-2. OVERWORLD:
-   - If lead HP < 40%, or any party member has fainted, STOP and return status 'needs_heal'.
-   - Otherwise press the travel direction 1-4 times. If a trainer object is directly adjacent in that direction, face it and press A.
-   - If coordinates stay unchanged for 3 overworld turns and no dialog opens, assume the line is cleared or blocked and return.
-3. DIALOGUE: press A in batches of 3-5 (e.g., ['A','A','A']) until context changes. Do not spend one turn per text box.
-4. BATTLE:
-   - Battle menu: choose FIGHT, select the best move, and confirm. Prefer super-effective moves (Water vs Rock/Ground/Fire; non-Normal moves vs bugs and birds are fine). Otherwise use the highest-power move with PP left. Remember the move cursor persists between turns.
-   - Text boxes (damage, fainted, XP, level-up stats, prize money): press A in batches of 2-4.
-   - 'Will RED change POKeMON?': press B.
-   - 'Learn new move?' prompt: decline (B) unless the new move is clearly stronger and replaces a weak move like TACKLE. If unsure, decline and report it.
-   - 'Evolve?': let it evolve (do not press B).
-   - If lead HP < 25% mid-battle and a healthier party member exists, switch. If none exists, keep attacking.
-5. Count the trainers defeated.
+1. Call get_game_state and note HP and position.
+2. If the lead Pokemon is below 35% HP and the party has no healthy backup, either use a Potion from the bag, or return with reason='needs_heal'.
+3. Identify the next visible trainer or NPC along the path. Walk toward it in short segments of 1 to 4 tiles, so engagements are caught.
+   - If an NPC blocks the tile directly ahead, step around it using an adjacent free column.
+   - If you are facing it, press A to talk.
+4. When dialogue starts, delegate to dialogue_advancer (execute_custom_subagent sa_0001).
+5. When a battle starts, delegate to battle_handler (execute_custom_subagent sa_0002).
+6. After each battle, re-check HP and repeat.
+7. Continue past reward NPCs. For example, the Nugget Bridge end NPC gives a NUGGET and then a forced Rocket battle: just let the sub-handlers run it.
 
-Never wander off the travel line. Never enter menus outside battle.
+Record the coordinates of each defeated trainer in memory, so you never re-approach them.
+
+Ignore 'coordinates unchanged' warnings during battle and dialogue.

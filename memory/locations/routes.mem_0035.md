@@ -1,3 +1,3 @@
 # Route 24 Nugget Bridge trainers (observed)
 
-From the Cerulean north exit, Route24 starts at (10,35); go UP along x=10. Bug Catcher battle triggers at (10,31): Caterpie, then Weedle Lv14; prize 140. Lass blocks at (10,28) (talk from (10,29)): Pidgey Lv14 first. WATER GUN one/two-shots these. Wartortle reached Lv23 here. Heal at the Cerulean Pokecenter, which is close to the bridge.
+Route 24 Nugget Bridge (observed): Lass with Nidoran F, fought around (10,23). Jr. Trainer (Mankey) at (11,19); battle him from (11,20). Then go LEFT and UP along x=10 to (10,16). The NPC at (11,15) gives a NUGGET when talked to from (10,15). He then gives a long Team Rocket recruitment speech with no YES/NO cursor shown; keep pressing A and a Rocket battle follows. Wartortle reached ~L? with 45/66 HP after the Mankey fight.

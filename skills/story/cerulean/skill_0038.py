@@ -1,6 +1,6 @@
 """nugget_bridge_gauntlet
 
-Route 24 Nugget Bridge: from the bridge south end (Route24 ~(10,35)) walk UP one tile at a time. Each trainer on x=10 triggers a battle; the skill A-spams dialogue, fights with move slot args['slot'] (default 4), and declines switches with B. Continues until y <= args['stop_y'] (default 15, past the 5 trainers and Rocket) or HP falls below 30%. After the final trainer the Rocket gives a Nugget and asks you to join Team Rocket; answer NO (B), which triggers the Rocket battle. Heal at the Cerulean Pokecenter first.
+Nugget Bridge (Route 24) gauntlet. Five trainers are lined up north along x=10/11. A trainer at (11,19) blocks x=11, so sidestep to x=10 after beating him. The NUGGET giver is reached from (10,15) facing right. After the NUGGET, the Rocket's 'join Team Rocket' dialog runs about 10 A presses with no real YES/NO choice before the battle. Use advance_dialogue_until_battle_or_free for it rather than single A presses. Use Water Gun for battles. Prefer this skill over manual stepping.
 
 effectiveness: medium
 """
