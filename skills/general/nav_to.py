@@ -1,8 +1,8 @@
 """BFS navigate to coords
 
-args x,y, optional exit_dir (UP/DOWN/LEFT/RIGHT, pressed once after arrival to cross a map edge or exit mat), optional max_moves. BFS over the get_map_data grid; walkable tiles are . ~ D I, and the target tile is always allowed. Supports jumping DOWN over ↓ ledges. Returns as soon as the map changes, e.g. on a door warp. Verified many times: Route1 to Pallet, Pallet door to OaksLab, inside the lab, and Pallet (5,5) to RedsHouse1f.
+Basic BFS navigate to coords. On failure it returns only 'no path from (x,y)', with no reason or alternatives, and updates to it appeared not to take effect (cached). Prefer nav_bfs_diagnostic, which reports reachable warps, NPC blockers and a local grid window.
 
-effectiveness: high
+effectiveness: low
 """
 from collections import deque
 tx,ty=args.get('x'),args.get('y')

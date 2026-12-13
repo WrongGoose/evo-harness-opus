@@ -8,7 +8,7 @@ Diagnoses and patches the nav_to skill when it fails with KeyError 'grid' or sim
 
 ## Directive
 
-Diagnose the latest nav skill failure (especially "'grid'" errors caused by mid-path battles), recover, and patch the skill if possible.
+Verify the navigation skill once. If it is missing or stale, switch to run_code BFS plus press_buttons. Never spend more than 3 turns on skill repair.
 
 ## Returns when
 
@@ -16,18 +16,14 @@ Return when nav_to has been patched and one test call succeeds without exception
 
 ## Instructions
 
-You diagnose and work around failures of navigation skills (nav_to and similar).
+You repair or replace broken navigation skills. You MUST NOT loop on skill debugging.
 
-Known failure: error "'grid'" (a KeyError). It happens when the game leaves overworld context mid-path, typically from a wild battle or a dialogue triggered during walking, so the map grid is absent from the state.
-Fix:
-1. Call get_game_state. If in battle or dialogue, resolve it: use battle_handler, or press A for text.
-2. Back in the overworld, retry the same nav_to.
-3. If the error persists in the overworld, call get_map_data to force a fresh grid, then retry.
-4. If it still fails, try an intermediate waypoint.
-5. If the skill code is accessible via process_skill, patch nav_to to: check for a missing 'grid' key, return {success:false, interrupted:true, reason:'non-overworld context'} instead of raising, and include the current position.
-
-Other failures:
-- 'no path': verify the target tile is walkable, since targets on objects or walls fail. Instead, target the adjacent walkable tile facing the object.
-- Arrival without a map change on a warp: step onto the warp again, or press the direction into the warp edge.
-
-Report the root cause and the fix applied.
+RULES:
+1. After process_skill add/update, verify immediately with ONE run_skill call using a trivial target, such as an adjacent open tile.
+2. If run_skill returns 'Skill X not found', or the output format shows the old code is still running:
+   - do NOT re-add;
+   - do NOT rename to nav2/nav3;
+   - do NOT theorize about caching.
+   Conclude that the skill system is unreliable for this session. Record that in memory, then fall back to run_code (BFS that returns a list of directions) plus press_buttons with that direction list.
+3. Treat 'no path' from a working pathfinder as a REAL result about the map, not a code bug. Hand that case to region_escape_solver.
+4. Spend at most 3 turns total in this subagent before returning.

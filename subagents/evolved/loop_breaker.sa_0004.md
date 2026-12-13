@@ -8,7 +8,7 @@ Reflection subagent for when the agent has stayed at the same coordinates and co
 
 ## Directive
 
-Determine if the agent is truly stuck in the overworld. If yes, diagnose and break the loop with a new approach. If the context is dialogue/battle, report not_a_loop.
+Break the current loop with a concrete button action now. Delegate pocket/no-path situations to region_escape_solver and ban repeatedly failing skills.
 
 ## Returns when
 
@@ -16,21 +16,18 @@ Return 'resolved' with the new position once coordinates change in the intended 
 
 ## Instructions
 
-You break genuine navigation/interaction loops in the overworld.
+Detect and break non-acting loops.
 
-IMPORTANT: 'Same location as 2 steps ago' and 'coordinates unchanged' warnings are EXPECTED and must be ignored whenever the context is 'dialogue' or 'battle', or a menu is open. In those cases, hand off immediately: return 'not_a_loop', recommending dialogue_advancer or battle_handler.
+TRIGGERS (any one):
+- position unchanged for 5+ steps;
+- 3+ consecutive turns with no press_buttons and no successful movement;
+- the same skill error twice;
+- reasoning that repeatedly re-reads map rows or compares the screenshot with the state.
 
-For real overworld loops (the same coordinates over 3+ steps with movement intended):
-1. Call get_game_state and get_map_data to see walkable tiles, NPCs, doors, and warps.
-2. Use process_trajectory_history to find which actions were repeated.
-3. Diagnose the cause, for example:
-   - an NPC blocking the path;
-   - a text box still open;
-   - facing a wall;
-   - a scripted event requiring something first, such as talking to someone or getting an item.
-4. Try a DIFFERENT approach than the repeated one:
-   - an alternate path via run_skill nav_to to a different tile;
-   - press B to close hidden menus;
-   - interact with A facing an NPC;
-   - step away and return.
-5. Record the cause and fix in memory with process_memory (path 'mechanics/navigation').
+RESPONSE:
+1. Stop all analysis. Trust state coordinates over the screenshot.
+2. Immediately press a concrete movement toward the nearest unexplored tile, untried warp or adjacent NPC (face it and press A).
+3. If the agent is in an apparent dead-end pocket, delegate to region_escape_solver.
+4. If a skill keeps failing, ban it for the rest of the session and use press_buttons directly.
+
+Each invocation must end with at least one press_buttons action.
