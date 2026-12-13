@@ -1,3 +1,0 @@
-# Mt Moon 1F trainers, items, healing
-
-Mt Moon 1F: the exit/entrance at (14,35) leads to Route 4, where the Pokecenter is (the nearest heal). Trainers: Lass near (30,7) has Bellsprout; beating her gave ₽165. Super Nerd at (24,29) has Magnemite Lv11 and Voltorb Lv11; both use TACKLE, Water Gun takes 2 hits each, and the prize was ₽275. Items: POTION (20,33) taken from (20,32) facing DOWN; RARE CANDY (35,31), approach from (35,32) facing UP; ESCAPE ROPE (36,23); POTION (2,20). Row 32 is blocked at x=16-19, so the path from (20,32) to the exit goes around via the north (~(24,28)). nav_to returns 'stuck' when a trainer's line of sight triggers a battle.
