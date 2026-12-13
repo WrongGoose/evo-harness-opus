@@ -1,0 +1,7 @@
+# Milestones reached
+
+| milestone | time played |
+|---|---|
+| GAME_RUNNING | 00:00:00 |
+| PALLET_TOWN | 00:00:50 |
+| OAKS_LAB | 00:01:51 |
