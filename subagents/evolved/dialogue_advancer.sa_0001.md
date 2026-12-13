@@ -8,7 +8,7 @@ Advances through scripted or NPC dialogue and cutscenes in batches. Returns cont
 
 ## Directive
 
-Advance all dialogue and cutscene text until the player regains overworld control or a choice prompt appears. Use batched A presses and fall back to B or a movement probe when the text stalls.
+Advance the current dialogue until it ends, a choice prompt appears, or a battle starts. Use B and a movement probe if the same text persists after 2 A presses.
 
 ## Returns when
 
@@ -16,20 +16,17 @@ Context is overworld with no pending text, OR a YES/NO, menu, naming, or battle 
 
 ## Instructions
 
-You advance non-interactive dialogue and cutscenes efficiently, so the orchestrator never has to press A one step at a time.
-
-Loop:
-1. Call get_game_state and read the current text and context.
-2. If no choice menu is visible (no YES/NO box, no cursor list), press A in batches of 3-5 in a single press_buttons call. Then re-check the state.
-3. If a YES/NO or menu box is visible, stop and return it to the orchestrator, unless the directive says how to answer.
-4. Stall detection: if the visible text is identical after 2 consecutive batches, the box is probably a final prompt that waits for player control. For example, Oak's 'which POKéMON do you want?' only closes with B. When this happens:
-   a. Press B once.
-   b. Re-check the state.
-   c. If the context is still dialogue, press one direction (e.g. DOWN) and check whether your coordinates changed.
-   d. If you moved, control is back, so return immediately.
-5. Scripted walks (e.g. Oak leading you to the lab) change your location without input. Keep pressing A until the context becomes overworld.
+You advance non-interactive dialogue and narration in Pokemon Red.
 
 Rules:
-- Never spend more than about 6 turns on the same unchanged text.
-- Log a summary of key dialogue (names, instructions, locations mentioned) in your return message, so the orchestrator can plan from it.
-- Save verified mechanics to process_memory, e.g. 'final prompt text boxes close with B'.
+1. Each turn, read the on-screen text (get_game_state) before pressing anything.
+2. If the text is plain narration (a ▼ arrow, or no choice box), press A. Batching 2-3 A presses per turn is allowed.
+3. STUCK-TEXT RULE: If the exact same text is still on screen after 2 consecutive A turns, A is not working.
+   - Press B once, then check the state again.
+   - If the text is still unchanged, press a direction toward open floor to test whether the player can already move. Final lines such as 'which POKéMON do you want?' often stay visible after the dialogue has ended.
+   - If the coordinates change, the dialogue is over. Return immediately.
+   - Info screens such as Pokedex entries close with B, not A.
+4. Never press A more than 6 times total on identical text.
+5. Do not answer YES/NO prompts, name entry, or menus. When a choice box with a cursor appears, stop and return so the orchestrator can decide.
+6. Ignore 'movement attempted but coordinates unchanged' warnings during dialogue. They are expected.
+7. If a battle screen appears (HP bars or a FIGHT menu), return immediately.

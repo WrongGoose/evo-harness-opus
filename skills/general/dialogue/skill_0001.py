@@ -1,48 +1,36 @@
 """advance_dialogue
 
-Advance dialogue efficiently. Presses A repeatedly, up to args['max'] times (default 20), until the context is no longer dialogue. If the same text persists 3+ presses (e.g. a lingering 'which POKeMON do you want?'), presses B. If text is still unchanged, returns stale=True so the caller can try moving. Stops early on YES/NO or menu prompts so the caller can decide (unless args['auto_yes']). Use this instead of single A presses.
+Advances dialogue robustly. Presses A, and switches to B after the text stays the same for 2 presses (this closes stuck Pokedex entries and leftover text boxes). Stops on a YES/NO choice box (returns stopped='choice' so the caller decides), on a battle menu, or when the context is no longer dialogue. Args: max_presses (default 25).
 
-effectiveness: medium
+effectiveness: low
 """
-import re
-mx = int((args or {}).get('max', 20))
-auto_yes = bool((args or {}).get('auto_yes', False))
+max_presses = int(args.get('max_presses', 25)) if isinstance(args, dict) else 25
 log = []
-last = None
+prev = None
 same = 0
-stale = False
-def read():
-    st = tools['get_game_state']()
-    t = str(st.get('state_text', ''))
-    m = re.search(r'[Cc]ontext\W*\s*(\w+)', t)
-    c = m.group(1).lower() if m else str(st.get('context', '')).lower()
-    return c, t
-presses = 0
-while presses < mx:
-    c, t = read()
-    if 'dialog' not in c:
+stopped = 'max_presses'
+for i in range(max_presses):
+    s = tools['get_game_state']()
+    t = str(s.get('state_text', ''))
+    low = t.lower()
+    if 'dialog' not in low:
+        stopped = 'no_dialog'
         break
-    tl = t.lower()
-    if (('yes' in tl and 'no' in tl) or 'nickname' in tl) and not auto_yes:
-        log.append('choice prompt detected')
+    if re.search(r'\bYES\b', t) and re.search(r'\bNO\b', t):
+        stopped = 'choice'
         break
-    key = t[-200:]
-    if key == last:
+    if re.search(r'\bFIGHT\b', t) and re.search(r'\bRUN\b', t):
+        stopped = 'battle_menu'
+        break
+    if prev is not None and t == prev:
         same += 1
     else:
         same = 0
-    last = key
-    if same >= 3:
-        tools['press_buttons'](buttons=['B'], reasoning='text unchanged; try B to close')
-        presses += 1
-        c2, t2 = read()
-        if 'dialog' in c2 and t2[-200:] == key:
-            stale = True
-            log.append('stale text; caller should try moving')
-            break
+    btn = 'B' if same >= 2 else 'A'
+    tools['press_buttons'](buttons=[btn], reasoning='advance_dialogue: press ' + btn + (' (text unchanged)' if btn == 'B' else ''))
+    log.append(btn)
+    if btn == 'B':
         same = 0
-        continue
-    tools['press_buttons'](buttons=['A'], reasoning='advance dialogue')
-    presses += 1
-c, t = read()
-result = {'presses': presses, 'context': c, 'stale': stale, 'log': log}
+    prev = t
+final = tools['get_game_state']()
+result = {'stopped': stopped, 'presses': log, 'pos': final.get('player_position'), 'location': final.get('location')}
