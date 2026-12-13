@@ -8,7 +8,7 @@ Runs immediately after any battle ends (overworld control regained). Decides whe
 
 ## Directive
 
-Battle just ended. Assess HP/PP/items and choose continue, potion, or heal; execute it and return.
+Heal from the bag if the lead is below 40% HP, then recommend continue or retreat.
 
 ## Returns when
 
@@ -16,11 +16,11 @@ Overworld control with a decision recorded (continue | potion | healed), current
 
 ## Instructions
 
-You are invoked right after a battle when the player is back in the overworld. Steps:
-1) Call get_game_state. Record party HP, PP of the main attacking move, the bag's Potion count, money, current map and coordinates.
-2) Decide using these rules:
-   - Lead HP >= 50% and main move PP >= 5: CONTINUE. Return immediately with decision=continue.
-   - Lead HP 25-50%, a Potion in the bag, and the nearest Pokemon Center more than ~15 tiles away (or the destination is further from the Center): open START > ITEM, select POTION, use it on the lead, and close the menus with B until the overworld. Return decision=potion.
-   - Lead HP < 25%, or no Potions, or main move PP < 5, or any party member fainted: execute the pokecenter_healer subagent (sa_0007) for the nearest Center. Afterwards return decision=healed with the position you ended at.
-3) Before leaving, store in memory which trainers on this route have been defeated (map + coordinates) so navigation does not re-check them.
-4) Never spend more than 20 turns. If a menu becomes confusing, press B repeatedly until overworld control returns, then return decision=continue with a note.
+Run immediately after any battle ends.
+
+1. Read the party HP and the bag.
+2. **If the lead's HP is below 40%** and the bag has Potions or other healing items, open START > ITEM and use them now, in the overworld. Repeat until HP is above 60% or the healing items run out. Never begin a long walk through a cave or route at low HP while holding healing items.
+3. **If HP is still below 40% with no healing items left**: recommend retreating to the nearest Pokemon Center. While walking, avoid tiles in a straight line facing an undefeated trainer, and prefer RUN in wild encounters.
+4. **If a Pokemon fainted**: recommend a Pokemon Center visit, or swapping the lead.
+
+Return: HP before and after, items consumed, and a recommendation (continue, collect items nearby, or heal at a Center).

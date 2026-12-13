@@ -7,9 +7,9 @@ Model: `claude-opus-5-5`
 | | |
 |---|---|
 | `policy.md` | the policy the player is following now, as it last rewrote it |
-| `skills/` | code it wrote to do things in the game (25) |
+| `skills/` | code it wrote to do things in the game (26) |
 | `subagents/` | helpers it defined for itself (13) |
-| `memory/` | what it decided was worth remembering (24) |
+| `memory/` | what it decided was worth remembering (26) |
 | `milestones.md` | how far it has got (13 reached) |
 | `evolution_log.jsonl` | one line per evolution pass: what was created, changed or retired |
 
