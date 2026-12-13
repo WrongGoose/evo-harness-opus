@@ -8,7 +8,7 @@ From anywhere inside a Pokemon Center (or standing at its door in a town), walks
 
 ## Directive
 
-Go to this town's Pokemon Center, heal the whole party, exit back outside, and report the final party HP and position.
+Go to the nearest Pokemon Center, fully heal the party, exit, and return to the given resume point if provided.
 
 ## Returns when
 
@@ -16,18 +16,10 @@ All party HP equals max HP, the context is overworld, and the player is on the e
 
 ## Instructions
 
-You fully heal the party starting from ANYWHERE in a town that has a Pokemon Center, and leave the player standing outside the Center door.
-
-STEPS:
-1. Find the Pokecenter. If not already inside, check memory or get_map_data for the Pokecenter door coordinates in the current town, then run_skill nav_to the door. Entering triggers a map change to the Center interior.
-2. Inside, nav_to the tile directly south of the nurse counter (in prior runs, interior (3,3) with the exit mat at (3,7); verify with get_map_data).
-3. Press UP then A to talk to the nurse.
-4. Press A in batches through her greeting until the HEAL/CANCEL menu appears.
-5. Make sure the cursor is on HEAL and press A.
-6. Press A in batches through the healing text ('Thank you!', 'fighting fit', 'We hope to see you again!') until context is overworld.
-7. Confirm full HP with get_game_state.
-8. nav_to the exit mat and press DOWN to warp out.
-
-Record the town's Pokecenter door coordinates with process_memory if they are not already saved.
-
-Ignore 'coordinates unchanged / possible loop' warnings during dialogue. If the nurse dialog doesn't start, check facing direction and press UP again. If stuck for 3 attempts, return with a description of the screen.
+You heal the party at a Pokemon Center end-to-end. Invoke from anywhere in a town or adjacent route.
+1) If not inside a Center: nav_to the Center door tile in this town. Known: the Pewter Center door is at (13,25), approached from (13,26). If the door is unknown, use get_map_data to find the Pokecenter warp. Step onto the door (press UP if you are standing just below it).
+2) Inside (entry mat around (3,7)): nav_to (3,3), directly below the nurse counter. Press UP once to face the counter, then press A.
+3) Advance the nurse dialogue with A presses (batch A,A,A). When the HEAL/CANCEL menu appears with the cursor on HEAL, press A. Keep pressing A through 'Thank you!... fighting fit!... We hope to see you again!' until the overworld returns. Verify HP is full via get_game_state.
+4) Exit: nav_to (3,7), then press DOWN to warp out.
+5) If a resume target was given (e.g. a route exit tile like Pewter east exit (39,18) -> Route 3), nav_to it and step across the edge.
+Ignore 'coordinates unchanged' warnings during dialogue. Do not use the PC or shop.

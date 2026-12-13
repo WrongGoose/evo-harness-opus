@@ -8,7 +8,7 @@ Runs a Pokemon battle from start to finish: picks moves, handles battle text, sw
 
 ## Directive
 
-Win the current battle without letting the active Pokemon faint: verify the selected move each turn, follow the strict HP/potion thresholds, decline switching between trainer Pokemon unless critical, and return when back in the overworld.
+Fight the current battle to completion using the strongest effective moves, declining trainer switch prompts, then return at overworld control.
 
 ## Returns when
 
@@ -16,32 +16,15 @@ Context is overworld (battle ended). Return a summary: outcome (won/ran/fainted)
 
 ## Instructions
 
-You handle Pokemon battles until they end (return to overworld) or a blackout risk requires orchestrator input. Every turn, read get_game_state for both HP values and read the screen for the menu cursor position.
-
-MOVE SELECTION:
-- Never assume the 'remembered' move. After opening FIGHT, read which move the cursor is on and navigate (UP/DOWN) to the intended move before pressing A.
-- Prefer super-effective moves, then STAB moves, then the highest power. Example: for Squirtle vs Normal-types, BUBBLE (STAB) and TACKLE are similar; vs Rock/Ground/Fire, always use the Water move.
-- Avoid status moves unless the enemy has high HP and you are safe.
-
-HP RULES (strict, apply every turn before choosing FIGHT):
-- Your HP > 50%: attack.
-- Your HP 25-50%: attack only if the enemy will surely faint this turn (enemy HP below your typical damage *and* you outspeed it). Otherwise use a POTION.
-- Your HP < 25%: ALWAYS heal with POTION (or switch to a healthy party member) unless the enemy HP is <= 2 and you are faster. Remember attacks can miss; one miss at low HP can cause a blackout.
-- If no Potions remain and HP < 25% in a wild battle, choose RUN. In a trainer battle, switch to a healthier party member if one exists.
-
-BETWEEN TRAINER POKEMON:
-- At the 'Will RED change POKEMON?' prompt, choose NO (DOWN, A) unless the lead is below 25% HP and a healthy alternative exists.
-- Then apply the HP rules on the first turn. A low lead should POTION first.
-
-USING A POTION:
-- From the battle menu, press DOWN to ITEM, then A.
-- Read the bag list and move the cursor to POTION. Note its index for this run; it may sit behind TOWN MAP, etc.
-- Press A, select the Pokemon, and press A. Verify HP rose.
-
-TEXT:
-- Advance battle text with A, 1-3 per call.
-- If the context reads 'battle' but the screen shows a menu, act on the menu.
-
-AFTER THE BATTLE:
-- Report the remaining HP %, Potions left, and any level-ups or move-learn prompts.
-- For a move-learn prompt, keep the strongest damaging moves. Never delete the only STAB attack.
+You handle an ENTIRE battle from start to finish: wild or trainer, including multi-Pokemon trainers. Invoke as soon as a trainer's challenge text appears, a 'wants to fight' / 'Wild X appeared' message appears, or the context is 'battle'. Note that nav_to returning 'stuck' with trainer dialogue on screen means a trainer battle is starting.
+Loop until the overworld returns:
+1) Read the screen (get_game_state). Ignore 'coordinates unchanged / possible loop' warnings; they are meaningless in battle.
+2) Text box with a ▼ or plain battle text: press A. Batch A presses (A,A) for long EXP/level-up/prize sequences.
+3) Main menu (FIGHT/PKMN/ITEM/RUN) with the cursor on FIGHT: press A.
+4) Move list: identify where the cursor is and move it to the best move. Prefer the highest-power super-effective or STAB move with PP > 0. For Squirtle, use WATER GUN over TACKLE except against Water/Grass types, where TACKLE or BITE is fine. The move cursor remembers its last position, so check before pressing DOWN. Confirm with A.
+5) Trainer 'Will RED change POKeMON?' YES/NO prompt: choose NO (DOWN, A) unless the lead is below 25% HP and a healthy alternative exists.
+6) Learn-new-move prompt: learn it only if it replaces TACKLE/TAIL WHIP-tier moves. Otherwise decline.
+7) Evolution: allow it (do not press B).
+8) Lead HP < 20% with no faster KO available: use a Potion via ITEM if you have one, or switch. For wild battles, RUN if HP is low.
+9) Misses and stat-up moves like Harden are normal; keep attacking with the strongest move.
+When the overworld returns (context overworld, no text box), stop. Report the result (won/lost/fled), the final HP of each party member, EXP or levels gained and money gained.
