@@ -1,6 +1,6 @@
 """BFS navigate to coords
 
-args x,y. BFS over the get_map_data grid (walkable . ~ D I and warps). Presses one direction per step and replans each step. Stops on arrival, when the map changes, or when stuck. Verified: RedsHouse2f stairs (7,1), RedsHouse1f door mat (3,7), and Pallet Town north (it reports 'stuck' when Oak's scripted event interrupts, which is expected). Door mats at a map edge need one extra press in the exit direction after arriving.
+BFS navigate to coords (args x,y). Worked reliably: it stops on arrival or on a map change (warps), and returns 'stuck' when a scripted event such as Oak's grass interception blocks movement. After 'stuck', check the context for dialogue.
 
 effectiveness: high
 """
