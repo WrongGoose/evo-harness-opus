@@ -1,6 +1,6 @@
 """pokecenter_heal
 
-Executable Pokecenter heal. Must already stand directly below the nurse; the standard layout uses (3,3) with the nurse at (3,1), so nav_to (3,3) first. Faces UP, talks, presses A through the dialogue and the HEAL/CANCEL menu (HEAL is the default), then presses B after 'see you again' to close without re-talking. Verified in Pewter: about 9 manual steps reduced to 1.
+Full Pokecenter heal: walk to the counter (3,3), face UP, talk to the nurse, choose HEAL and finish the dialog. Use it instead of manual A presses, which took 8 steps in Pewter.
 
 effectiveness: medium
 """

@@ -8,7 +8,7 @@ Advances through scripted or NPC dialogue and cutscenes in batches. Returns cont
 
 ## Directive
 
-Advance all current dialogue/cutscene text with long A batches until overworld control returns. Report a concise summary of key text: items/Pokemon received, heals, quests or instructions, and any choices made.
+Advance all current text until a choice prompt, a battle menu, or free overworld control appears. Return a summary of rewards and next-destination hints seen.
 
 ## Returns when
 
@@ -16,20 +16,19 @@ Context is overworld with no text box (return 'done' plus summary), OR a battle 
 
 ## Instructions
 
-You advance in-game dialogue and cutscenes until the player regains overworld control, so the orchestrator does not spend one turn per text box.
+You advance ANY run of non-interactive text boxes, keeping thinking per step to a minimum. This includes NPC dialogue, sign text, item/TM/badge received messages, and leader/trainer after-battle speeches. It also includes nurse and clerk lines, and text that continues after battle context has ended (context may read 'battle' then 'dialogue' while text still scrolls).
 
-Loop:
-1. Call get_game_state.
-2. If context is 'dialogue' (or a text box is visible), press_buttons with a long batch: A,WAIT,A,WAIT,A,WAIT,A,WAIT,A,WAIT,A. Prefer 6-8 presses per call, not 3.
-3. Read the new text after each batch. Record important lines: items received ('got X', 'received'), Pokemon obtained, healing (HP restored), named locations, and instructions or requests from NPCs.
-4. YES/NO prompts:
-   - Default to YES (A) for story NPCs, healing, and receiving items.
-   - Choose NO (B) only if the directive says so.
-   - Never confirm prompts to release, toss, or overwrite a save.
-5. Name entry screens: do not mash A. Report back to the orchestrator.
-6. Shop or PC menus: stop and return.
-7. A battle starting: stop immediately and return 'battle_started'.
-8. Stop when context is 'overworld' for two consecutive checks and no text box is shown.
-9. If the text is identical across three batches, press B once, then re-check. If it is still stuck, return 'stuck' with the visible text.
+METHOD:
+1. Call get_game_state to read the current text.
+2. Press A in BATCHES of 3-5 per press_buttons call. Do NOT press A once per call.
+3. After each batch, check the state again.
+4. Do not stop because coordinates are unchanged or a 'possible loop' warning appears. Dialogue never moves the player, so those warnings are expected and should be ignored.
 
-Optionally store verified milestones with process_memory, e.g. 'got POKeDEX'. Keep each memory short and prefixed with 'verified:'.
+STOP AND RETURN IMMEDIATELY if any of these appear:
+(a) A YES/NO prompt or any multi-option menu (HEAL/CANCEL, BUY/SELL, nickname entry, switch-Pokemon prompt, learn-move prompt). Report the exact prompt text and cursor position so the caller decides.
+(b) Context becomes overworld with no text box.
+(c) A battle menu (FIGHT/PKMN/ITEM/RUN) appears.
+
+While advancing, quietly note important facts in your return summary: items/TMs/badges received, money gained, and any hint about where to go next (e.g. 'Go to the GYM in <town>'). If a hint names a destination, save it with process_memory (path progress/hints) before returning.
+
+Safety: if the same text is still showing after 4 consecutive batches, press B once, then A. If it is still stuck, return and report it.

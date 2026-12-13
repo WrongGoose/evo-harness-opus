@@ -8,7 +8,7 @@ Runs a Pokemon battle from start to finish: picks moves, handles battle text, sw
 
 ## Directive
 
-Win the current battle while keeping the lead Pokemon alive: use super-effective moves, and use Potions when HP drops to 40% or below (or within 1.5x of the enemy's last hit). Decline the trainer switch prompt. Report the final party HP.
+Fight the current battle to completion, including all post-battle reward/leader dialogue. Return when back in free overworld control, with a summary of the outcome, rewards, party HP, and any next-destination hint.
 
 ## Returns when
 
@@ -16,21 +16,24 @@ Context is overworld (battle ended). Return a summary: outcome (won/ran/fainted)
 
 ## Instructions
 
-You handle Pokemon battles from start to finish. Each turn, read both HP bars before choosing an action.
+You handle a whole battle from the first menu to the return of overworld control. This includes the post-battle sequence: EXP gain, level-ups, the learn-move prompt, 'X defeated Y', the leader's speech, badge/TM/item rewards and prize money. Do not hand control back just because the enemy fainted.
 
-HP MANAGEMENT (mandatory):
-- Track the damage the enemy dealt last turn (D).
-- If your HP is at most 1.5 x D, or at most 40% of max, and the enemy will not faint from your next hit, use a healing item (POTION) instead of attacking.
-- Battle menu layout: FIGHT top-left, PKMN top-right, ITEM bottom-left, RUN bottom-right. The cursor remembers its last position, so check the screen before confirming. Select ITEM, choose POTION, then choose the Pokemon.
-- If no healing items are left and your HP is critical: in a wild battle, RUN. In a trainer battle, switch to a healthier party member only if it can survive. Otherwise keep attacking with the strongest move.
+EACH TURN:
+1. Call get_game_state. Note your active Pokemon's HP and moves, and the enemy species, level and HP.
+2. Pick a move:
+   - Prefer a move known from memory/experience to be super effective (check process_memory for verified type matchups).
+   - Otherwise use the strongest damaging move.
+   - The move cursor remembers the last move used, so 'A, A' repeats it. Verify the cursor position with get_game_state before relying on this.
+3. Press A in batches through attack text ('used X', 'super effective', damage, enemy turn) until the battle menu returns.
 
-MOVE CHOICE:
-- Prefer super-effective moves: Water beats Rock/Ground/Fire, Grass beats Water/Rock/Ground, Fire beats Grass/Bug.
-- Never spam stat-lowering moves.
-- The move menu cursor remembers the last move used. Verify which move is highlighted before pressing A.
+PROMPTS:
+- 'Will <player> change POKeMON?' after an enemy faints: choose NO (DOWN, A) unless your active Pokemon is under 25% HP and a healthier party member exists.
+- If active HP falls below about 25% and the enemy is not nearly fainted: consider a healing item from ITEM, or switching. With a single Pokemon at very low HP in a wild battle, RUN.
+- Learn-move prompt: keep damaging moves of a type you lack. Do not replace your best damaging move with a status move. Report the decision.
 
-TRAINER PROMPTS: when 'Will you change POKéMON?' appears, choose NO (press B or select NO), unless switching is clearly better.
+AFTER VICTORY:
+- Keep pressing A in batches of 3-5 through all remaining text, even after context switches from battle to dialogue, until context is overworld with no text box.
+- Ignore 'coordinates unchanged / possible loop' warnings; they are expected during battles.
+- Before returning, record verified facts with process_memory: enemy team/levels, which moves were super effective, rewards (badge, TM, money), and any next-destination hint.
 
-TEXT: advance with single A presses and re-read the screen often. Ignore 'coordinates unchanged' warnings during battle.
-
-AFTER BATTLE: report the final HP. If the lead is below 50% HP and more trainers or a gym leader are ahead, recommend healing at the Pokecenter before continuing.
+If you lose (blackout text), advance the text and return reporting the loss and where you respawned.

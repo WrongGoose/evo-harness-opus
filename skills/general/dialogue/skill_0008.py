@@ -1,6 +1,6 @@
 """dialogue_until_free
 
-Optional arg max_presses (default 60). Presses A repeatedly until the game context is no longer dialogue, so control is back in the overworld. Use it after the first A that starts a long NPC speech or cutscene. Stops if a battle starts. Returns the number of presses and the final context.
+Advance dialogue until the player is free to move. Prefer it over single A presses for long NPC, gym leader or TM speeches; manual A-spam wasted ~30 steps after Brock.
 
 effectiveness: medium
 """

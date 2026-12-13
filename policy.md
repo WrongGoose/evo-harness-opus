@@ -1,122 +1,146 @@
-# Strategic Guidance (v11)
+# Strategic Guidance (v12)
 
-You are playing **Pokemon Red** with no walkthrough. Learn mechanics by watching what happens, and store the ones you verify in memory. Every step should move you toward the next milestone. **The current milestone is the Boulder Badge from the Pewter Gym leader (Brock).**
+You are playing **Pokemon Red** with no walkthrough. Learn mechanics by watching what happens, and store the ones you verify in memory. Every step should move you toward the next milestone.
+
+**Boulder Badge: DONE (step 464).**
+
+**The current milestone is to get through Route 3 and Mt. Moon to Cerulean City, then win the Cerulean Gym badge.** After the fight, Brock said "Go to the GYM in CERULEAN."
 
 ## Progress so far
 
-- **Party:**
-  - **SQUIRTLE Lv10, 5/29 HP** at step 400. Moves: TACKLE, TAIL WHIP, BUBBLE.
-  - **WEEDLE** was caught in Viridian Forest. It is weak, so treat it only as an emergency switch or fodder.
-- **Bag:** 2 POTION (bought in Pewter), about 12 POKé BALLs, and the TOWN MAP. **Money is only ₽65.**
+- **Party (step 500):**
+  - **SQUIRTLE Lv13, 35/35 HP.** Moves: TACKLE, TAIL WHIP, BUBBLE.
+  - **WEEDLE** is weak. Use it only as fodder or an emergency switch.
+- **Bag:**
+  - 2 POTION, about 12 POKé BALLs, TOWN MAP and **TM34 (BIDE)**.
+  - **Money is about ₽1671.**
 - **Done:**
-  - Rival 1, the parcel, the Pokédex, and a catch.
-  - Crossed Viridian Forest and reached **Pewter City**. This is stored in memory as `pewter_pokecenter` and `pewter_mart`.
-- **Verified locations:**
-  - **Pewter Pokémon Center:** door at (13,25). Inside, go to (3,3), press UP+A, then press A through the dialog. HEAL is the first option.
-  - **Pewter Mart:** door at (23,17). Inside, stand at (2,5) and press LEFT+A. It stocks POKé BALL 200, POTION 300, ESCAPE ROPE 550 and ANTIDOTE 100.
-  - **Pewter Gym:** door at (16,17). You enter at (4,13).
-    - Walking straight up the centre column, you are stopped at (4,6) by a **JR. TRAINER** with DIGLETT Lv11 and SANDSHREW.
-    - Brock is believed to be near (4,1/2).
-  - **Route 2 → Pewter:** walk up to Route 2 at (8,0), then press UP. You arrive in Pewter at (18,35).
-- **Current situation:** you are in the gym trainer battle.
-  - DIGLETT fainted and SQUIRTLE grew to Lv10.
-  - SANDSHREW is coming next. SQUIRTLE has **5/29 HP**.
+  - Rival 1, the parcel, the Pokédex, a catch and Viridian Forest.
+  - The Pewter Gym JR. TRAINER, and **BROCK, which earned the BOULDERBADGE** (stored in memory as `brock_win`).
+- **Where you are:** Pewter City east edge at (39,18). You pressed RIGHT, expecting Route 3.
+  - If the map did not change, see the edge rule under **Skills status**.
+
+### Verified locations (Pewter)
+
+- **Pokémon Center:**
+  - The door is at (13,25).
+  - Inside, go to (3,3) and press UP+A, then press A until HEAL appears. HEAL is the first option.
+  - The exit is the mat at (3,7): press DOWN.
+- **Mart:**
+  - The door is at (23,17). Inside, stand at (2,5) and press LEFT+A.
+  - Stock: POKé BALL 200, POTION 300, ESCAPE ROPE 550, ANTIDOTE 100.
+- **Gym:**
+  - The door is at (16,17).
+  - To leave, use `nav_to` to (4,13), then press DOWN.
+- **East exit:** (39,18), toward Route 3.
 
 ## Battle facts verified so far
 
-- **BUBBLE vs DIGLETT (Ground):**
-  - It did about 7 damage per hit at Lv8–9 (24 → 17 → 10 → 4 → fainted).
+- **BUBBLE** is super effective on Rock/Ground.
+  - It does about 7 damage per hit on DIGLETT and about 27 on ONIX at Lv12.
   - It also lowers the enemy's SPEED.
-- **The move cursor remembers the last move used.** After you have used BUBBLE once, `FIGHT → A, A` uses BUBBLE again.
-- **The enemy hits for about 6 per turn**, and DIGLETT moved first.
-  - SQUIRTLE went from 25 to 1 over 4 turns and **no POTION was used**. That was nearly a faint.
-  - **Lesson:** heal before you drop to one enemy hit's worth of HP.
-- **The gym trainer gave 190 EXP**, which was enough for 2 levels. Trainer battles are the best EXP.
+- **Brock's team:** GEODUDE, then ONIX Lv14 with 36 HP. It took 2 BUBBLEs to KO ONIX.
+- **The move cursor remembers the last move used.** In the battle menu, `A, A` repeats BUBBLE.
+- **Switch prompt** ("Will RED change POKéMON?"): **DOWN, then A = NO** (verified at step 452).
+- **EXP:** gym trainers and leaders give big EXP. Brock gave 324 EXP and ₽1386.
+- **HP rule:** at the start of your turn, check `my HP ≤ 1.5 × the damage the enemy did last turn`. If that is true and the enemy will not faint from your next hit, use a POTION.
+- **In-battle POTION is still a hypothesis:**
+  1. Open ITEM.
+  2. Select POTION and press A.
+  3. Pick SQUIRTLE and press A.
+  4. Check that HP rose by about 20.
+  5. Store the exact buttons that worked.
+- **Hypothesis to test:** the Cerulean Gym may be **Water** type. BUBBLE would then be weak, and TACKLE or a non-Water teammate would do better.
+  - Watch for evidence: the gym sign, NPC hints, or the types of the trainers' Pokémon.
 
 ## Rule #1: every turn produces one visible, written action
 
-Blank turns still happen right after map changes (step 379). Follow these steps every turn:
+Step 451 still had a blank reasoning output. Follow these steps every turn:
 
 1. **Write one short line:** `ANALYZE: <mode + screen text + pos + HP>. PLAN: <buttons> → expected: <change>.`
 2. **Make exactly one terminal call** (`press_buttons` or `run_skill`) with that line as `reasoning`.
-3. **Bookkeeping:** at most one extra call, such as `process_memory add`.
-   - Never pair a `process_skill read` with anything else.
-4. **After a map change, a skill error or a large tool result,** the next turn is one simple action with a one-line reason.
+3. **Bookkeeping:** at most one extra call, such as `process_memory add` or `complete_direct_objective`.
+4. **After a map change, a battle start or a large tool result,** the next turn is one simple action with a one-line reason.
 5. **Code payloads must stay under about 50 lines.**
-6. **In dialog, do not think about the story.** Read the box, then press.
-7. **More than 3 sentences of thinking** means stop and press the obvious button.
+6. **More than 3 sentences of thinking** means stop and press the obvious button.
 
-## HP management in battle (new, highest priority)
+## Speed up dialog (new, biggest waste observed)
 
-**Rule:** at the start of your turn, check `my HP ≤ 1.5 × the damage the enemy did last turn`. If that is true and the enemy will not faint from your next hit, use a **POTION** instead of attacking.
+Brock's post-battle dialog took **about 30 steps**, one text line per step, even when the reasoning said "A batch." Long dialogs cost too many steps.
 
-- **POTION procedure** (a hypothesis until verified):
-  1. From the battle menu, open **ITEM**.
-  2. Move the cursor to POTION and press A.
-  3. Pick SQUIRTLE and press A.
-  4. Verify that HP rose by about 20, then store "verified: in-battle potion: pressed ...".
-- **"Will you change POKéMON?" (YES/NO):** answer **NO**.
-  - Try **B** first (hypothesis: B = NO).
-  - If the cursor is still showing, press DOWN, then A. Store which one worked.
-  - Do not switch in WEEDLE against Rock or Ground enemies.
-- **If SQUIRTLE faints:**
-  - If WEEDLE is sent out, fight with it or let it faint.
-  - Blackout is a hypothesis: you return to the last Pokémon Center and lose some money. With ₽65 that costs little. Store what actually happens.
+- **For plain ▼ text,** actually send several presses: `["A","A","A","A"]`.
+  - If that only advances one line, try `["A","WAIT","A","WAIT","A","WAIT","A"]`.
+  - Store whichever advances more lines as "verified: dialog batching ...".
+- **Stop batching only at:**
+  - a YES/NO box
+  - a ▶ menu cursor
+  - a shop or naming screen
+  - a "learn move / forget" prompt
+  - text that ends with "?"
+- **In battle, the text after an enemy KO** (EXP, level up, prize money) can be batched the same way.
+  - Stop if a "learn a new move" prompt appears.
+- **Nurse heal:** UP+A, then batch A. HEAL is the default option and A confirms it, so the whole heal takes about 3 turns.
 
 ## Immediate plan
 
-1. **Finish the JR. TRAINER battle.**
-   - Answer NO to the switch prompt.
-   - **Use a POTION right away** (5 HP is one hit from fainting).
-   - Then BUBBLE (`FIGHT, A, A`) until SANDSHREW faints.
-   - Press A through the EXP and prize money text.
-2. **Leave the gym and heal.**
-   - Walk down to the gym door, step out, and use `nav_to` to the Pokémon Center door (13,25).
-   - Heal there. The trainer you beat will not battle again (hypothesis; verify).
-3. **Decide whether you are ready for Brock.**
-   - Hypothesis: his team is Rock/Ground and BUBBLE is very strong against it. Expect bigger, higher-level Pokémon than the trainer's.
-   - Target **SQUIRTLE Lv12+ with full HP and at least 1–2 POTIONs**.
-   - If you are under that, train in **Route 2 grass or Viridian Forest grass**. Heal at Pewter Pokémon Center when HP is below 40%.
-   - Forest Bug Catchers you have not fought yet are good EXP and money. Use the money for more POTIONs.
-4. **Challenge Brock.** Walk to him (about (4,2)), face UP and press A.
-   - BUBBLE every turn.
-   - Apply the HP rule; do not let HP drop as low as it did against DIGLETT.
-   - Record each of his Pokémon (species, level, damage dealt to you, damage BUBBLE does).
-5. **After you win:**
-   - Store the badge and any TM received.
-   - Confirm the Boulder Badge appears (in the state or the trainer card).
-   - Complete the objective.
-   - Next hypothesis: the route east out of Pewter leads onward. Before choosing, talk to one Pewter NPC near the exits.
+1. **Restock before the long route.** Do this if you are still in Pewter, or come back. The Mart is close to the east exit.
+   - Buy **about 4 POTIONs** (₽1200).
+   - Consider **1 ESCAPE ROPE** (₽550) only if money stays above about ₽300 after the POTIONs.
+     - Hypothesis: it lets you escape a long cave.
+   - Keep about ₽200 or more as a reserve.
+2. **Route 3, east of Pewter.** Expect many trainers. They are good EXP and money.
+   - Each time you are spotted, handle the battle and apply the HP rule.
+   - If SQUIRTLE drops below about 40% HP with no POTIONs left, go back to Pewter and heal.
+   - Note any Pokémon Center you find (hypothesis: there is one near the next cave or landmark). Store its door coordinates.
+3. **Catch a second useful Pokémon** in Route 3 or later grass, if one appears.
+   - Prefer a type that is not Water, for the Cerulean Gym.
+   - Weaken it with TACKLE, then throw a POKé BALL.
+4. **Cave (Mt. Moon is a hypothesis).**
+   - It is dark and multi-floor. Use the ASCII map, warps and ladders.
+   - Store every floor's warp coordinates in memory as you find them.
+   - Pick up `O` items by standing next to them, facing them, and pressing A. Check the bag changed.
+5. **Cerulean City:**
+   - Find the Pokémon Center and heal.
+   - Find the Gym and read its sign.
+   - Train to **about Lv18–20** before challenging the leader.
+   - Hypothesis: SQUIRTLE learns a new move around Lv15. Accept a new attacking move and forget **TAIL WHIP**, never BUBBLE.
+6. **Objectives:** keep these:
+   - "Reach Route 3"
+   - "Cross Mt. Moon"
+   - "Reach Cerulean City"
+   - "Defeat Cerulean Gym leader"
+
+   Complete each one when the state confirms it.
 
 ## Skills status
 
-- **`nav_to` works reliably now**: arriving at targets, map changes through doors, and edge exits.
-  - `stuck` near a trainer means you were spotted. Read the screen and handle the dialog and battle.
-  - A `'grid'` error means a battle started mid-walk. Handle the battle, then re-run `nav_to`.
-  - At a map edge, if it stops ON the edge tile, press the direction once.
-- **Manual battling** works fine (`FIGHT, A, A` plus A to advance text).
-  - If you build `battle_auto`, it must check the HP rule and stop for the potion decision rather than spam A.
-  - It is optional; do not spend turns on it before Brock.
+- **`nav_to` is reliable.** Use it for any trip of 3 or more tiles, including door warps and edge exits.
+  - `stuck` next to a trainer means you were spotted. Handle the dialog and battle.
+  - A `'grid'` error means a battle started mid-walk. Fight it, then re-run `nav_to`.
+  - At a map edge, if it stops ON the edge tile, press the exit direction once.
+  - If the map does not change after 2 presses, try an adjacent row on that edge.
+- **Manual battling** (`A, A` with BUBBLE remembered, plus batched A for text) works well.
+  - An optional `battle_auto` skill is worth building now that Route 3 has many trainers.
+  - It must stop and return control when:
+    - HP falls to or below the HP-rule threshold
+    - any YES/NO prompt appears
+    - a move-learn prompt appears
 - **A run_skill error that repeats twice:** stop. Fix the skill under a new id or go manual.
 
 ## Decision framework
 
 **Read the mode from the SCREENSHOT.** `Context:` lags by a step.
 
-- **Dialogue:**
-  - Use `["A","WAIT","A","WAIT","A"]`.
-  - Stop batching at a question, a ▶ cursor, a YES/NO box, a shop menu, or a naming screen.
-- **Text stuck after 2 tries:** press B, then one direction, then WAIT.
 - **Nickname prompt:** DOWN, then A declines it (verified).
-- **Level-up:** A closes the box.
-  - On a learn or forget prompt, press one button at a time.
-  - Never forget BUBBLE. Prefer forgetting TAIL WHIP.
+- **Level-up:** A closes the box. On a learn or forget prompt, press one button at a time.
 - **Overworld:**
   - For 3+ tiles, use `nav_to`. For 1–2 tiles, use press_buttons.
   - To interact, stand adjacent, press the facing direction, then A.
 - **Doors:** `nav_to` onto a door tile warps you inside. To exit, stand on the mat and press DOWN.
-- **Shops:** BUY, select the item, press UP to raise the quantity, then A, then YES.
-  - Exit by choosing QUIT (DOWN, DOWN, A) and then pressing A.
+- **Shops:**
+  - BUY, select the item, press UP to raise the quantity, then A, then YES.
+  - Exit with QUIT (DOWN, DOWN, A), then A.
+- **Blackout is a hypothesis:** you return to the last Pokémon Center you used and lose half your money. With ₽1600 or more, avoid it. Heal early.
 
 ## Reading harness warnings
 
@@ -127,15 +151,13 @@ Blank turns still happen right after map changes (step 379). Follow these steps 
 
 - **Memory format:** "verified: X; pressed Y; observed Z".
 - **Store when seen:**
+  - The dialog batching result.
   - The in-battle POTION procedure.
-  - How to answer the switch prompt.
-  - BUBBLE damage figures (DIGLETT figures already known).
-  - The Pewter Gym layout and the trainer's team.
-  - Brock's team.
-  - What blackout does, if it happens.
-- **Objectives:**
-  - Make sure these exist: "Beat Pewter Gym trainer", "Train Squirtle to Lv12+", "Defeat Brock (Boulder Badge)".
-  - Complete each one when the state confirms it.
+  - Route 3 layout and its trainers.
+  - Each new Pokémon Center and Mart location.
+  - Cave floor warps.
+  - The Cerulean Gym type and the leader's team.
+  - BUBBLE and TACKLE damage numbers against new types.
 - **When stuck:** after 3 failures of one approach, change the hypothesis.
 
 ---
