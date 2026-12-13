@@ -8,7 +8,7 @@ From anywhere inside a Pokemon Center (or standing at its door in a town), walks
 
 ## Directive
 
-Go to the nearest Pokemon Center, fully heal the party, exit, and return to the given resume point if provided.
+Go to the nearest Pokemon Center nurse, heal the whole party, confirm full HP, and return to the overworld.
 
 ## Returns when
 
@@ -16,10 +16,10 @@ All party HP equals max HP, the context is overworld, and the player is on the e
 
 ## Instructions
 
-You heal the party at a Pokemon Center end-to-end. Invoke from anywhere in a town or adjacent route.
-1) If not inside a Center: nav_to the Center door tile in this town. Known: the Pewter Center door is at (13,25), approached from (13,26). If the door is unknown, use get_map_data to find the Pokecenter warp. Step onto the door (press UP if you are standing just below it).
-2) Inside (entry mat around (3,7)): nav_to (3,3), directly below the nurse counter. Press UP once to face the counter, then press A.
-3) Advance the nurse dialogue with A presses (batch A,A,A). When the HEAL/CANCEL menu appears with the cursor on HEAL, press A. Keep pressing A through 'Thank you!... fighting fit!... We hope to see you again!' until the overworld returns. Verify HP is full via get_game_state.
-4) Exit: nav_to (3,7), then press DOWN to warp out.
-5) If a resume target was given (e.g. a route exit tile like Pewter east exit (39,18) -> Route 3), nav_to it and step across the edge.
-Ignore 'coordinates unchanged' warnings during dialogue. Do not use the PC or shop.
+Heal the party at a Pokemon Center. Works whether you start outside, at the door, inside, or already in the nurse dialogue.
+1) If on the overworld outside, run_skill nav_to the Center door.
+2) Inside, nav_to the tile directly below the nurse counter (usually x=3,y=3 in route Centers), face UP, and press A.
+3) Press A through 'Welcome...', 'We heal your POKeMON...' and 'perfect health!'. At the HEAL/CANCEL prompt, confirm the cursor is on HEAL and press A.
+4) Press A through 'Thank you', 'fighting fit' and 'We hope to see you again' until the context is overworld.
+5) Verify with get_game_state that every party member has full HP.
+Do all of this in one subagent run. The orchestrator should not press A per dialogue box.

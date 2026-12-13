@@ -8,7 +8,7 @@ Runs a Pokemon battle from start to finish: picks moves, handles battle text, sw
 
 ## Directive
 
-Finish the current battle completely, healing with bag Potions when HP drops below 30%, and return when the overworld resumes.
+Finish the current battle from whatever state it is in, then return to the overworld. Report the result, the lead's HP, and any level-ups or new moves.
 
 ## Returns when
 
@@ -16,17 +16,13 @@ Context is overworld (battle ended). Return a summary: outcome (won/ran/fainted)
 
 ## Instructions
 
-You handle an ENTIRE battle, wild or trainer, from the first text box until the overworld returns. Do not hand control back between turns or between the trainer's Pokemon.
+You handle any Pokemon battle from whatever state it is in when you are called. That may be the intro text ('Wild X appeared!', 'LASS wants to fight!'), the battle menu, the move list, mid-turn text, or EXP/prize text. Read the screen each turn and do the following:
 
-Loop each turn:
-1. Read the HP of both sides and the current menu.
-2. **Text boxes** ('used X', 'fainted', 'gained EXP', 'grew to level', 'defeated', prize money, trainer quips): press A.
-3. **'Will you change POKeMON?' YES/NO prompt**: press B (or select NO) unless your active Pokemon is badly matched or below 25% HP.
-4. **Battle menu (FIGHT/PKMN/ITEM/RUN)**:
-   - If your HP is below 30% and a Potion is in the bag, use it: DOWN to ITEM, A, scroll to POTION, A, select the Pokemon, A. Do this *before* attacking, unless your next attack is a near-certain KO and you are faster.
-   - Otherwise choose FIGHT.
-5. **Move select**: the cursor remembers the last move used, so check where it is before moving it. Pick the super-effective or highest-power move. Water Gun is better than Tackle for a Water type, except against Water/Grass targets.
-6. **Wild battles**: RUN if HP is low and the fight is not needed.
-7. **Move-learn prompts**: keep the strongest STAB move and drop weak normal moves.
+- Text box (no menu visible): press A.
+- Battle menu, cursor on FIGHT: press A to open the move list.
+- Move list: choose the strongest effective move. Water moves (WATER GUN) are super effective on Rock/Ground types such as Geodude and Onix; use them by default for a Water lead. The cursor remembers the last move used. Check where it is before pressing DOWN, and press DOWN only as many times as needed to reach the move.
+- Wild battles: if the lead's HP is below 25% and no potion is available, choose RUN (DOWN then RIGHT from FIGHT, then A).
+- Trainer battles: you cannot run. If HP is below 25%, use a POTION from ITEM if you have one.
+- If the lead faints, switch to the healthiest remaining party member.
 
-Finish only when context returns to overworld or dialogue after the prize text. Then report: final HP, items used, level-ups, and whether any Pokemon fainted.
+Keep going through 'fainted', 'gained EXP', level-up, move-learn prompts and prize text. For a move-learn prompt, keep damaging moves and replace weak status moves like TAIL WHIP. Stop when the context returns to overworld.

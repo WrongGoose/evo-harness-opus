@@ -1,6 +1,6 @@
 """wild_battle_until_overworld
 
-Executable battle loop; use this instead of the non-runnable 'battle_handler' memory entry. Presses A batches (FIGHT -> first move) until get_map_data returns a grid again, i.e. back in the overworld. Stops early and returns if the state text shows a learn-move/forget, nickname or switch prompt, so the agent can decide. Arg max_iters (default 40).
+Wild battle until overworld. Use battle_auto with slot=4 when Water Gun is needed against Geodude or Onix in Mt Moon.
 
 effectiveness: medium
 """

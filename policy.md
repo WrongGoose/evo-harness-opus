@@ -1,190 +1,207 @@
-# Strategic Guidance (v16)
+# Strategic Guidance (v17)
 
 You are playing **Pokemon Red** with no walkthrough. Learn mechanics by watching what happens, and store the ones you verify in memory. Every step should move you toward the next milestone.
 
 **Boulder Badge: DONE (step 464).**
 
-**Current milestone: cross Mt. Moon to Cerulean City, then win the Cerulean Gym badge.** After the fight, Brock said "Go to the GYM in CERULEAN."
+**Current milestone: cross Mt. Moon to Cerulean City, then win the Cerulean Gym badge.** Brock said "Go to the GYM in CERULEAN."
 
-## Progress so far (around step 900)
+## Progress so far (around step 1000)
 
 - **Party:**
-  - **WARTORTLE Lv18**, 51 max HP, about 21/51 now.
+  - **WARTORTLE**, about Lv19, at **full HP** (healed at step 987).
     - Moves in cursor order: TACKLE, TAIL WHIP, BUBBLE, **WATER GUN** (4th slot).
-  - **WEEDLE** is weak. Use it only as fodder.
-- **Bag:** **1 POTION**, about 12 POKé BALLs, TOWN MAP, TM34.
-  - The bag order in battle is: TOWN MAP first, and POTION about 3 DOWN from it. Check this on screen each time.
-- **Money:** about ₽1400 (you won ₽165 and ₽275).
-- **Where you are:** **Mt. Moon 1F (35,32)**. The RARE CANDY ball is directly north at (35,31).
-- **Trainers beaten on 1F:**
-  - the Lass (near (30,7))
-  - the Super Nerd at (24,29), who used Magnemite and Voltorb Lv11
-- **Known remaining 1F items:**
+  - **PARAS Lv8**: caught. Train it a little on wild Zubat and Geodude when it is safe.
+  - **WEEDLE**: fodder only.
+- **Bag:** 1 POTION, POKé BALLs, TOWN MAP, TM34.
+  - The bag order in battle is TOWN MAP first, with POTION about 3 DOWN from it. Check this on screen each time.
+- **Money:** about ₽1600.
+- **Where you are:** Mt. Moon 1F, around (20,22). You just beat a wild Geodude while walking to the Rare Candy.
+- **Mt. Moon 1F, all trainers beaten:**
+  - Lass near (30,7)
+  - Super Nerd at (24,29)
+  - Lass with Clefairy near (16,24)
+- **Items still on 1F:**
+  - RARE CANDY at (35,31): stand at (35,32), press UP, then press A.
   - ESCAPE ROPE at (36,23)
-  - POTION at (2,20)
-- **Known 1F warps:**
-  - The entrance/exit is (14,35), leading to Route 4.
-  - The ladder at (25,15) leads to B1F.
-
-### Verified route (in memory as `mtmoon_pokecenter`)
-
-1. **Route 3 north edge (60,0), press UP:** you arrive on Route 4 at (10,17).
-2. **Route 4 Pokémon Center:**
-   - The door is at (11,5).
-   - Inside, stand at (3,3) and press A, then advance the text. HEAL is the default.
-   - The exit mat is (3,7): press DOWN.
-   - **This is the nearest heal point to Mt. Moon.**
-3. **Route 4 (18,5):** the door into Mt. Moon 1F. You arrive at (14,35).
-4. **Mt. Moon 1F ladder at (25,15):** leads to B1F.
+  - POTION at (2,20), far west
+- **Verified warps:**
+  - **1F exit (14,35):** stand on it and press DOWN to reach Route 4 at (18,6).
+  - **Route 4 Pokémon Center:**
+    - Door at (11,5).
+    - Inside, `nav_to` (3,3) and press A about 6 times. HEAL is the default.
+    - Exit mat at (3,7): press DOWN.
+  - **Route 4 (18,5)** leads into Mt. Moon 1F at (14,35).
+  - **1F ladder (25,15)** leads to B1F at (25,15). Stepping off and back on returns you to 1F.
+  - **Route 4 (24,5)** is a cave door east of the ledge. It is not reachable from the Center side, so it is probably where you come **out** of Mt. Moon. Don't try to reach it from the west.
 
 ## Rule #1: never send an empty turn
 
-Blank `tool_calls` happened **9 times in the last 50 steps** (steps 851, 858, 861, 862, 863, 865, 867, 872, 897). The causes were always one of these:
+Blank `tool_calls` still happened **8 times in the last 50 steps** (951, 953, 955, 960, 961, 963, 973, 985). **Five of them were in battle or dialog, where the answer was simply A.** The others came from hand-tracing the grid or debating where a warp leads.
 
-- tracing the ASCII grid row by row to plan a route by hand
-- trying to recall trainer teams or layouts from other games
+1. **If the screen shows text, a battle box or a nurse dialog and there is no menu cursor:** call `press_buttons(["A"])` immediately. Do no other thinking.
+2. **Otherwise, write one line:** `ANALYZE: <mode + screen text + pos + HP>. PLAN: <buttons> → expected: <change>.` Then make exactly one terminal call.
+3. **Never hand-trace the grid** or guess where unreachable warps lead. Call `nav_to` and read the result.
+4. **More than 3 sentences of thinking** means stop and press the obvious button.
 
-**Both are banned.**
+## Do not call skills that are not in the SKILL LIBRARY
 
-1. **Write one line:** `ANALYZE: <mode + screen text + pos + HP>. PLAN: <buttons> → expected: <change>.`
-2. **Make exactly one terminal call** (`press_buttons` or `run_skill`) with that line as `reasoning`.
-3. **Never hand-trace the grid.** `nav_to` runs a BFS: give it the target and let it find the path.
-   - Step 864 proved this: one `nav_to` call worked where three steps of hand-tracing produced nothing.
-   - If `nav_to` reports unreachable, try a neighbouring tile or the next warp.
-4. **Don't predict enemy teams.** The battle screen tells you what was sent out.
-5. **More than 3 sentences of thinking** means stop and press the obvious button.
-   - In battle text the obvious button is always **A**.
+At step 977 you "saw" `battle_auto` in the library. At step 994 the call returned **"Skill battle_auto not found"**. It was never saved.
 
-## TOP PRIORITY: build `battle_auto` (STILL does not exist)
+- Before calling any skill, check that its id appears in the SKILL LIBRARY tree in your prompt.
+- After `process_skill add`, confirm on the next step that the id appears before you rely on it.
 
-The two trainer battles took about 45 single-A steps (steps 852–857 and 866–896). One skill call could have done each battle in one or two steps.
+## TOP PRIORITY 1: fix `nav_to` (two verified bugs)
 
-**Build it on the very next quiet overworld turn, right after picking up the Rare Candy.**
+### Bug A: crashes when a battle starts
 
-### How to build it
+When a wild or trainer battle starts mid-walk, `get_map_data()` has no `'grid'` key, and `nav_to` crashes with `error: "'grid'"` (steps 951–953, 993).
 
-1. **Inspect first.** Use `run_code` to `print(tools['get_game_state']()['state_text'][:3000])` during the next battle. Find the markers for:
-   - the battle menu (FIGHT/PKMN/ITEM/RUN)
-   - the move list
-   - plain text
-   - the overworld
-2. **Write the loop** (up to about 40 iterations, read the state each time):
-   - **Move list:** move the cursor to `args.move_name` (default WATER GUN), then press A.
-     - The cursor starts on TACKLE in a new battle: DOWN×3.
-     - It stays on the last move used, even across a trainer's switch-in.
-   - **Battle menu:** press A (FIGHT).
-     - If the cursor was left on ITEM, press UP first.
-   - **Plain text:** press A.
-   - **Return control** with a reason if any of these happen:
-     - the context is overworld
-     - HP is at or below `args.hp_floor` (default 15)
-     - the text contains "learn", "forget", "nickname", or "?"
-     - there is a YES/NO box
-     - 3 iterations pass with no change
-   - **Optionally**, have the skill handle "change POKéMON?" itself by pressing B. This is verified to decline it.
-3. **Test the decision logic in `run_code`** (it is read-only, so print what it would do).
-4. **Save it** with `process_skill` (id `battle_auto`) and **confirm it is in the SKILL LIBRARY**.
-5. **Also add battle handling to `nav_to`:**
-   - When the context is not overworld, run the same loop, then resume walking.
-   - Return `{'interrupted': ..., 'pos': ...}` if HP is low or a prompt appears.
+- **What the error means:** the error itself tells you a battle started. Your next action is A (or `battle_auto`), not rerunning `nav_to`.
+- **Fix:** at the top of every loop iteration, add this:
 
-## Picking up items and talking to people (verified at steps 899–900)
+```python
+d = tools['get_map_data']()
+if not d or 'grid' not in d or not d.get('grid'):
+    result = {'interrupted': 'battle_or_dialog', 'pos': d.get('player') if d else None}
+    break   # (or return, depending on structure)
+```
 
-`nav_to` leaves you facing the direction of your **last step**, not the target.
+### Bug B: walks across warp tiles
 
-- At step 899, A did nothing because the agent was facing sideways.
-- **Correct procedure:**
-  1. Press the direction toward the object. It is solid, so you only turn and do not move.
-  2. Press A.
-  3. Check that the text "found X!" appears and that the bag changed.
-- **Store this as verified.**
-- **Item pickup is confirmed by the object disappearing from `objects` and by the bag count.** The POTION at (20,33) worked this way.
+At step 954, `nav_to` targeting (14,35) routed over the ladder at (25,15) and dropped you onto B1F.
 
-## Battle facts verified so far
+- **Fix:** in the BFS, treat every coordinate in `d['warps']` as **blocked unless it is the target**.
 
+### After fixing
+
+- Test the fix with `run_code`: print whether the BFS path contains any warp.
+- Save it with `process_skill update` (id `nav_to`).
+- Store in memory: "verified: nav_to 'grid' error = battle started".
+
+## TOP PRIORITY 2: build `battle_auto` (still missing)
+
+Battles cost about 13 steps each, all spent pressing A (steps 962–976 and 995–1000). Build `battle_auto` on the **next quiet overworld turn**, right after the Rare Candy.
+
+### Step 1: inspect
+
+During the next battle, run:
+
+```python
+s = tools['get_game_state']()
+print(s.keys())
+print(s['state_text'][:2500])
+```
+
+Find the strings that identify each of these:
+
+- `Context: battle`
+- the battle menu (FIGHT / PKMN / ITEM / RUN)
+- the move list (move names plus PP)
+- your HP and the enemy's HP
+
+### Step 2: write the loop
+
+Write a loop of up to 40 iterations that re-reads the state every time:
+
+| What the state shows | What to do |
+|---|---|
+| Context is not battle, or the overworld | Stop and return `'done'` |
+| Your HP ≤ `args.get('hp_floor', 15)` | Return `'low_hp'` |
+| Text contains `learn`, `forget`, `nickname`, `YES`, or `NO` | Return `'prompt'` and handle it manually |
+| Text contains `change POK` | Press B (verified to decline) |
+| The move list is open | Move the cursor to WATER GUN, then press A |
+| The battle menu is showing | Press A |
+| Anything else (plain text) | Press A |
+| Nothing has changed for 3 iterations | Return `'stuck'` |
+
+How to reach WATER GUN in the move list:
+
+- The cursor starts on TACKLE in a new battle, so press DOWN×3.
+- After the first use the cursor stays on WATER GUN, so the next time press A only.
+- Detect where the cursor is from the text if you can. Otherwise track it with a flag.
+
+### Step 3: save and verify
+
+Save it with id `battle_auto`, then **confirm it is in the SKILL LIBRARY** before using it.
+
+## Verified facts
+
+- **Interacting:** `nav_to` leaves you facing your last step. Press the direction toward the object first (you turn without moving), then press A. Confirm with the "found X!" text and the bag or objects list.
 - **WATER GUN damage:**
-  - Zubat Lv6–7: knocked out in one hit.
-  - Magnemite Lv11 (28 HP): about 11 per hit.
-  - Voltorb Lv11 (31 HP): about 16 per hit.
-- **Enemy damage:**
-  - Magnemite and Voltorb TACKLE: about 2–3 damage to Wartortle.
-  - Zubat: about 2.
-  - Bellsprout can hit much harder. Wartortle dropped to 8 HP against the Lass.
-- **Trainer EXP:** about 200–240 per Pokémon. Wild Zubat: about 50–70.
-- **"Will you change POKéMON?" prompt:** **B declines it** (verified, step 886).
-- **Using an item in battle:** DOWN, A opens ITEM → scroll to POTION → A → A on WARTORTLE. This uses your turn.
-  - Afterwards the menu cursor stays on ITEM. Press UP to get back to FIGHT.
-- **Battle menu:** FIGHT and PKMN are on the top row; ITEM and RUN are on the bottom row.
-- **Dialog batching:** `A,WAIT,A` advances only **one** box. Do not retry it. Use a skill loop instead.
-- **Level-up learn or forget prompt:** forget TAIL WHIP first, and keep WATER GUN. Press one button at a time.
+  - Zubat: knocked out in one hit.
+  - Geodude Lv10 (super effective): knocked out in one hit.
+  - Clefairy Lv14 (45 HP): about 15–24 per hit.
+  - Magnemite: about 11. Voltorb: about 16.
+- **Enemy damage:** Zubat, Magnemite and Voltorb do 2–3 per hit. Bellsprout hits hard.
+- **Trainer EXP:** about 200–240 per Pokémon. Wild Geodude: 122.
+- **In battle:**
+  - B declines "change POKéMON?".
+  - Items: ITEM (DOWN, A) → POTION → A → A on the target. Afterwards press UP to get back to FIGHT.
+- **Dialog batching:** `A,WAIT,A` advances only one box.
+- **Level-up move prompt:** forget TAIL WHIP and keep WATER GUN. Press one button at a time.
+- **`nav_to` "stuck" mid-walk** usually means a trainer saw you. Press A.
 
-## Trainers and HP safety
+## HP safety
 
-- **`nav_to` returning `stuck` mid-walk usually means a trainer spotted you** (step 864: Super Nerd). Next action: A.
-- **You walked into the Super Nerd at 8/49 HP.** That only worked because you had a POTION.
-- **The rule:** before walking past unexplored cave areas, HP should be at least 50%.
-  - If HP is below 40% and you have 1 POTION or fewer, go back to the Route 4 Center first.
-  - The exit (14,35) is close to your current area.
-- **Heal threshold in battle:** heal if `HP ≤ 2 × the enemy's biggest hit`, unless your next hit surely KOs the enemy.
+- Go back to the Route 4 Center if HP is below 40% and you have 1 POTION or fewer.
+- Exit route from 1F: `nav_to` (14,35), press DOWN, `nav_to` (11,5), `nav_to` (3,3), then press A.
+- In battle, heal if HP ≤ 2 × the enemy's biggest hit, unless your next hit surely KOs the enemy.
 
 ## Immediate plan
 
-1. **Pick up the RARE CANDY:** press UP (turn to face it), then A. Confirm the bag changed.
-   - Then **use it on WARTORTLE** from the START menu (ITEM → RARE CANDY → WARTORTLE). That gives +1 level.
-2. **Build `battle_auto`** (see above). Do it before any more walking.
-3. **Grab the ESCAPE ROPE** at (36,23): `nav_to` an adjacent tile, face it, press A. It is close.
-   - The POTION at (2,20) is far west. Get it only if it is on the way.
-4. **Heal at the Route 4 Center:**
-   - Path: `nav_to` (14,35), then exit, then door (11,5), then stand at (3,3) and press A.
-   - Wartortle is at about 21/51 with 1 POTION, so this is the safe move. You will come back full and ready for deeper floors.
-   - Buy POTIONs if there is a shop. Otherwise you will buy them in Cerulean.
-5. **Return and take the ladder (25,15) to B1F.**
-   - On each new floor, read `warp_events`. `nav_to` the warps you have not visited.
-   - Store each as "verified: <map> (x,y) → <dest> (x,y)".
-   - Any warp to an outdoor map other than Route 4 is the likely exit toward Cerulean.
-6. **Catch a second fighter** that is not Water, Rock or Ground (for example a Paras-like Bug or Grass type).
-   - Weaken it with TACKLE, then throw a POKé BALL with ITEM → POKé BALL.
-   - Pressing DOWN then A at the nickname prompt declines it.
-7. **Cerulean City:**
+1. **Finish the Geodude battle** with A.
+2. **Pick up the RARE CANDY:**
+   - Run `nav_to` (35,32). If it reports a `'grid'` error, a battle started: press A.
+   - Then press UP, then A, and check the bag.
+   - Use it from START → ITEM → RARE CANDY → WARTORTLE.
+3. **Fix `nav_to`, then build `battle_auto`.** Do it in this order, before walking further.
+4. **Get the ESCAPE ROPE at (36,23):** `nav_to` an adjacent tile, face it, press A.
+5. **Go down the ladder (25,15) to B1F.**
+   - On each new floor, read `warp_events` and try the unvisited warps with `nav_to`.
+   - Store each one as "verified: <map>(x,y) → <dest>(x,y)".
+   - A warp that leads outdoors to Route 4 **east** of the ledge (near (24,5)) is the exit toward Cerulean.
+6. **Cerulean City:**
    - Heal first and store the Center's coordinates.
    - Buy 5 or more POTIONs.
    - Read the Gym sign to learn its type.
-   - Train to about Lv22 or higher before the leader.
-8. **Objectives:** mark "Reach Mt. Moon" complete if it is still open.
+   - Train Wartortle to Lv22 or higher and level Paras.
+7. **Objectives:** mark "Reach Mt. Moon" complete if it is still open.
 
 ## Decision framework
 
-**Read the mode from the SCREENSHOT.** `Context:` and HP in the state can lag by a step.
+**Read the mode from the SCREENSHOT.** `Context:` can lag by a step.
 
 - **Overworld:**
-  - For 3+ tiles, use `nav_to`. For 1–2 tiles, use press_buttons.
-  - To interact: face the target (press its direction), then press A.
-- **Doors and ladders:** `nav_to` onto the warp tile moves you to the next map.
-  - To leave a building, stand on the mat and press DOWN.
-  - At a map edge, if `nav_to` stops on the edge tile, press the exit direction once.
-- **Battle or dialog text:** press A.
-  - This applies to all intro, fainted, EXP and prize-money boxes. No deliberation is needed.
-- **Shops:** BUY, select the item, press UP for the quantity, A, then A on YES. To leave: B, DOWN, DOWN, A.
+  - For 3+ tiles, use `nav_to`. For 1–2 tiles, use `press_buttons`.
+  - To interact, face the target, then press A.
+- **Warps:**
+  - `nav_to` onto a door or ladder moves you to the next map.
+  - To leave a building or the cave exit, stand on the mat or exit tile and press DOWN.
+- **Battle or dialog text:** press A, with no deliberation.
+- **Shops:**
+  - To buy: BUY → select the item → UP for quantity → A → A on YES.
+  - To leave: B, DOWN, DOWN, A.
 
 ## Reading harness warnings
 
-- **Ignore these during dialog, battle or menus:** "Movement attempted but coordinates unchanged" and "Same location as 2 steps ago". They are normal there.
+- **Ignore these during dialog, battle and menus:** "Movement attempted but coordinates unchanged" and "Same location as 2 steps ago".
 - **It is a real problem only when text, position, HP and screen are all unchanged.** Then switch input type: A → B → direction → WAIT.
 
 ## Knowledge management
 
 - **Memory format:** "verified: X; pressed Y; observed Z".
-- **Store these now:**
-  - Face the target first, then A (nav_to leaves you facing your last step).
-  - B declines the "change POKéMON?" prompt.
-  - `nav_to` returning `stuck` means a trainer battle.
-  - Mt. Moon 1F: ladder (25,15) → B1F; items; trainers beaten.
-  - WARTORTLE Lv18.
-- **Store these next:**
-  - Every B1F and B2F warp.
+- **Store now:**
+  - `nav_to` 'grid' error = battle started.
+  - `nav_to` crosses warps (until fixed).
+  - Center heal procedure (about 6 A presses).
+  - The 1F exit press-DOWN behaviour.
+  - Paras caught.
+  - Lass/Clefairy beaten.
+- **Store next:**
+  - B1F and B2F warps.
   - The cave exit.
   - The Cerulean Center, Mart and Gym.
-  - The overworld item-use procedure.
 - **When stuck:** after 3 failures of one approach, change the hypothesis.
 
 ---

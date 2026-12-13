@@ -1,8 +1,8 @@
 """nav_to_robust
 
-Robust BFS navigation. In caves (Mt Moon) get_map_data may lack 'grid', and built-in nav_to then errors with "'grid'"; prefer nav_to_cave_safe there.
+Prefer nav_to_battle_safe. Plain nav_to and this skill can crash with KeyError 'grid' when a wild battle interrupts the walk, and they may step onto unintended warps such as Mt Moon ladders.
 
-effectiveness: medium
+effectiveness: low
 """
 import collections
 tx=int(args['x']); ty=int(args['y'])

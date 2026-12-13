@@ -1,8 +1,8 @@
 """pokecenter_heal_from_door
 
-Heal at any Pokecenter from the door mat. Verified at Mt Moon Pokecenter: nav to (3,3) in front of the nurse at (3,1), press A through the dialogue and HEAL, then nav to (3,7) and press DOWN to exit.
+Heal from the Pokecenter door. Use this instead of pressing A manually about 8 times; the manual route cost about 10 steps at the Mt Moon center. The nurse stands at (3,3) facing UP in the Mt Moon / Route 4 center.
 
-effectiveness: high
+effectiveness: medium
 """
 st = tools['get_game_state']()
 pos = st.get('player_position')

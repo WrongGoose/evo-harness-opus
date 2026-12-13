@@ -1,3 +1,6 @@
 # Squirtle move slots / cursor memory
 
-Squirtle has evolved to WARTORTLE (46 max HP). The move list opens with the cursor on TACKLE (slot 1); WATER GUN is slot 4, reached with DOWN x3 then A. After using WATER GUN, the cursor stays on WATER GUN for the rest of that battle, so press A directly. The skill battle_auto does NOT exist (returns 'not found'); fight manually.
+WARTORTLE (evolved from Squirtle) move slots: slot 1 TACKLE, slot 4 WATER GUN.
+- First FIGHT of a battle: the cursor starts on TACKLE, so press DOWN x3, then A to use WATER GUN.
+- Later turns in the same battle: the cursor stays on WATER GUN, so FIGHT then A is enough.
+- WATER GUN one-shots Geodude Lv10 (super effective).
