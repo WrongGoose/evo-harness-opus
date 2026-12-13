@@ -1,6 +1,6 @@
 """plan_and_walk_chunked
 
-Plans a path and walks it in chunks. On trainer-heavy routes, prefer route_walk_with_trainer_interrupts, which auto-fights the battle and replans.
+Plan-only/manual chunking. Prefer plan_walk_full, which plans and walks in one call.
 
-effectiveness: medium
+effectiveness: low
 """

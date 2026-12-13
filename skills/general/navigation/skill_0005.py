@@ -1,6 +1,6 @@
 """nav_to_robust
 
-Prefer nav_to_battle_safe. Plain nav_to and this skill can crash with KeyError 'grid' when a wild battle interrupts the walk, and they may step onto unintended warps such as Mt Moon ladders.
+Superseded by plan_walk_full, which adds ledge handling, objects-as-walls, chunked replanning and battle/map-change stops. The agent bypassed this skill in favor of ad-hoc run_code.
 
 effectiveness: low
 """

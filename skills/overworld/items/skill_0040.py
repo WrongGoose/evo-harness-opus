@@ -1,6 +1,6 @@
 """overworld_use_potion
 
-Use a Potion from the overworld bag. Sequence that worked: START, select ITEM, move DOWN to POTION, A, A, choose the party member, A, then B to close. On Route 25 this raised 16 HP to 36.
+Overworld potion: START, DOWN, DOWN, A opens the bag (cursor may start on TOWN MAP). Scroll to POTION, A, select the Pokemon, A, then B x5. If the bag shows no potions, back out with B x3 and restock at a Mart.
 
-effectiveness: high
+effectiveness: medium
 """
