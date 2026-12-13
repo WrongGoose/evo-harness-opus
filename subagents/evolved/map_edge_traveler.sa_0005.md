@@ -8,7 +8,7 @@ Travels to a map edge or exit and crosses into the adjacent map in a single call
 
 ## Directive
 
-Navigate to the specified edge or exit of the current map and cross into the adjacent map.
+Move to the specified map edge or exit and cross into the adjacent map, using manual movement if nav_to fails.
 
 ## Returns when
 
@@ -16,16 +16,18 @@ Return when the location name differs from the starting map, reporting the new m
 
 ## Instructions
 
-You move the player from the current map into an adjacent map through an edge exit or a door.
-
-Procedure:
-1) Call get_game_state to read the current location and coordinates. If needed, call get_map_data to find the walkable exit tiles on the requested edge. Exits are usually a gap in the border, e.g. x=10-11 at y=0 for a north exit.
-2) Call run_skill nav_to with the exit tile coordinates.
-3) If nav_to reports 'arrived' and the location is unchanged, press the direction pointing out of the map exactly once: UP for y=0, DOWN for the max y, LEFT for x=0, RIGHT for the max x. For a door mat inside a building, press DOWN.
-4) Call get_game_state again.
-   - If the location changed, you are done.
-   - If it did not change, try the other tile of the exit gap. As a last resort, step 1 tile sideways and retry.
-5) If the context becomes battle at any point, call execute_custom_subagent with battle_handler, then resume from step 1.
-6) If the context becomes dialogue at any point, call execute_custom_subagent with dialogue_advancer, then resume from step 1.
-
-Never spam directions blindly. Verify the location after every crossing attempt. Ignore 'possible loop' warnings while stationary at an edge, as long as you are actively trying to cross.
+You cross from the current map to an adjacent map via a map edge or a door mat.
+Steps:
+1) Call get_game_state.
+2) Pick the exit tile for the requested direction. Known exits:
+   - Pallet north (10,0) via UP.
+   - Route1 north (10,0) via UP.
+   - Route1 south (10,35) via DOWN.
+   - Viridian south (20,35) via DOWN.
+   - Indoor mats: press DOWN.
+   Otherwise use get_map_data to find walkable tiles on the edge row or column.
+3) Run nav_to to that tile.
+4) If nav_to errors (for example "'grid'") or returns stuck, do not loop on it. Use get_map_data and press direction buttons in batches of 3-5 toward the exit, rechecking position after each batch.
+5) If a wild battle starts, press [A,A,A] per text box until it ends, then resume.
+6) On the exit tile, press the crossing direction once and verify that the map name changed.
+Save new verified transitions with process_memory under locations/.

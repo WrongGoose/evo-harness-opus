@@ -1,6 +1,23 @@
 """cross_map_edge
 
-After nav_to brings you to a door mat or a map edge tile (e.g. lab exit (5,11), Pallet north edge (10,0), Route 1 north edge (10,0)), this presses the given direction until the map changes. args: {'direction': 'UP'|'DOWN'|'LEFT'|'RIGHT', 'max_presses': 4}. It returns the new location and position.
+Cross a map edge from an edge tile by pressing the direction off the map (UP at a north edge, DOWN at a south edge, etc.). First reach the edge tile with nav_to or nav_to_robust. Args: direction (UP/DOWN/LEFT/RIGHT), optional tries (default 3). Verified routes:
+- Pallet (10,0) UP -> Route1 (10,35)
+- Route1 (10,0) UP -> Viridian (20,35)
+- Viridian (20,35) DOWN -> Route1 (10,0)
 
-effectiveness: medium
+effectiveness: high
 """
+d = str(args.get('direction', 'UP')).upper()
+tries = int(args.get('tries', 3))
+st = tools['get_game_state']()
+start = st.get('location')
+result = {'status': 'not_crossed', 'location': start}
+for i in range(tries):
+    tools['press_buttons'](buttons=[d], reasoning='cross map edge ' + d)
+    st = tools['get_game_state']()
+    if st.get('location') != start:
+        result = {'status': 'crossed', 'location': st.get('location'), 'pos': st.get('player_position')}
+        break
+    if 'battle' in str(st.get('state_text', '')).lower():
+        result = {'status': 'battle_interrupt', 'location': start}
+        break

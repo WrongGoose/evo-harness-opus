@@ -1,6 +1,6 @@
 """battle_spam_first_move
 
-Auto-battle: presses A repeatedly through battle text, the FIGHT menu and the move menu, using the move under the cursor (the first move / last-used move, e.g. TACKLE). It continues until the battle ends and post-battle text clears. It stops early and returns control on prompts that need a decision: learning a new move or deleting a move, nicknaming, or switching Pokemon after a faint. It also stops if the player's HP percentage falls below args['min_hp_pct'] (default 0 = never). args: {'max_presses': 80, 'min_hp_pct': 0}. This replaced the ~27 manual A presses used against Blue.
+Spam A to use the first or remembered move until the battle ends. Confirmed in the rival battle and in Route 1 Rattata battles: [A,A,A] per turn clears the text, opens FIGHT and uses TACKLE.
 
 effectiveness: high
 """

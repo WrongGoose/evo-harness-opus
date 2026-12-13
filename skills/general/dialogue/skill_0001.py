@@ -1,8 +1,8 @@
 """advance_dialogue
 
-Advance narration by pressing A repeatedly until dialogue ends. If the same text persists for 3 checks (e.g. a Pokedex entry), press B once to close it. Stops at YES/NO choice prompts so the agent can decide, since B or the wrong option could decline a starter or gift. args: max_iters (default 25).
+Advance dialogue with A presses. Worked for Blue's post-battle lines and the Viridian Mart parcel event. If a box lingers while context reports overworld, press B once.
 
-effectiveness: medium
+effectiveness: high
 """
 max_iters = int(args.get('max_iters', 25)) if isinstance(args, dict) else 25
 def read():

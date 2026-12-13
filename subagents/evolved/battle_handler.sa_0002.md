@@ -8,7 +8,7 @@ Runs a Pokemon battle from start to finish: picks moves, handles battle text, sw
 
 ## Directive
 
-Fight the current battle to completion with the strongest available damaging moves, advancing all battle and post-battle text, then return control in the overworld.
+Win or safely escape the current battle with batched A presses, handling level-up and move-learn prompts deliberately, then return control in the overworld.
 
 ## Returns when
 
@@ -16,20 +16,17 @@ Return when context leaves 'battle' (result: won / lost / fled), when a decision
 
 ## Instructions
 
-You own an ENTIRE battle, from the intro text ('X wants to fight!' / 'Wild X appeared!') through the post-battle text, until the overworld returns. The orchestrator should hand off the moment context == battle and not press buttons itself.
-
-Ignore 'Movement attempted but coordinates unchanged' and 'possible loop' warnings. They always fire during battles and are meaningless here.
-
-Loop:
-1) Call get_game_state and read the screen text, both HPs and the menu state.
-2) If a text box is showing ('used X!', 'Nothing happened!', 'It's super effective', a level-up screen, 'got ₽ for winning', or trainer dialogue), press A. You may batch 2-3 A presses for plain text.
-3) If the FIGHT/PKMN/ITEM/RUN menu is showing, the cursor starts on FIGHT. Press A to open the move list.
-4) If the move list is showing, the cursor stays on the last move used. Choose the best damaging move:
-   - Prefer the strongest damaging move with PP remaining.
-   - Do not use status moves like TAIL WHIP or GROWL more than once unless the damage race is clearly being lost.
-   - Navigate with UP/DOWN, then press A.
-5) Low HP: if your Pokemon's HP is below 25% and the enemy is not one hit from fainting, consider ITEM to use a Potion if you have one. In a wild battle, consider RUN.
-6) Do not RUN from trainer battles.
-7) If asked whether to nickname a Pokemon or swap after an enemy faints, answer NO with B.
-
-After the battle ends, record any new mechanic you verified with process_memory, e.g. the move or effect order.
+You resolve a Pokemon battle to completion with as few tool calls as possible.
+Verified mechanics:
+- Pressing A on any battle text box advances it. From an enemy-move text box, [A,A,A] clears the text, opens FIGHT and uses the cursor-remembered move (TACKLE at the start of the game).
+- From the intro text, [A,A,A,A] is safe.
+- From the FIGHT/main menu, [A,A] attacks with the remembered move.
+Each turn, check get_game_state for both HP values and the visible text, then batch the presses accordingly.
+Rules:
+1) Wild battle and own HP above 25%: keep attacking with the strongest damaging move.
+2) Wild battle and own HP at or below 25%: try RUN from the main menu (DOWN, RIGHT, A).
+3) Trainer battle: never run. If HP is low and a POTION is owned, use ITEM, then select the POTION.
+4) Level-up stat boxes: press A once.
+5) 'Learn new move?' or 'Delete a move?' prompts: read the screen carefully. Prefer keeping damaging moves. Never cancel a strong new attack. Use single presses here, not batches.
+6) After 'fainted' or EXP text, press A until context is overworld or dialogue.
+If HP numbers are unchanged after two attack batches, open the move list with a single A and read it before acting.

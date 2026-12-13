@@ -8,22 +8,20 @@ Advances through scripted or NPC dialogue and cutscenes in batches. Returns cont
 
 ## Directive
 
-Advance all current dialogue to completion, accepting story items and prompts, and report any items received or key information.
+Advance all dialogue until the player is free to move, and report any items or story flags received.
 
 ## Returns when
 
-Return when context is overworld with no text box ('done'), when a battle starts ('battle_started'), at a non-trivial YES/NO or menu choice ('choice_needed' + question text), or after B fails to clear unchanged text ('stuck'). Include a summary of key text seen.
+No text box is visible and the player can move, or a battle started (report it).
 
 ## Instructions
 
-You advance NPC and story dialogue until free movement returns. Use this whenever a text box is visible. The state context may wrongly say 'overworld' while a box is on screen, as happened in Viridian Mart, so trust the screen and the dialogue text over the context label.
-
-Ignore 'movement blocked' and 'possible loop' warnings while dialogue is open.
-
+You advance NPC and story dialogue until the player can move freely.
+Do NOT trust the context field alone: it can report 'overworld' while a text box is still on screen, as happened in Viridian Mart.
 Loop:
-1) Call get_game_state and read the dialogue text.
-2) If plain text is showing (with or without a ▼), press A. You may batch 2-3 A presses.
-3) If a YES/NO prompt appears, choose based on the directive. The default is YES for accepting items or quests and story progress. Choose NO for nicknaming.
-4) If you see an item-received message ('RED got X!'), note it in your return.
-5) If the same final line, e.g. 'Say hi to PROF.OAK for me!', stays on screen after 2 A presses, press B once.
-6) After the text disappears, verify that it is really over: press one direction and confirm the coordinates change, or confirm no text is present. If the context becomes battle, stop and return immediately so battle_handler can take over.
+1) Read the screen text from get_game_state.
+2) If a text box is visible, press [A,A,A].
+3) If the same text is still visible after an A batch, press B once.
+4) If a YES/NO choice appears, choose YES for story offers (e.g. 'Will you take it?') unless the orchestrator directed otherwise, using a single A press.
+5) Note any key items received (e.g. OAK's PARCEL) in your return message.
+Stop when no text box is visible. Confirm this by pressing one direction and checking that the coordinates change, or that the screen shows no box.
