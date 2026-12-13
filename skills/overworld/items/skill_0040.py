@@ -1,6 +1,6 @@
 """overworld_use_potion
 
-Uses a POTION outside battle through START > ITEM. Caller supplies the 0-based bag index of POTION (args['bag_index'], default 3, since POTION was 4th after TOWN MAP etc.) and the party slot (args['party_slot'], default 0). The cursor is reset to the top first. The skill then closes all menus and returns HP text from the state.
+Use a Potion from the overworld bag. Sequence that worked: START, select ITEM, move DOWN to POTION, A, A, choose the party member, A, then B to close. On Route 25 this raised 16 HP to 36.
 
-effectiveness: medium
+effectiveness: high
 """

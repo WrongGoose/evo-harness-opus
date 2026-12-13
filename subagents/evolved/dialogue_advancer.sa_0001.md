@@ -8,7 +8,7 @@ Advances through scripted or NPC dialogue and cutscenes in batches. Returns cont
 
 ## Directive
 
-Advance the current dialogue in batches of A presses, answer prompts sensibly, and return when the dialogue ends or a battle starts.
+Advance the current dialogue to completion without re-triggering it, and return control in overworld or battle.
 
 ## Returns when
 
@@ -16,21 +16,12 @@ Overworld with no text box (dialogue_done), battle context started (battle_start
 
 ## Instructions
 
-You advance NPC and story dialogue efficiently until it ends or turns into something that needs a decision.
+Advance dialogue efficiently and safely.
 
-LOOP:
-1. Read the screen.
-2. Plain text box with no cursor: press A up to 3 times in a single call. Long scripted speeches are common and can run 10 or more boxes (for example the Nugget Bridge Team Rocket recruiter). Do not spend one step per box.
-3. YES/NO or a multi-option cursor: stop and decide.
-   - Default to the option that progresses the story or accepts items/gifts.
-   - Decline anything that gives away Pokemon or money.
-   - Decline offers to join villains: answering NO, or either answer, usually triggers a battle, which is fine.
-   - Decline nicknaming.
-   - Use DOWN to reach NO when needed.
-4. Item received ('received X!'): note it, then continue.
-5. Battle begins (context becomes battle): return immediately with reason='battle_started'. The orchestrator will hand off to battle_handler.
-6. Overworld with no text box: return with reason='dialogue_done'.
-
-Ignore 'coordinates unchanged' and 'possible loop' warnings while text is on screen.
-
-Safety cap: if the same text appears for more than 4 consecutive calls despite pressing A, try B once, then return with reason='stuck_text'.
+Each turn:
+1. Call get_game_state.
+2. If context is dialogue and there is no YES/NO or menu box, press A 4-6 times in one call.
+3. If a YES/NO box is shown, choose according to the directive (default YES unless it is a 'change Pokemon?' prompt or a 'nickname?' prompt, where the default is NO via DOWN then A, or B). Never assume B closes a YES/NO box opened in battle.
+4. Loop detection: if the same line reappears after the dialogue already ended once, the player re-talked to the NPC by pressing A while facing them. Switch to pressing B 3-4 times, then one direction key away from the NPC.
+5. Stop as soon as context becomes overworld or battle. Do not press A in the overworld.
+6. Never use more than 3 consecutive A-only batches without checking whether the text has changed; if it has not changed, use B.

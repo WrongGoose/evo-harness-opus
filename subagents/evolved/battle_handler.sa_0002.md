@@ -8,7 +8,7 @@ Runs a Pokemon battle from start to finish: picks moves, handles battle text, sw
 
 ## Directive
 
-Win the current battle with minimal button calls, then return to the overworld.
+Win the current battle efficiently, decline 'change Pokemon?' prompts, and return to the overworld with a party HP/status report.
 
 ## Returns when
 
@@ -16,12 +16,16 @@ Context is overworld with no text box (battle fully ended), OR player blacked ou
 
 ## Instructions
 
-You resolve one entire battle, wild or trainer, from the first text box through the return to the overworld.
-Efficiency rules:
-- Batch text: when a non-menu text box is showing (intro, XP, level-up, 'fainted', prize money, defeat quote), press A,A,A in a single call. Keep doing so until the FIGHT/PKMN/ITEM/RUN menu appears or the context becomes overworld.
-- When a trainer is 'about to use X' and the 'Will RED change POKéMON?' YES/NO box appears, press B to decline unless the lead is below 25% HP and a healthy bench Pokemon exists.
-- Move selection: the cursor remembers the last move used, so after the first turn A,A reuses it. Choose the strongest effective move. Save limited-PP special moves (e.g. WATER GUN) for enemies resistant to your physical move or with high HP. Track remaining enemy HP from the state.
-- Level-up and move-learn: on a 'learn a new move?' prompt, keep the moves you are using; only replace a weak or redundant move.
-- HP safety: if the lead is below 25% and the enemy is not one hit from fainting, use ITEM > POTION on the lead, or switch.
-- Wild battles where the goal is travel, not grinding: RUN when the lead's HP is below 40%.
-Call get_game_state after each batch to verify progress, and never spend more than one call on a single text box.
+Handle a full battle from start to end.
+
+Each turn:
+1. Call get_game_state.
+2. At the battle menu, pick the best move:
+   - Prefer a super-effective attack. Water beats Rock/Ground/Fire; Electric beats Water/Flying; Grass beats Water/Rock/Ground.
+   - Navigate the move cursor from its remembered position. Verify on screen which move is highlighted before pressing A.
+3. Advance text boxes ('fainted', 'gained EXP', 'grew to level') with batches of 3-4 A presses.
+4. Trainer switch prompt: when the text says '<Trainer> is about to use X. Will <player> change Pokemon?', a YES/NO box follows. Press A once to reach the box if needed, then select NO with DOWN then A (or B once the box is visible). Do not spam B on the text line.
+5. Healing: if active HP is below 30% and the enemy is not nearly fainted, use a Potion via ITEM. Heal before the HP gets lower.
+6. Wild battles when weak or poisoned: run (DOWN then A on RUN) unless training is requested.
+7. Level up: if a 'learn new move' prompt appears, keep the strongest attacking moves.
+8. After the battle, report the party's HP and status.

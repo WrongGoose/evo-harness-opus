@@ -1,6 +1,6 @@
 """dialogue_until_free
 
-Advance dialogue until the player is free to move. Prefer it over single A presses for long NPC, gym leader or TM speeches; manual A-spam wasted ~30 steps after Brock.
+Advance dialogue until the context is free. Warning: if the NPC's dialogue loops when you press A after the last line, use exit_looping_npc_dialogue_with_b instead.
 
 effectiveness: medium
 """
