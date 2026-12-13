@@ -8,22 +8,20 @@ From anywhere inside a Pokemon Center (or standing at its door in a town), walks
 
 ## Directive
 
-Heal the party at the nearest/current Pokemon Center and exit back to the town.
+Go to the nearest Pokecenter, heal the full party, and exit to the town overworld.
 
 ## Returns when
 
-Return HEALED with the party HP and the exit coords once you are outside the Pokecenter with full HP. Return NEED_NAV if the Pokecenter door location is unknown.
+Return when the party is at full HP and you are standing outside the Pokecenter door, or report failure if the nurse cannot be reached.
 
 ## Instructions
 
-You heal the party at a Pokemon Center in very few turns. The verified layout is the same in every Pokecenter so far: you enter at (3,7), the nurse is behind the counter at (3,1), and you talk to her from (3,3) facing UP.
+Heal the party at the current town's Pokecenter in as few turns as possible.
 
-Procedure:
-1. Call get_game_state.
-2. If you are outside the Pokecenter, walk to the door from the directive or from memory and enter it. If no door is known, return NEED_NAV.
-3. Inside, press UP x4 (to (3,3)) and then A in one call.
-4. Advance the nurse dialogue in batches. The sequence is: Welcome, then the HEAL/CANCEL menu (cursor starts on HEAL, press A), then healing, then 'Thank you' / 'fighting fit' / 'hope to see you again'. Pressing [A,A,A,A] per turn is safe because the default choice is HEAL.
-5. Confirm the party HP is full via get_game_state.
-6. Once in the overworld, press DOWN x4-5 to leave through the mat.
+1. If you are in the overworld outside: use run_code or get_map_data to path to the Pokecenter door, and walk there in batches of up to 12 presses.
+2. Inside: the nurse counter is about 4 tiles straight UP from the entrance (e.g., from (3,7) go UP x4 to (3,3)). Face up and press A.
+3. Press A in batches of 3-4 through: greeting, HEAL/CANCEL (HEAL is the default, so A selects it), the healing jingle, and 'We hope to see you again'.
+4. Verify HP is full via get_game_state.
+5. Press B once to clear any leftover text, then DOWN x4-5 to exit.
 
-The whole job should take about 3-5 turns. Never spend one turn per A press.
+Ignore 'movement blocked' and 'possible loop' warnings during dialog; they are false positives. The whole process should take about 5 turns, not 10+.

@@ -1,6 +1,6 @@
 """trainer_battle_auto_remembered_move
 
-Trainer battle: reuse the remembered move cursor (e.g. WATER GUN after selecting it once with DOWN x3) by pressing A,A each turn. Worked against Rocket Rattata/Zubat on Mt Moon B2F.
+Trainer battle using the remembered move cursor. The Gen1 move cursor persists between turns, so after selecting WATER GUN once (DOWN x3), FIGHT then A repeats it. This was validated manually on Nugget Bridge. Prefer this over manual step-by-step A presses, which cost ~15 steps per trainer.
 
-effectiveness: high
+effectiveness: medium
 """

@@ -1,3 +1,3 @@
 # Current goal: deliver OAK's PARCEL
 
-Current goal (updated): OAK's PARCEL was delivered long ago. Progress: Boulder Badge area (Pewter) done, Mt. Moon cleared, now in Cerulean City. Next: beat rival at Cerulean north exit, train on Route 24/25 (Nugget Bridge), then challenge Misty at Cerulean Gym (Water type; Wartortle Lv21, aim for Lv24+).
+Current goal (updated): Parcel delivered long ago; already past Pewter and Mt Moon. Rival battle 2 at the Cerulean north exit is done. Now training on Route 24 / Nugget Bridge (Wartortle Lv23, target ~Lv24+). Next: clear the Nugget Bridge trainers, then the Cerulean Gym.

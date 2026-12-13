@@ -1,6 +1,6 @@
 """trainer_decline_switch_prompt
 
-On the 'Will RED change POKéMON?' YES/NO prompt between enemy trainer Pokémon, press DOWN then A to choose NO and keep the current lead in. Verified vs Bug Catcher on Route 3.
+Press B at the 'Will RED change POKeMON?' prompt between enemy Pokemon. Confirmed working on Route 24 vs Bug Catcher.
 
 effectiveness: high
 """
