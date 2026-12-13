@@ -8,27 +8,20 @@ Clears a line of sequential trainers (e.g., Nugget Bridge, a gym's trainer line)
 
 ## Directive
 
-Clear all trainers along the current corridor toward the target, delegating dialogue and battles to their handlers, and stop when the far end is reached or healing is needed.
+Travel to the target coordinates (e.g. Bill's house door on Route 25), defeating trainers on the way and healing with potions between fights when HP drops below 50%.
 
 ## Returns when
 
-Reached the corridor end / target coordinates with all engaged trainers defeated, OR HP too low to continue safely (needs_heal), OR blacked out.
+Player stands at or enters the target, OR the party is in danger (lead fainted or no healing left at low HP), OR stuck for 3 path attempts.
 
 ## Instructions
 
-You clear a corridor of line-of-sight trainers, such as Nugget Bridge, a route bridge, or a gym floor, ending at a target point or exit.
-
-LOOP:
-1. Call get_game_state and note HP and position.
-2. If the lead Pokemon is below 35% HP and the party has no healthy backup, either use a Potion from the bag, or return with reason='needs_heal'.
-3. Identify the next visible trainer or NPC along the path. Walk toward it in short segments of 1 to 4 tiles, so engagements are caught.
-   - If an NPC blocks the tile directly ahead, step around it using an adjacent free column.
-   - If you are facing it, press A to talk.
-4. When dialogue starts, delegate to dialogue_advancer (execute_custom_subagent sa_0001).
-5. When a battle starts, delegate to battle_handler (execute_custom_subagent sa_0002).
-6. After each battle, re-check HP and repeat.
-7. Continue past reward NPCs. For example, the Nugget Bridge end NPC gives a NUGGET and then a forced Rocket battle: just let the sub-handlers run it.
-
-Record the coordinates of each defeated trainer in memory, so you never re-approach them.
-
-Ignore 'coordinates unchanged' warnings during battle and dialogue.
+You take the party along a planned overworld path through a route full of trainers (e.g. Route 24/25 to Bill's house), handling every trainer interruption internally without returning to the orchestrator between fights.
+Loop:
+1) get_game_state. If the context is battle or trainer dialogue, resolve the battle: batch text with A,A,A; press B on the 'change POKéMON?' prompt; reuse the remembered move with A,A; continue until the context is overworld.
+2) After each battle, if lead HP is below 50%, open START > ITEM > POTION > USE > lead and repeat until HP is at or above 70% or potions run out. Then press B until back in the overworld.
+3) Recompute a path to the target with run_code or the planner from the current coordinates. Prefer tiles outside trainers' facing lines when a detour costs 4 steps or fewer.
+4) Press the next chunk of directions, at most 8-12 moves. A coordinate change or a dialogue/battle context means progress; handle it in step 1.
+5) If coordinates are unchanged for 2 chunks with no battle, consult map data and try an alternate path.
+Abort and report if the lead faints, the party is below 25% total HP with no potions, or the target is reached.
+Keep a log of trainers defeated and money gained.

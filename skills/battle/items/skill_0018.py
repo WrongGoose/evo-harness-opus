@@ -1,8 +1,8 @@
 """battle_use_potion
 
-Uses a bag item (default: Potion) on a party Pokemon during battle. Run it from the battle menu or the move-select screen. Args: bag_slot (0-based position in the bag list, e.g. 3 for POTION when the bag is TOWN MAP, ..., POTION), party_slot (0-based, default 0). The skill backs out to the main battle menu, moves the cursor to ITEM, resets the bag cursor to the top, moves down to the slot, selects the target Pokemon, and clears the heal text.
+Uses a potion inside battle only. For field healing, use overworld_use_potion.
 
-effectiveness: high
+effectiveness: medium
 """
 bag_slot = int(args.get('bag_slot', 0))
 party_slot = int(args.get('party_slot', 0))

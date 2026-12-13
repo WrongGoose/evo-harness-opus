@@ -1,6 +1,6 @@
 """trainer_decline_switch_prompt
 
-Press B at the 'Will RED change POKeMON?' prompt between enemy Pokemon. Confirmed working on Route 24 vs Bug Catcher.
+Declines the 'Will RED change POKeMON?' prompt with B. This worked reliably in both Route 25 trainer battles.
 
 effectiveness: high
 """

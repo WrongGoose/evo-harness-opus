@@ -1,6 +1,6 @@
 """plan_and_walk_chunked
 
-Plan a BFS path with run_code, then walk it in chunks of about 12 button presses. Reliably moved the agent Cerulean -> Pokecenter -> north exit -> Route 24.
+Plans a path and walks it in chunks. On trainer-heavy routes, prefer route_walk_with_trainer_interrupts, which auto-fights the battle and replans.
 
-effectiveness: high
+effectiveness: medium
 """

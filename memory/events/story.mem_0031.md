@@ -1,3 +1,3 @@
 # Team status: Squirtle evolved to WARTORTLE
 
-Team status: Squirtle evolved to WARTORTLE; Lv23 (HP 64) as of Route 24. WATER GUN is the main attack (move slot 4, DOWN x3 from TACKLE; the cursor remembers it).
+Team status: WARTORTLE Lv25 (max HP 69). It reached Lv25 on Route 25. Moves include BITE (slot 2: A, DOWN, A; the cursor then stays on BITE) and WATER GUN (save its PP). Has Potions in the bag.

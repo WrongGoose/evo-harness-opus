@@ -1,6 +1,6 @@
 """trainer_battle_auto_remembered_move
 
-Trainer battle using the remembered move cursor. The Gen1 move cursor persists between turns, so after selecting WATER GUN once (DOWN x3), FIGHT then A repeats it. This was validated manually on Nugget Bridge. Prefer this over manual step-by-step A presses, which cost ~15 steps per trainer.
+Reuses the remembered move cursor (A,A at the FIGHT menu). This was confirmed with BITE across 4 enemy Pokemon on Route 25. Prefer the new trainer_battle_loop_remembered_move for a full automated battle.
 
-effectiveness: medium
+effectiveness: high
 """
