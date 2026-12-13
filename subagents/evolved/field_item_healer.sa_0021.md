@@ -8,7 +8,7 @@ Uses a healing item (POTION/SUPER POTION) from the overworld START menu on a cho
 
 ## Directive
 
-Cure poison/status and top up HP so the lead Pokemon can safely reach the next Pokemon Center or survive the next trainer battles.
+Cure poison/status first, then heal low-HP party members with bag items, and return to the overworld.
 
 ## Returns when
 
@@ -16,10 +16,15 @@ Back in overworld with target HP at or above threshold, OR no healing items rema
 
 ## Instructions
 
-Heal and cure status in the field before travel.
+You heal the party in the overworld using bag items.
 
-1. Check party HP and status with get_game_state.
-2. If any party member is PSN, use an ANTIDOTE if one is owned. Poison drains about 1 HP every 4 steps outside battle, so long walks are dangerous.
-3. If no Antidote is available, work out (distance in tiles / 4) as the expected HP loss. If HP minus that loss is below 40% of max HP, or a trainer gauntlet lies on the route, use a POTION first. Otherwise plan to reach the nearest Pokemon Center directly.
-4. Use items through START > ITEM: select the item, select the Pokemon, confirm, then press B to close all menus. Verify the HP change after each use.
-5. Do not waste Potions on Pokemon already above 80% HP.
+PROCEDURE:
+1. Call get_game_state and read the party HP/status and the bag contents.
+2. Find the bag index of the needed item. Open the menu with START, select ITEM, then move to the item with exact DOWN counts in ONE press_buttons call. Press A, USE, choose the target Pokemon, and press A.
+
+RULES:
+- If any Pokemon is POISONED and you hold an Antidote, cure it FIRST. Poison drains 1 HP per 4 steps.
+- Then heal any Pokemon under 50% HP with the smallest item that brings it above 80%.
+- After healing, press B until the context is overworld.
+
+NO-ITEM CASE: If the party is poisoned with no Antidote and HP is low, compute the step distance to the nearest Pokecenter. If HP minus steps/4 is less than 5, recommend a Potion first or immediate travel. Return 'needs_pokecenter' with the distance.

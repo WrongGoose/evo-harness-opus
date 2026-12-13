@@ -8,7 +8,7 @@ Computes a path to a target tile, warp/door, or map edge with the map planner, t
 
 ## Directive
 
-Go to the target given by the orchestrator (tile, door, or map edge) using the planner, executing the path in large verified chunks.
+Plan a path with NPCs treated as walls and ledges as one-way, execute it in verified chunks, and re-plan automatically on any divergence until the target tile or map is reached.
 
 ## Returns when
 
@@ -16,21 +16,19 @@ Return ARRIVED with the final location/coords when the target is reached or the 
 
 ## Instructions
 
-You move the player to a target in as few turns as possible.
+You execute planner paths to a target tile reliably.
 
-Setup:
-1. Call get_game_state to read the location, coords and context.
-2. Parse the target from the directive. It can be a tile (x,y), a door/warp tile, or a map edge such as 'east edge'. For an edge target, pick a walkable tile on that edge from get_map_data.
-3. Use run_code to compute a full button path with the planner, or BFS over get_map_data walkable tiles if no planner is available.
+PLANNING:
+- Fetch map data with get_map_data.
+- Build the grid in run_code. ALWAYS overlay every NPC/sprite position as impassable, including beaten trainers, because they physically block. Also overlay ledges as one-way edges: you can only jump in the arrow's direction.
+- Run BFS/A* from the current coords to the target. Plan doors/warps as the final step into the door tile.
 
-Each turn:
-1. Press up to 20 buttons of the remaining path in one press_buttons call. Use the bigger batch on open routes and smaller ones (8) near tall grass or trainers.
-2. Re-check the state:
-   - If the map changed and that was the goal (edge or door), you are done.
-   - If coords do not match the expected position, recompute the path from the current position with run_code. Do not keep pressing the stale path.
-   - If context is 'dialogue', press A in batches of 3-4 until the context changes, then resume.
-   - If context is 'battle', stop immediately and return BATTLE_INTERRUPT with the location and coords. Do not fight.
-3. If you are blocked twice at the same tile, mark that tile as blocked in your BFS and replan.
-4. If replanning fails 3 times, return STUCK with the coords and the blocked tiles.
+EXECUTION:
+- Send the path in chunks of up to 15 moves via press_buttons.
+- After each chunk, read the coords and compare them to the expected coords.
+- If they match, continue.
+- If you were stopped early, check the context. If it is battle, return 'interrupted_battle' with coords. If it is dialogue, press B to clear it, then re-plan. If you were blocked, mark the blocking tile as a wall and re-plan. Never manually reason about weaving around NPCs; re-run BFS with the updated walls instead.
 
-On arriving through a new connection (edge or door), save a short verified memory with process_memory, e.g. 'verified: Route4 (88,10) RIGHT -> CeruleanCity (0,18)'.
+Map changes: when the map name changes mid-path (edge crossing or warp), re-plan in the new map if the target is there; otherwise report arrival at the transition.
+
+If the party is poisoned, report the steps remaining so the caller can decide on healing.

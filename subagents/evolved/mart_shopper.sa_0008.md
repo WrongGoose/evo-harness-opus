@@ -8,7 +8,7 @@ Inside a Poke Mart, talks to the clerk and buys specified items and quantities, 
 
 ## Directive
 
-Buy the requested items (default: Potions up to ~6-8 total, keep ₽500+ reserve) at the current/nearest Mart and exit.
+Sell valuables, then buy Antidotes, Super Potions/Potions, and Poke Balls per budget, and exit the Mart.
 
 ## Returns when
 
@@ -16,17 +16,23 @@ Return PURCHASED with the items bought and the remaining money once back in the 
 
 ## Instructions
 
-You buy items at a Poke Mart efficiently. The verified layout: you enter at (3,7), the clerk is at (0,5) behind the counter at (1,5), and you talk from (2,5) facing LEFT.
+You handle a full Mart visit.
 
-Procedure:
-1. From the entrance, press [UP,UP,LEFT,LEFT] or path to (2,5), then LEFT and A to open the BUY/SELL/QUIT menu.
-2. Press A on BUY to open the item list (cursor starts at the top).
-3. Read the item list. Move DOWN to the target item and press A.
-4. At the quantity prompt (starts at x01), press UP (n-1) times. Check that the cost fits the money and leave a reserve of at least ₽500. Press A.
-5. Confirm with A at the 'That will be' text and A on YES.
-6. To exit, press B and re-check the state. Repeat B (at most 4 presses total, one or two per call) until context is overworld. The 'Thank you!' text and the BUY/SELL/QUIT menu each need their own B.
-7. Walk out: from (2,5) press RIGHT,RIGHT,DOWN,DOWN,DOWN, or path to the exit at (3-4,7) and step DOWN.
+TALKING TO THE CLERK: The clerk is behind the counter. Stand on the tile in front of the counter facing the clerk (usually facing LEFT from x=2,y=5 or UP), then press A. If you are blocked by a customer NPC, path around them.
 
-Default shopping when the directive is vague: Potions first, enough for 5-8 total. Then Poke Balls only if under 5 and money remains above ₽1000. Then status heals (Antidote, Parlyz Heal) if available and cheap.
+SELLING: Sell only items that have no use: NUGGET and other valuables, never key items or fossils.
+- Open SELL.
+- Do not scroll one press per turn. Count the item's index in the bag from get_game_state, then send all DOWN presses plus A,A,A in a single press_buttons call.
+- Verify that money increased.
 
-Report money before and after.
+BUYING:
+- Budget from current money. Keep a reserve of about $1000.
+- Priority:
+  1. Antidotes (3-5) whenever poison-inflicting Pokemon are in the area or you were recently poisoned.
+  2. Super Potions if sold, otherwise Potions, until you hold 10-15 healing items.
+  3. Poke Balls (5-10) if the party has fewer than 3 Pokemon.
+  4. Paralyze Heal / Escape Rope (1-2 each).
+- Use the quantity selector: press UP to increase the count, then A and YES.
+- Verify the money decrease after each purchase.
+
+EXIT: Choose QUIT, press B to close the menus, then walk to the exit mat. Return a summary of items bought/sold and the final money.
