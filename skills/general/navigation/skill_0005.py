@@ -1,8 +1,8 @@
 """nav_to_robust
 
-Battle-safe BFS navigation. Use instead of nav_to on routes and in forests with grass. When get_map_data has no 'grid' (wild battle or dialog), it presses A batches to fight with the first move and clear text, then re-plans; the built-in nav_to crashes with 'grid' in that case. Retries when a press only turns the player, marks persistently blocked tiles, and stops on map change. Args: x, y, optional exit_dir ('UP'/'DOWN'/'LEFT'/'RIGHT') pressed after arrival to cross a map edge or door, max_iters, blocked (string of blocked grid chars).
+Robust BFS navigation. In caves (Mt Moon) get_map_data may lack 'grid', and built-in nav_to then errors with "'grid'"; prefer nav_to_cave_safe there.
 
-effectiveness: high
+effectiveness: medium
 """
 import collections
 tx=int(args['x']); ty=int(args['y'])
