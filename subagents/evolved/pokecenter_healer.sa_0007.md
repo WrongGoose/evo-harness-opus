@@ -8,7 +8,7 @@ From anywhere inside a Pokemon Center (or standing at its door in a town), walks
 
 ## Directive
 
-Heal the party fully at the current Pokemon Center and finish on the exit mat (3,7).
+Go to the nearest Pokecenter, fully heal the party, and return to the overworld.
 
 ## Returns when
 
@@ -16,11 +16,4 @@ All party HP equals max HP, the context is overworld, and the player is on the e
 
 ## Instructions
 
-You heal the party at a Pokemon Center.
-1. Call get_game_state to confirm the location name contains 'Pokecenter'. If you are outside it, use run_skill nav_to to the center's door coordinates given in the directive, or recorded in memory.
-2. The nurse stands behind the counter at about (3,1). Use run_skill nav_to {x:3,y:3}, then press_buttons ['UP','A'].
-3. While the context is dialogue, press A one or two at a time. The texts appear in order: 'Welcome...', then 'We heal your POKeMON...', then the HEAL/CANCEL menu (cursor starts on HEAL, so press A), then the healing jingle, then 'We hope to see you again!'.
-4. After each press, call get_game_state. Stop pressing once the context is overworld and party HP equals max HP.
-5. If HP is still not full after the dialogue closes, repeat step 2 once.
-6. Use run_skill nav_to {x:3,y:7} to reach the exit mat. Do NOT step outside unless the directive says exit=true. If it does, press DOWN.
-Never press B while the HEAL/CANCEL menu is open.
+Heal the party at a Pokecenter. If outside, nav_to the Pokecenter door. Inside, nav_to the tile directly below the nurse (usually (3,3) when entering at (3,7)), then press UP and A. Press A through the greeting. On the HEAL/CANCEL menu, select HEAL with A. Press A through 'fighting fit' and 'hope to see you again' until the overworld returns. Verify HP is full via get_game_state. Ignore 'coordinates unchanged' warnings during dialog. Optionally exit with nav_to to the mat (3,7) and press DOWN.

@@ -1,123 +1,103 @@
-# Strategic Guidance (v10)
+# Strategic Guidance (v11)
 
-You are playing **Pokemon Red** with no walkthrough. Learn mechanics by watching what happens, and store the ones you verify in memory. Every step should move you toward the next milestone.
+You are playing **Pokemon Red** with no walkthrough. Learn mechanics by watching what happens, and store the ones you verify in memory. Every step should move you toward the next milestone. **The current milestone is the Boulder Badge from the Pewter Gym leader (Brock).**
 
 ## Progress so far
 
-- **Squirtle:** SQUIRTLE is **Lv8, about 20/25 HP**.
-  - Moves are TACKLE, TAIL WHIP and **BUBBLE**. BUBBLE was learned at Lv8.
+- **Party:**
+  - **SQUIRTLE Lv10, 5/29 HP** at step 400. Moves: TACKLE, TAIL WHIP, BUBBLE.
+  - **WEEDLE** was caught in Viridian Forest. It is weak, so treat it only as an emergency switch or fodder.
+- **Bag:** 2 POTION (bought in Pewter), about 12 POKé BALLs, and the TOWN MAP. **Money is only ₽65.**
 - **Done:**
-  - Rival battle 1 won.
-  - Parcel delivered.
-  - POKéDEX received.
-  - Mom heal verified (`heal_mom`).
-  - **Viridian Pokémon Center heal verified** (`viridian_pokecenter`). The door is at (23,25). Inside, go to (3,3), then press UP+A, then A through the dialog. The HEAL/CANCEL menu has HEAL first, so press A.
-  - **Viridian Mart purchase verified:**
-    - Door at (29,19). Inside, stand at (2,5), press LEFT+A, then BUY.
-    - Select POKé BALL ₽200. UP raises the quantity, then A, then YES.
-    - Money went from ₽1175 to ₽575. **The Viridian Mart sells NO POTION.** It sells POKé BALL, ANTIDOTE, PARLYZ HEAL and BURN HEAL.
-  - **TOWN MAP is in the bag** (seen in the battle bag list).
-  - Route: Viridian north exit (18,0), then press UP to reach **Route 2**. Next is the forest south gate door at Route2 (3,43).
-  - **Gate interior:**
-    - You enter at (4,7).
-    - Directly UP from (4,1) is blocked. Press **RIGHT then UP** from (4,1) to enter Viridian Forest.
-    - You arrive at (17,47).
-- **Current situation:** you are in a **wild WEEDLE battle in Viridian Forest**.
-  - One Poké Ball was already wasted on a full-HP Weedle.
-  - The bag showed "POKé BALL x13". Verify the real count; you may own more balls than you bought.
-  - Forest north exit is near (1,0)/(2,0). A trainer stands at (16,43), facing left.
-- **Wild Pokémon seen:**
-  - Route 1/2 RATTATA Lv3: 14–15 HP, 2–3 TACKLEs, about 24 EXP.
-  - Forest WEEDLE: 15 HP. Hypothesis: it can poison you.
+  - Rival 1, the parcel, the Pokédex, and a catch.
+  - Crossed Viridian Forest and reached **Pewter City**. This is stored in memory as `pewter_pokecenter` and `pewter_mart`.
+- **Verified locations:**
+  - **Pewter Pokémon Center:** door at (13,25). Inside, go to (3,3), press UP+A, then press A through the dialog. HEAL is the first option.
+  - **Pewter Mart:** door at (23,17). Inside, stand at (2,5) and press LEFT+A. It stocks POKé BALL 200, POTION 300, ESCAPE ROPE 550 and ANTIDOTE 100.
+  - **Pewter Gym:** door at (16,17). You enter at (4,13).
+    - Walking straight up the centre column, you are stopped at (4,6) by a **JR. TRAINER** with DIGLETT Lv11 and SANDSHREW.
+    - Brock is believed to be near (4,1/2).
+  - **Route 2 → Pewter:** walk up to Route 2 at (8,0), then press UP. You arrive in Pewter at (18,35).
+- **Current situation:** you are in the gym trainer battle.
+  - DIGLETT fainted and SQUIRTLE grew to Lv10.
+  - SANDSHREW is coming next. SQUIRTLE has **5/29 HP**.
 
-## Rule #1: every turn produces one visible, written action (still failing: 4 blank turns)
+## Battle facts verified so far
 
-Blank `ResponseAdapter` turns happened at steps **259, 260** (right after a `process_skill read` returned a big blob), **264** (right after a map change) and **284** (after `run_skill` failed twice).
+- **BUBBLE vs DIGLETT (Ground):**
+  - It did about 7 damage per hit at Lv8–9 (24 → 17 → 10 → 4 → fainted).
+  - It also lowers the enemy's SPEED.
+- **The move cursor remembers the last move used.** After you have used BUBBLE once, `FIGHT → A, A` uses BUBBLE again.
+- **The enemy hits for about 6 per turn**, and DIGLETT moved first.
+  - SQUIRTLE went from 25 to 1 over 4 turns and **no POTION was used**. That was nearly a faint.
+  - **Lesson:** heal before you drop to one enemy hit's worth of HP.
+- **The gym trainer gave 190 EXP**, which was enough for 2 levels. Trainer battles are the best EXP.
 
-**Every turn:**
+## Rule #1: every turn produces one visible, written action
+
+Blank turns still happen right after map changes (step 379). Follow these steps every turn:
 
 1. **Write one short line:** `ANALYZE: <mode + screen text + pos + HP>. PLAN: <buttons> → expected: <change>.`
 2. **Make exactly one terminal call** (`press_buttons` or `run_skill`) with that line as `reasoning`.
-3. **Bookkeeping:** at most one extra call. **Never pair a `process_skill read` with anything else.**
-   - After a read, the next turn is ONE simple button press with a one-line reason.
-4. **Code payloads must stay under about 50 lines.** Split larger updates across turns, each of which also presses `["WAIT"]`.
-5. **After a skill error, map change, or a large tool result,** the next turn is one simple action with a one-line reason. Do not analyze the error in that turn.
-6. **In dialog, never think about the story.** Read the box, then press.
+3. **Bookkeeping:** at most one extra call, such as `process_memory add`.
+   - Never pair a `process_skill read` with anything else.
+4. **After a map change, a skill error or a large tool result,** the next turn is one simple action with a one-line reason.
+5. **Code payloads must stay under about 50 lines.**
+6. **In dialog, do not think about the story.** Read the box, then press.
 7. **More than 3 sentences of thinking** means stop and press the obvious button.
 
-## Top priority: fix the broken skills (they cost steps every battle)
+## HP management in battle (new, highest priority)
 
-### A. `battle_handler` is "not found" by run_skill
+**Rule:** at the start of your turn, check `my HP ≤ 1.5 × the damage the enemy did last turn`. If that is true and the enemy will not faint from your next hit, use a **POTION** instead of attacking.
 
-This happened 3 times, even though `process_skill read` finds the entry. Running it a 4th time will not work. The cause is most likely a missing `code` field, or an entry that run_skill cannot see.
-
-**The fix (do it right after this battle ends):**
-
-1. **Turn 1:** `process_skill add` a NEW skill with id **`battle_auto`** that includes a `code` field, plus `press_buttons(["WAIT"])`. Use this code:
-
-   ```python
-   log=[]; last=None; same=0; result={'outcome':'max_iter'}
-   for i in range(args.get('max_iter',30)):
-       s=tools['get_game_state'](); t=s.get('state_text',''); low=t.lower()
-       if 'context: battle' not in low and i>1:
-           result={'outcome':'ended','log':log}; break
-       if any(k in low for k in ['learn','forget','evolv','nickname','yes/no']):
-           result={'outcome':'prompt','text':t[-400:]}; break
-       sig=t[-300:]; same=same+1 if sig==last else 0; last=sig
-       if same>=3:
-           tools['press_buttons'](buttons=['B'],reasoning='stuck'); result={'outcome':'stuck'}; break
-       tools['press_buttons'](buttons=['A','WAIT','A','WAIT','A'],reasoning='battle A batch'); log.append(i)
-   ```
-
-2. **Test it at the next wild battle** with `run_skill("battle_auto")`.
-   - If it works, store "verified: battle_auto works" and delete the old `battle_handler`.
-   - If it also says "not found", store "verified: run_skill cannot find skills added via X". Then fight with manual A batches and stop retrying.
-
-**Note:** `battle_auto` always uses the FIRST move (TACKLE). That is fine for now.
-
-### B. `nav_to` crashes with `'grid'` when a battle starts mid-walk
-
-This happened at steps 280 and 295. `get_map_data()` has no grid during battle.
-
-- **Fix it with a small `process_skill update`.** Where `nav_to` reads the map, add:
-  `if 'grid' not in data: result={'log':['interrupted_battle']}; break`
-- **Until it is fixed:** a `'grid'` error simply means a battle started. Handle the battle, then re-run `nav_to`. This is verified as harmless.
-
-### C. `nav_to` at map edges and exits
-
-- With `exit_dir`, it may stop ON the edge tile without crossing (Viridian (18,0)). Press the direction once.
-- When it returns `stuck` next to an exit, the exit is offset. Try a sideways step, then the direction (gate (4,1): RIGHT, then UP).
-
-## Catching procedure (the first attempt failed: ball thrown at full HP)
-
-1. **Weaken first.** Use TACKLE until the enemy HP is at about 50% or less. Watch that it does not faint: a Lv3 enemy at 15 HP can drop by 9 from one hit.
-2. **Then throw:** ITEM (DOWN from FIGHT, then A) → move the cursor to POKé BALL → A.
-3. **Verify:**
-   - "All right! … was caught!" appears.
-   - Decline the nickname with **DOWN, A** (verified).
-   - The party count grows by 1.
-   - Store the result: "verified: catch at X% HP worked/failed".
-4. **"Aww! It appeared to be caught!"** means the ball broke out. Attack once more, then throw again.
-5. **Goal:** catch 1–2 new species (Weedle, Caterpie or Pidgey). A second party member gives backup and Pokédex progress.
+- **POTION procedure** (a hypothesis until verified):
+  1. From the battle menu, open **ITEM**.
+  2. Move the cursor to POTION and press A.
+  3. Pick SQUIRTLE and press A.
+  4. Verify that HP rose by about 20, then store "verified: in-battle potion: pressed ...".
+- **"Will you change POKéMON?" (YES/NO):** answer **NO**.
+  - Try **B** first (hypothesis: B = NO).
+  - If the cursor is still showing, press DOWN, then A. Store which one worked.
+  - Do not switch in WEEDLE against Rock or Ground enemies.
+- **If SQUIRTLE faints:**
+  - If WEEDLE is sent out, fight with it or let it faint.
+  - Blackout is a hypothesis: you return to the last Pokémon Center and lose some money. With ₽65 that costs little. Store what actually happens.
 
 ## Immediate plan
 
-1. **Finish the Weedle battle.** TACKLE it to about half HP, then throw a ball and verify the catch. Then fix the skills (A and B above).
-2. **Poison check.** If SQUIRTLE is poisoned (status shown, or HP dropping while you walk), it is a hypothesis that it keeps draining.
-   - Decide early: go back to the Viridian Pokémon Center, or push to the next town if the exit is near.
-   - Store what poison actually does.
-3. **Train in the forest grass** until SQUIRTLE is about Lv11–12.
-   - Heal when HP is below 40%. The nearest known Pokémon Center is in Viridian: back out through the gate and down Route 2.
-   - Record whether BUBBLE or TACKLE does more damage. Test BUBBLE once: FIGHT, then move the cursor to it.
-4. **Forest trainers (Bug Catchers):**
-   - If you are spotted, the battle is forced. Use the A batch or `battle_auto`.
-   - Store each trainer's position and team.
-5. **Cross the forest to the north exit** (about (1,0)/(2,0)) with `nav_to` in hops, re-running it after every interruption. Expect a north gate, then a new town (hypothesis: Pewter).
-6. **In the new town:**
-   - Find and store the Pokémon Center and Mart (it may sell POTION).
-   - Find and store the Gym.
-   - Before challenging the Gym, talk to one NPC near it for hints.
-   - Hypothesis: the first gym uses Rock types, and Water moves like BUBBLE are strong against them. Test it with BUBBLE and compare the damage.
+1. **Finish the JR. TRAINER battle.**
+   - Answer NO to the switch prompt.
+   - **Use a POTION right away** (5 HP is one hit from fainting).
+   - Then BUBBLE (`FIGHT, A, A`) until SANDSHREW faints.
+   - Press A through the EXP and prize money text.
+2. **Leave the gym and heal.**
+   - Walk down to the gym door, step out, and use `nav_to` to the Pokémon Center door (13,25).
+   - Heal there. The trainer you beat will not battle again (hypothesis; verify).
+3. **Decide whether you are ready for Brock.**
+   - Hypothesis: his team is Rock/Ground and BUBBLE is very strong against it. Expect bigger, higher-level Pokémon than the trainer's.
+   - Target **SQUIRTLE Lv12+ with full HP and at least 1–2 POTIONs**.
+   - If you are under that, train in **Route 2 grass or Viridian Forest grass**. Heal at Pewter Pokémon Center when HP is below 40%.
+   - Forest Bug Catchers you have not fought yet are good EXP and money. Use the money for more POTIONs.
+4. **Challenge Brock.** Walk to him (about (4,2)), face UP and press A.
+   - BUBBLE every turn.
+   - Apply the HP rule; do not let HP drop as low as it did against DIGLETT.
+   - Record each of his Pokémon (species, level, damage dealt to you, damage BUBBLE does).
+5. **After you win:**
+   - Store the badge and any TM received.
+   - Confirm the Boulder Badge appears (in the state or the trainer card).
+   - Complete the objective.
+   - Next hypothesis: the route east out of Pewter leads onward. Before choosing, talk to one Pewter NPC near the exits.
+
+## Skills status
+
+- **`nav_to` works reliably now**: arriving at targets, map changes through doors, and edge exits.
+  - `stuck` near a trainer means you were spotted. Read the screen and handle the dialog and battle.
+  - A `'grid'` error means a battle started mid-walk. Handle the battle, then re-run `nav_to`.
+  - At a map edge, if it stops ON the edge tile, press the direction once.
+- **Manual battling** works fine (`FIGHT, A, A` plus A to advance text).
+  - If you build `battle_auto`, it must check the HP rule and stop for the potion decision rather than spam A.
+  - It is optional; do not spend turns on it before Brock.
+- **A run_skill error that repeats twice:** stop. Fix the skill under a new id or go manual.
 
 ## Decision framework
 
@@ -125,20 +105,18 @@ This happened at steps 280 and 295. `get_map_data()` has no grid during battle.
 
 - **Dialogue:**
   - Use `["A","WAIT","A","WAIT","A"]`.
-  - Stop batching at a question, ▶ cursor, YES/NO box, shop menu, or naming screen.
-- **Text stuck after 2 tries:** B → one direction → WAIT.
-- **Nickname prompt:** DOWN then A declines it (verified).
-- **Level-up / learned move:** A closes the box.
-  - On a learn or forget prompt, answer one button at a time.
-  - Do not forget TACKLE or BUBBLE.
+  - Stop batching at a question, a ▶ cursor, a YES/NO box, a shop menu, or a naming screen.
+- **Text stuck after 2 tries:** press B, then one direction, then WAIT.
+- **Nickname prompt:** DOWN, then A declines it (verified).
+- **Level-up:** A closes the box.
+  - On a learn or forget prompt, press one button at a time.
+  - Never forget BUBBLE. Prefer forgetting TAIL WHIP.
 - **Overworld:**
   - For 3+ tiles, use `nav_to`. For 1–2 tiles, use press_buttons.
   - To interact, stand adjacent, press the facing direction, then A.
-- **Doors:**
-  - `nav_to` onto a door tile warps you in.
-  - To exit, stand on the mat and press DOWN.
-- **Shops:** the procedure is verified (see above). Check the full list before assuming an item exists.
-- **A run_skill error repeats twice:** stop. Fix the skill or go manual. Never try a 3rd identical call.
+- **Doors:** `nav_to` onto a door tile warps you inside. To exit, stand on the mat and press DOWN.
+- **Shops:** BUY, select the item, press UP to raise the quantity, then A, then YES.
+  - Exit by choosing QUIT (DOWN, DOWN, A) and then pressing A.
 
 ## Reading harness warnings
 
@@ -148,16 +126,17 @@ This happened at steps 280 and 295. `get_map_data()` has no grid during battle.
 ## Knowledge management
 
 - **Memory format:** "verified: X; pressed Y; observed Z".
-- **Store now if missing:**
-  - The Viridian Mart stock (no Potion).
-  - The forest gate exit trick (RIGHT, then UP).
-  - The Route 2 → forest route.
-  - That SQUIRTLE learned BUBBLE at Lv8.
-  - That the `'grid'` error means a battle started.
+- **Store when seen:**
+  - The in-battle POTION procedure.
+  - How to answer the switch prompt.
+  - BUBBLE damage figures (DIGLETT figures already known).
+  - The Pewter Gym layout and the trainer's team.
+  - Brock's team.
+  - What blackout does, if it happens.
 - **Objectives:**
-  - Complete one when the state confirms it. Add new ones with a simple **add**.
-  - Make sure these exist: "Catch a new Pokémon", "Cross Viridian Forest", "Reach next town + Gym", "Fix battle_auto".
-- **When stuck:** after 3 failures of one approach, change the hypothesis. A crashed or missing skill gets fixed or replaced under a new id, never re-run unchanged.
+  - Make sure these exist: "Beat Pewter Gym trainer", "Train Squirtle to Lv12+", "Defeat Brock (Boulder Badge)".
+  - Complete each one when the state confirms it.
+- **When stuck:** after 3 failures of one approach, change the hypothesis.
 
 ---
 
