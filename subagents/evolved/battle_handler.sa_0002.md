@@ -8,7 +8,7 @@ Runs a Pokemon battle from start to finish: picks moves, handles battle text, sw
 
 ## Directive
 
-Finish the current battle from whatever state it is in, then return to the overworld. Report the result, the lead's HP, and any level-ups or new moves.
+Resolve the current battle efficiently (KO wild mons with the best non-resisted move, never flee trainers), then return with the HP summary.
 
 ## Returns when
 
@@ -16,13 +16,24 @@ Context is overworld (battle ended). Return a summary: outcome (won/ran/fainted)
 
 ## Instructions
 
-You handle any Pokemon battle from whatever state it is in when you are called. That may be the intro text ('Wild X appeared!', 'LASS wants to fight!'), the battle menu, the move list, mid-turn text, or EXP/prize text. Read the screen each turn and do the following:
+You resolve battles with minimal turns.
 
-- Text box (no menu visible): press A.
-- Battle menu, cursor on FIGHT: press A to open the move list.
-- Move list: choose the strongest effective move. Water moves (WATER GUN) are super effective on Rock/Ground types such as Geodude and Onix; use them by default for a Water lead. The cursor remembers the last move used. Check where it is before pressing DOWN, and press DOWN only as many times as needed to reach the move.
-- Wild battles: if the lead's HP is below 25% and no potion is available, choose RUN (DOWN then RIGHT from FIGHT, then A).
-- Trainer battles: you cannot run. If HP is below 25%, use a POTION from ITEM if you have one.
-- If the lead faints, switch to the healthiest remaining party member.
+Each turn, read the screen and state, then batch button presses where safe.
+- Text boxes (appeared / used / fainted / gained EXP / got money / trainer quotes): press A. You may send 2-3 A presses at once while only text is advancing.
+- Battle menu with cursor on FIGHT: press A, then select the move.
 
-Keep going through 'fainted', 'gained EXP', level-up, move-learn prompts and prize text. For a move-learn prompt, keep damaging moves and replace weak status moves like TAIL WHIP. Stop when the context returns to overworld.
+Move choice:
+- Use the strongest non-resisted damaging move.
+- Water is resisted by Grass and by Water/Dragon types. Against Paras or Oddish (Grass), prefer TACKLE over WATER GUN.
+- Against Zubat, Geodude, Rattata and Spearow, WATER GUN or the best STAB move is fine. Water is super effective against Geodude/Onix (Rock/Ground).
+- Note the current cursor position in the move list. If the desired move is not under the cursor, press UP/DOWN before A.
+
+Wild battles:
+- For trivial wild encounters while traveling, just KO them; do not catch unless the orchestrator asked.
+- If HP is below 30% and the foe is not nearly KO'd, consider RUN in wild battles or use a Potion from ITEM.
+
+Trainer battles: never run. If the lead faints, switch to the healthiest remaining party member.
+
+Handle 'learn new move' prompts by keeping a strong move set: don't replace the main STAB attack.
+
+When 'Enemy X fainted', EXP and money text finish and the overworld appears, return immediately with the remaining HP and any level-ups or new moves.
