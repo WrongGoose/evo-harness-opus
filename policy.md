@@ -1,149 +1,102 @@
-# Strategic Guidance (v88)
+# Strategic Guidance (v89)
 
 You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly **one** non-empty tool call, and that call must move you toward the next milestone.
 
 ## The most important rule: every turn ends in one tool call
 
-**Steps 8061, 8068, 8072, 8079 and 8093 produced no action.** That is 5 of the last 50 turns wasted.
+**Steps 8180, 8181, 8183 and 8200 produced no action.** In every one of them the agent tried to trace the ASCII map by hand ("row 5 is blocked between columns 9 and 15…", "checking rows 14 and 15…") and ran out of turn. Step 8180 also debated walking to the Center against using a potion.
 
-- **8068:** spent the turn debating whether to buy REVIVEs, then emitted nothing.
-- **8072 and 8079:** spent the turn re-reading the map instead of pressing.
+**Never read the map by hand to plan a route. Run PATH CODE.** It does the reading for you in one call.
 
-How to avoid this:
+How to avoid empty turns:
 
-- **Never debate optional purchases, damage, stats or speed.** The plan below already answers those questions.
 - Write reasoning in this form, **2 sentences at most**: `ANALYZE: <mode,pos,HP>. PLAN: <call> → expect <change>.`
-- Then emit **exactly one tool call**. If you are unsure, use the "Defaults when unsure" table. Any reasonable press is better than an empty turn.
-- **If you already know the next presses** (for example, the remaining moves of a path), press them now. Do not re-plan.
+- Then emit **exactly one tool call**.
+- If you are unsure, use the "Defaults when unsure" table. Any reasonable call is better than an empty turn.
+- **If you already have a computed path, press its next chunk now.** Do not re-plan.
+- **Overworld with no computed path:** the call is PATH CODE. Do not reason about tiles first.
+
+### Pre-decided questions (do not debate these)
+
+| Question | Answer |
+|---|---|
+| Heal at a Center or use a potion? | If a Center is on this map or the next one, walk there; it is free and restores PP. Otherwise use a HYPER POTION when HP is below the threshold. |
+| Buy something? | Only at Indigo Plateau (Step 4). |
+| Write memory now? | Only from the list at the bottom, one per calm turn. Never while a path is half-walked. |
 
 ---
 
 ## Progress so far
 
-- **Badges:** 8 of 8. Every story event through the Mansion is done.
-- **Rival on Route 22:** you lost twice, both times to his last Pokémon, Venusaur. Blastoise arrived at Venusaur with too little HP and had only POTIONs.
-- **Steps 8051–8067:** bought **10 HYPER POTIONs** at the Cinnabar Mart. Money is now **$5,144**.
-- **Step 8100:** surfing north on **Route 21 at (7,2)**, just south of Pallet Town, with full HP. The next presses (`UP×3`) should put you in Pallet.
-- **Last Center used is Viridian.** A blackout respawns you at Viridian (23,26).
+- **Badges:** 8 of 8.
+- **Rival on Route 22: BEATEN at step 8175.** This is stored as mem_0137. Do not go looking for him again.
+- **Step 8195:** healed at the Viridian Center. Blastoise is at **183/183** with full PP.
+- **Step 8200:** at **Route 22 (39,9)**, the east edge just west of Viridian, heading west to the Route 23 gate.
+- **Last Center used is Viridian.** A blackout respawns you there.
 - **Team:**
-  - BLASTOISE Lv57, 180 max HP. Moves: SURF (1), BITE (2), BUBBLEBEAM (3), STRENGTH (4).
-  - Weedle Lv3 and Paras Lv9. Paras knows CUT. Both are useless in battle.
-- **Bag:** full (every slot used). Do not try to buy any new item type without first selling or tossing something.
+  - BLASTOISE Lv58, 183 max HP. Moves: SURF (1), BITE (2), BUBBLEBEAM (3), STRENGTH (4).
+  - Weedle Lv3 and Paras Lv9. Paras knows CUT. Neither is useful in battle.
+- **Bag:** full. It holds about 10 HYPER POTIONs. Money is about $5,144 plus the rival's prize.
 
 ### Verified facts
 
-- **The rival battle is mandatory.**
-  - Walking west on Route 22 at about (29,5) re-triggers it after every loss.
-  - Do not try to bypass it.
-- **Rival's order:** Pidgeot, Rhyhorn, Gyarados, Growlithe, Alakazam, Venusaur.
-- **Damage taken from the rival:**
-  - Gyarados takes about 57 HP from Blastoise.
-  - Alakazam takes about 62 HP.
-  - Venusaur hits for about 37 per turn and needs **3 STRENGTH hits**.
-  - So Blastoise needs **about 120 HP or more** when Venusaur comes out.
-- **You keep EXP from a rival loss.**
-- **Switch prompt** ("Will RED change POKéMON?"): press `A` once or twice until the YES/NO box appears, then `DOWN,A`. `B` does not answer it.
-- **Cinnabar Mart:**
-  - The BUY list starts with ULTRA BALL. HYPER POTION is the **3rd row** at $1500. Press `DOWN,DOWN,A` to select it.
-  - Quantity: UP adds 1. In SELL, pressing DOWN at x01 jumps to the full stack.
-  - "Bag full" means the item was NOT bought. To fix it, use SELL (`DOWN,A` from the Mart menu), sell a junk stack, then use BUY again.
-- **SURF out of battle:** face the water, press `START`, put the cursor on POKéMON (row 2, so press `DOWN` if the cursor is on POKéDEX), then press `A`, `A`, `A`.
+- **Switch prompt** ("Will RED change POKéMON?"): press `A` once or twice until YES/NO appears, then `DOWN,A`.
+- **Move cursor:** it remembers the last move used. `A×5` repeats that move through leftover text.
+- **Known route Route 22 ↔ Viridian:** from (29,5), go down and east via about (33,11) to (39,9), then RIGHT into Viridian (0,17).
+- **Viridian Center from the west edge:** (0,17), then row 17 east to about (10,17), then (19,18), then (21,26). Press `RIGHT,RIGHT,UP` to enter the door at (23,25).
+- **Center heal:** `UP×4, A×6`, then `A×5, B×5`, then `B,B`.
+- **Cinnabar Mart:** HYPER POTION is row 3 of BUY at $1500. A full bag blocks purchases; SELL junk first.
+- **SURF out of battle:** face the water, press `START`, choose POKéMON, then `A,A,A`.
 
 ---
 
-## Immediate plan: return to Viridian and beat the rival
+## Immediate plan
 
-### Step 1: Pallet Town, then Viridian
+### Step 1: Route 22 to the Route 23 gate
 
-1. Press `UP` until the location changes to Pallet Town. Then run **WARP LIST**.
-2. When you reach shore, keep walking. Surfing ends automatically on land.
-3. Run PATH CODE to Pallet **(10,1)**, north edge. Walk north through Route 1 to Viridian (20,35).
-   - Ledges on Route 1 face south. Use waypoints and do not path through `↓` tiles going north.
-4. Run from wild battles.
+1. Run **WARP LIST** once to get the exact gate door coordinates. They are believed to be about (8,5).
+2. Run **PATH CODE** with `{'x':doorX,'y':doorY,'warps_ok':True,'n':10}`.
+   - PATH CODE allows jumping down ledges only in the ledge's direction.
+3. Press the chunk, then run PATH CODE again.
+4. If you get **NO PATH**:
+   - Target a closer waypoint, such as (31,6), then (18,6), then column 8 around (8,8). Approach the door from below.
+   - If it is still NO PATH, try `'block':[]` with a different waypoint.
+   - **Never** respond to NO PATH by tracing the map yourself.
+5. Run from wild battles.
+6. Once you are through the door, store "Route22 gate door = (x,y)".
 
-### Step 2: One prep call (calm overworld)
+### Step 2: Route 23 (badge checks)
 
-Do **one** memory write:
+- Badge guards: press `A×8` to talk. They let you pass with 8 badges.
+- Run PATH CODE north toward the top of the map.
+- If PATH CODE returns NO PATH because of water, SURF out of battle, then run PATH CODE with `W` allowed. W is allowed by default; add W tiles to `block` only when you are on land and not surfing.
 
-> "Cinnabar Mart: HYPER POTION row3 $1500; bag-full blocks buy, SELL junk first; bought 10."
-
-### Step 3: Learn the HYPER POTION slot
-
-1. Press `START` and open ITEM.
-2. Note which **slot number** HYPER POTION is in (count from the top).
-3. Press `B×3`.
-4. Use that count of DOWNs when healing in battle.
-
-### Step 4: Heal and go fight
-
-1. **Heal at the Viridian Center:** `UP×4, A×8`, then `A×5, B×5`. Do this only if HP is below 180.
-2. Walk out the west edge of Viridian at (0,17), then go toward (29,5) on Route 22.
-
-### Step 5: Fight the rival
-
-**Healing rule:** use a HYPER POTION when:
-- Blastoise is **under 120 HP and Venusaur is out or next**, or
-- Blastoise is **under 70 HP** against any other Pokémon.
-
-**To heal in battle:** press `DOWN,A` (ITEM), then DOWN (slot − 1) times, then `A`, `A` (on Blastoise), `A×3`.
-
-**Moves:**
-
-| Foe | Move |
-|---|---|
-| Pidgeot | SURF |
-| Rhyhorn | SURF |
-| Gyarados | STRENGTH |
-| Growlithe | SURF |
-| Alakazam | BITE |
-| Venusaur | STRENGTH |
-
-**On a win:** press `A×10`, then `B×8`.
-
-**On a loss:** you wake at Viridian. Run WARP LIST, then heal, then try again. You still have potions, and you gained EXP.
-
-### Step 6: Route 22 to the Route 23 gate
-
-- Use waypoints: (31,6), then toward (18,6).
-- The gate door is around (8,5) or (8,6). Use **WARP LIST** to get the exact door. Do not guess.
-- Store "Route22 gate door = (x,y)" once you have verified it.
-
-### Step 7: Route 23
-
-- Badge guards: press `A×8` to talk.
-- If PATH CODE returns NO PATH on land, try SURF out of battle.
-
-### Step 8: Victory Road (hypothesis: STRENGTH pushes boulders)
+### Step 3: Victory Road (hypothesis: STRENGTH pushes boulders)
 
 1. Activate STRENGTH: `START`, then POKéMON, then BLASTOISE, then STRENGTH.
-2. Walk into the boulder and check `objects` to confirm it moved.
-3. If it did, store "verified: strength push".
+2. Walk into a boulder and check `objects` to confirm that it moved.
+3. If it moved, store "verified: strength push".
 4. Add boulders to `block` when running PATH CODE.
-5. Re-activate STRENGTH after a warp or battle.
-6. Fight the trainers for EXP.
+5. Re-activate STRENGTH after a warp or a battle.
+6. Fight trainers for EXP. Heal with a HYPER POTION when HP is below 70.
 
-### Step 9: Indigo Plateau
+### Step 4: Indigo Plateau
 
 1. Heal at the Center.
-2. Sell junk if the bag is full.
-3. Buy REVIVEs and more HYPER POTIONs with your remaining money.
-4. Fight the Elite Four.
+2. Sell junk stacks if the bag is full.
+3. Buy REVIVEs and HYPER POTIONs with all your money.
+4. Fight the Elite Four. Heal when HP is below 90.
 
 ---
 
 ## Battle rules (at most 10 buttons per call)
 
-### Verified
-
-- **Reusing the last move:** `A×4` (or `A×5` through leftover text). The cursor remembers the last slot. Use UP or DOWN from that slot to pick a different move.
+- **Reuse the last move:** `A×5`. To pick another move, use UP or DOWN from the remembered slot.
 - **Switch prompt:** press `A` until YES/NO appears, then `DOWN,A`.
-- **Wild battle (run):** try the whole sequence as one call: `["A","DOWN","RIGHT","A","A","A"]`. Check the screen afterwards. If you are still in battle, press `["DOWN","RIGHT","A","A","A"]`.
+- **Wild battle (run):** press `["A","DOWN","RIGHT","A","A","A"]`. If you are still in battle afterwards, press `["DOWN","RIGHT","A","A","A"]`.
+- **To heal in battle:** press `DOWN,A` (ITEM), then DOWN (slot − 1) times to reach HYPER POTION, then `A`, then `A` on Blastoise, then `A×3`.
 
-### Optional test (hypothesis)
-
-Set START → OPTION → Battle Style = **SET** to remove the switch prompt. Try it once during calm overworld time and store the result.
-
-### Move choice (do not deliberate beyond this table)
+### Move choice
 
 | Foe | Move |
 |---|---|
@@ -151,15 +104,14 @@ Set START → OPTION → Battle Style = **SET** to remove the switch prompt. Try
 | Fighting types | BUBBLEBEAM (3) |
 | Water or ice types | STRENGTH (4) or BITE (2) |
 | Psychic or ghost types | BITE (2) |
-| Grass, Gyarados, dragon, flying, normal, or anything else | STRENGTH (4) |
+| Grass, dragon, flying, normal, or anything else | STRENGTH (4) |
 
-### Healing thresholds (with HYPER POTIONs)
+### Healing thresholds
 
 | Battle | Heal below |
 |---|---|
 | Wild | 40 HP |
 | Trainer | 70 HP |
-| Rival's Venusaur (or Venusaur is next) | 120 HP |
 | Elite Four | 90 HP |
 
 ### Other battle sequences
@@ -167,7 +119,7 @@ Set START → OPTION → Battle Style = **SET** to remove the switch prompt. Try
 | Situation | Press |
 |---|---|
 | Move-learn prompt | `A×3`, `B`, `A×3`. Never forget SURF, BITE, BUBBLEBEAM or STRENGTH. |
-| Blastoise faints and only Weedle or Paras are left | Send one out and repeat `A×6` until the blackout. Then run WARP LIST. |
+| Blastoise faints and only Weedle or Paras are left | Send one out and press `A×6` until the blackout. Then run WARP LIST and heal. |
 
 ## Text batching
 
@@ -177,16 +129,16 @@ Set START → OPTION → Battle Style = **SET** to remove the switch prompt. Try
 | Item received | `A,A,B×4` |
 | Foe fainted, EXP or level-up text | `A×6` |
 | Victory | `A×10`, then `B×8` |
-| Bag full / "No room" | `B×4`, then sell or toss junk |
+| Bag full or "No room" | `B×4`, then sell or toss junk |
 
 ---
 
 ## General turn rules
 
-1. After pressing a chunk, the next call is **PATH CODE**. The exception is when you are surfing or walking a straight, open line you already know; then just press the next `UP×10` and so on.
+1. **In the overworld, the call is PATH CODE or the next chunk of the path you already computed.** The only exception is surfing in open water along a known line.
 2. **When a battle or dialog starts, the next call is `press_buttons`.**
 3. Your position is the `Coords` in the state text. Never use screenshot pixels.
-4. **If the same failure happens 3 times, change something:** the target, the block list, the direction, or the method.
+4. **If the same failure happens 3 times, change something:** the target, the block list, or the method.
 5. **When the location changes or you black out:** run WARP LIST, then PATH CODE.
 
 ## Defaults when unsure
@@ -195,26 +147,27 @@ Set START → OPTION → Battle Style = **SET** to remove the switch prompt. Try
 |---|---|
 | In battle | Attack with the move from the table |
 | In dialog or a text box | `A×6` |
-| Overworld | PATH CODE to the current target with `n:8` |
-| Surfing in open water | Press 8–10 presses toward the target |
+| Overworld | PATH CODE to the current target with `n:10` |
 | Just warped or woke up | WARP LIST |
 | Chunk stopped early with no battle | Add the first missed tile to `block`, then PATH CODE |
-| NO PATH | Target a tile 8–12 tiles closer. Consider water, ledges or trees. |
+| NO PATH | Target a waypoint 8–12 tiles closer, then PATH CODE |
 | Menu you don't need | `["B","B","B"]` |
 
 ---
 
 ## PATH CODE (`run_code`), the main navigation tool
 
-**Args:** `{'x':X,'y':Y,'block':[[x,y],...],'n':8}`
-- `'warps_ok':True` allows the path to use doors and warp pads.
+**Args:** `{'x':X,'y':Y,'block':[[x,y],...],'n':10}`
+- `'warps_ok':True` lets the path use doors.
 - `'sx'` and `'sy'` set a different start tile.
+- Ledges (`↓←→`) are crossed only in the direction they point.
 
 ```python
 from collections import deque
-d=tools['get_map_data']();g=d['grid'];p=d['player'];TX,TY=args['x'],args['y'];N=args.get('n',8)
+d=tools['get_map_data']();g=d['grid'];p=d['player'];TX,TY=args['x'],args['y'];N=args.get('n',10)
 WP=set() if args.get('warps_ok') else {(w['x'],w['y']) for w in d.get('warps',[])}
 BL={tuple(b) for b in args.get('block',[])}
+LD={'↓':(0,1),'←':(-1,0),'→':(1,0)}
 s=(args.get('sx',p['x']),args.get('sy',p['y']));prev={s:None};q=deque([s])
 while q:
     c=q.popleft()
@@ -222,22 +175,25 @@ while q:
     for dx,dy,b in((1,0,'RIGHT'),(-1,0,'LEFT'),(0,1,'DOWN'),(0,-1,'UP')):
         n=(c[0]+dx,c[1]+dy)
         if n in prev or n in BL or not(0<=n[1]<len(g) and 0<=n[0]<len(g[n[1]])):continue
-        if n==(TX,TY) or (g[n[1]][n[0]] in '.~DW*' and n not in WP):prev[n]=(c,b);q.append(n)
+        t=g[n[1]][n[0]]
+        if t in LD and LD[t]==(dx,dy):
+            n2=(n[0]+dx,n[1]+dy)
+            if n2 not in prev and 0<=n2[1]<len(g) and 0<=n2[0]<len(g[n2[1]]) and g[n2[1]][n2[0]] in '.~D':
+                prev[n2]=(c,b+','+b);q.append(n2)
+            continue
+        if n==(TX,TY) or (t in '.~DW*' and n not in WP):prev[n]=(c,b);q.append(n)
 if (TX,TY) not in prev:result='NO PATH from '+str(s)
 else:
     path=[];c=(TX,TY)
     while prev[c]:path.append((prev[c][1],c));c=prev[c][0]
-    path=path[::-1];ch=path[:N]
-    result={'from':s,'chunk':[m for m,_ in ch],'chunk_tiles':[t for _,t in ch],'chunk_end':ch[-1][1] if ch else s,'total':len(path)}
+    path=path[::-1];mv=[]
+    for m,_ in path:mv+=m.split(',')
+    result={'from':s,'chunk':mv[:N],'total_presses':len(mv),'end':path[-1][1]}
 ```
 
-- On land, add `W` tiles to `block` unless you are surfing.
-- The target tile is always accepted. For an NPC or a clerk, target the tile you will stand on, then turn to face them.
-- A trainer may interrupt a chunk. If that happens, switch to text batching.
-
-**The skill library does not accept changes. Do not add or update skills.**
-
-## Other tools
+- Press the `chunk` list exactly, then run PATH CODE again.
+- On land, add `W` tiles to `block` if the path tries to cross water.
+- The target tile is always accepted. For an NPC, target the tile you will stand on, then turn to face them.
 
 **WARP LIST (`run_code`):**
 ```python
@@ -245,41 +201,39 @@ d=tools['get_map_data']()
 result=[(i+1,w['x'],w['y'],w.get('dest_map')) for i,w in enumerate(d.get('warps',[]))]
 ```
 
+**The skill library does not accept changes. Do not add or update skills.**
+
+## Other tools
+
 **BAG ACTIONS:**
 1. Press `START`, then ITEM, then `A`.
 2. Press DOWN (slot − 1) times, then `A`.
 3. **USE:** `A`, then `A` on BLASTOISE, then `A×4`, then `B×3`.
 4. **TOSS:**
-   - Press `DOWN,A`, then set the quantity to the full stack.
+   - Press `DOWN,A` and set the quantity to the full stack.
    - Press `A,A`, then `B×3`.
    - Never toss HMs, key items, MASTER BALL, POKé FLUTE or SILPH SCOPE.
 
-**Mart:** face the clerk and press `A`, then choose BUY. Select the item, set the quantity with UP, press `A`, then `A` on YES. Selling junk works the same way through SELL.
+**Mart:**
+- **BUY:** face the clerk, press `A`, choose BUY, select the item, set the quantity with UP, press `A`, then `A` on YES.
+- **SELL:** choose SELL with `DOWN,A`. POKé BALLs sell for $100 each.
 
-**Pokémon Center:** `UP×4, A×8`, then `A×5, B×5`. This also restores PP. A blackout sends you to the last Center you used.
+**CUT:** face the tree, press `START`, then POKéMON, then PARAS, then `A×4`, then `B,B`.
 
 ## Verified lessons
 
-- **CUT:** face the tree, press `START`, then POKéMON, then PARAS, then `A×4`, then `B,B`.
-- The START menu and the move cursor both remember their last position. Read where the ▶ is before pressing `A`.
-- Ledges break long paths. Use waypoints.
-- A full bag blocks purchases and gifts. Sell junk stacks first. POKé BALLs sell for $100 each.
+- The START menu and the move cursor both remember their last position. Check where the ▶ is before pressing `A`.
 - Beaten trainers block the tile they stand on.
-- **Known routes:**
-  - Viridian ↔ Route 22: the west edge of Viridian at (0,17).
-  - Viridian ↔ Pallet: Viridian (20,35), Route 1, Pallet (10,1).
-  - Cinnabar ↔ Pallet: Cinnabar north edge (11,0), then Route 21. Surf from (11,88) north up column x=11 to about y=15, then column x=7 to the north edge.
+- **Hand-tracing the map wastes whole turns. PATH CODE is always the answer in the overworld.**
 
 ## Knowledge management
 
-Each memory write takes one turn. Write only during calm overworld moments, and never store the same fact twice.
+Write memory only during calm overworld moments, one entry per turn, and never store the same fact twice. Write only when no path is half-walked.
 
-Store these next, **one per turn**:
-1. Cinnabar Mart facts (see Step 2).
-2. "verified: rival on Route 22 must be beaten; Venusaur needs ~120 HP Blastoise"
-3. "verified: switch prompt = A until YES/NO, then DOWN,A"
-4. The HYPER POTION bag slot.
-5. The Route 22 gate door.
-6. "verified: STRENGTH push"
+Store these next:
+1. "Route22 gate door = (x,y)", after you pass through it.
+2. "verified: switch prompt = A until YES/NO, then DOWN,A"
+3. The HYPER POTION bag slot, once you have seen it.
+4. "verified: STRENGTH push", if confirmed in Victory Road.
 
 *This block is updated over time by the evolution loop.*
