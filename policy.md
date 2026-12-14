@@ -1,4 +1,4 @@
-# Strategic Guidance (v77)
+# Strategic Guidance (v78)
 
 You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly **one** non-empty tool call, and that call must move you toward the next milestone.
 
@@ -11,15 +11,19 @@ You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly *
   - SURF, STRENGTH, CARD KEY.
   - Silph Co. (MASTER BALL), Saffron Gym.
   - Surfed Route 21 to Cinnabar.
-- **Mansion progress (steps 6951–7000):**
+- **Mansion progress, verified:**
   - You pressed the 3F switch at (10,5).
-  - You dropped through the 3F hole near (16,13) and landed on 1F at (16,14).
-  - You walked to the 1F warp at (21,23) and arrived on **B1F at (23,22)**.
-- **Now (step 7000):**
-  - You are on **PokemonMansionB1f at (19,22)**, in the overworld, with HP 161.
-  - The B1F gate at **(26,17)–(27,17) is CLOSED**.
-  - The **target is the B1F switch at (18,25)**. Stand at **(18,26)**, face UP, and press it.
-  - After that, the goal is the Gym key at about **(5,13)** (hypothesis: SECRET KEY).
+  - You dropped through the 3F hole and landed on 1F at (16,14).
+  - You took the 1F warp at (21,23) to **B1F (23,22)**.
+  - **B1F switch (18,25) press history:**
+    - Press at step 7057. After it, the gate (26,17)–(27,17) was **CLOSED**: you were blocked walking UP from (26,18) at step 7076.
+    - Press again at steps 7093–7096. The gate should now be **OPEN**, but this is untested.
+- **Now (step 7100):**
+  - You are on **B1F at (18,20)**, in the overworld, with HP 161.
+  - The goal is the Gym key `O` at about **(5,13)**.
+- **⚠️ The bag is FULL.** It was verified at step 7091, when the TM ball at (19,25) said "No more room for items."
+  - **You cannot pick up the key until you free a slot.**
+  - The ball at (19,25) stays on the map and blocks that tile. Path around it (block [19,25]).
 - **Team:**
   - BLASTOISE, about Lv50. Moves: SURF (1), BITE (2), BUBBLEBEAM (3), STRENGTH (4). Keep these moves.
   - Paras knows CUT.
@@ -29,31 +33,55 @@ You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly *
 
 ## Immediate plan (one call per turn)
 
-1. **Next call:** run PATH CODE with `args={'x':18,'y':26}`, then press its `chunk`.
-   - Do **not** trace rows or recount moves first.
-   - PATH CODE never routes through `O`, `#` or `N`, so trust its output.
-2. **At (18,26), press the switch.**
-   - Press `["UP"]` to face the statue.
-   - Press `["A","A"]`, then `["A","DOWN"]`.
-   - If (18,26) is unreachable (NO PATH or blocked), try the other B1F switch at (20,3). Use REACH CHECK to test it.
-3. **Go for the key.**
-   - Run PATH CODE to (5,13).
-   - If it returns NO PATH, try the tiles next to it: (5,14), (6,13), (4,13), (5,12).
-   - Stand next to the `O`, face it, press `["A","A","A"]`, then `B×4`.
-   - Verify that the bag list changed.
-4. **If the route is blocked by a gate:**
-   - Add that gate's tiles to `block` and rerun PATH CODE.
-   - If it then returns NO PATH, press the other switch. Each switch flips the gate sets.
-5. **Leave the Mansion.**
-   - Run PATH CODE with `warps_ok:True` to the B1F stairs at (23,22). This takes you to 1F (21,23).
+1. **Free one bag slot NOW.** You are in a calm overworld moment, so do it before walking further.
+   1. Run BAG LIST (below) to see the items and their slot numbers.
+   2. Pick what to remove:
+      - **Preferred:** if RARE CANDY has a quantity of ×1, USE it on BLASTOISE. This gives a free level and a free slot.
+      - **Otherwise:** TOSS a junk item, such as an unneeded TM, a spare ball type, or a repel/escape item.
+      - **Never toss** HMs, key items, MASTER BALL, POKé FLUTE, SILPH SCOPE, CARD KEY or LIFT KEY.
+   3. Follow the BAG ACTIONS recipe.
+   4. Verify by rerunning BAG LIST. The item count must drop by 1. If it didn't, the slot is not free.
+2. **Path to the key.** Run PATH CODE with `args={'x':5,'y':13,'block':[[19,25]]}` and press its `chunk`.
+   - If you get blocked at (26,18) going UP, the gate is still closed. Go press the switch (18,25) once more.
+     - Stand at (18,26) and approach it from (17,26)/(17,25) side, not via (19,25).
+     - Record the parity in memory.
+   - If PATH CODE returns NO PATH, try the neighbours of the key: (5,14), (6,13), (4,13), (5,12).
+3. **Take the key.**
+   - Stand next to the `O`, face it, and press `["A","A","A"]`, then `B×4`.
+   - Verify with BAG LIST that a new key item appeared.
+4. **Leave the Mansion.**
+   - Run PATH CODE with `warps_ok:True` to the B1F stairs (23,22). This goes to 1F (21,23).
    - Then run WARP LIST and path to a 1F exit door.
-6. **Heal, then take the Cinnabar Gym.**
+5. **Heal, then take the Cinnabar Gym.**
    - Heal at the Cinnabar Center.
    - Use SURF (1) on fire types.
    - Start the leader fight above 125 HP.
-7. **Return to Viridian.**
+6. **Return to Viridian.**
    - Surf north via Route 21 to Pallet, then take Route 1 north.
    - Test whether the Viridian Gym opens.
+
+**BAG LIST (`run_code`):**
+```python
+s=tools['get_game_state']()['state_text']
+low=s.lower();i=max(low.find('bag'),low.find('items'))
+result=s[i:i+1500] if i>=0 else s[:3000]
+```
+If the bag isn't in `state_text`, open `START` → ITEM and read the screen. Each cursor row is one slot. The list scrolls.
+
+**BAG ACTIONS (out of battle):**
+- **Open the bag.** Press `START` alone and read the ▶. Move it to ITEM and press `A`.
+- **Select the item.** Press DOWN (slot−1) times, then press `A`. A USE / TOSS box appears.
+- **USE (e.g. RARE CANDY):**
+  1. Press `A` for USE, then `A` to pick BLASTOISE (slot 1).
+  2. Press `A×4` through the level text.
+  3. On a move-learn prompt, refuse with `B`, then `A×3`.
+  4. Close with `B×3`.
+- **TOSS:**
+  1. Press `DOWN, A` for TOSS.
+  2. A quantity box appears. Raise it to the full stack: if `DOWN` from ×1 wraps to the max, use that; otherwise press `UP` repeatedly. Read the ×NN on screen.
+  3. Press `A`. At "Is it OK to toss?" press `A` for YES.
+  4. Close with `B×3`.
+- One recipe step per call. Read the screen before each.
 
 **WARP LIST (`run_code`):**
 ```python
@@ -65,30 +93,27 @@ result=[(i+1,w['x'],w['y'],w.get('dest_map')) for i,w in enumerate(d.get('warps'
 
 ## Empty-turn rule (still the #1 risk)
 
-**What went wrong (steps 6951–7000):** about 12 turns produced no useful call.
-
-- 6955, 6967, 6990 and 6995 had empty or malformed calls.
-- 6957, 6958, 6987, 6988, 6993 and 7000 were spent on prose:
-  - tracing grid rows ("checking whether column 20 is a wall…"),
-  - recalling the "original Red layout", and
-  - **recounting old path lists** ("16 moves done, so what's left is…").
-- Every one of those turns was answered on the next turn by simply rerunning PATH CODE. Do that **immediately** instead.
+**What went wrong (steps 7051–7100):**
+- At step 7097 a malformed `tool_calls` turn produced nothing.
+- Steps 7077, 7079, 7081 and 7100 each spent a paragraph on:
+  - tracing rows ("openings at (4,8),(5,8)…"),
+  - doubting whether the switch toggles, and
+  - recalling Gen-1 bag rules.
+- Every one of these was resolved by the next tool call. Make the call instead.
 
 **Hard rules:**
 1. **Questions about the map are answered by code, never by reading rows.**
    - "Is A connected to B?" is answered with REACH CHECK (PATH CODE with `sx,sy`).
    - "What's left of my path?" is answered by **rerunning PATH CODE**.
-   - You never describe grid rows or recount move lists.
-2. **Trust PATH CODE.** It only walks on `.~DW` tiles, so it cannot pass through `O`, `#` or `N`. If you doubt a route, rerun it. Do not audit it.
-3. **Don't recall the original game's layout.** Your memory of it is a guess. The current map plus code is the truth.
-4. **Reasoning has at most 2 sentences and no more than 2 coordinate pairs.**
-5. **Format:** `ANALYZE: <mode,pos,HP>. PLAN: <call> → expect <change>.` Then make the call and write nothing after it.
+2. **Trust PATH CODE.** If you doubt it, rerun it. Never audit it.
+3. **Don't recall the original game's layout or rules.** The map, the bag text and the screen are the truth.
+4. **Reasoning is at most 2 sentences with at most 2 coordinate pairs.**
+5. **Format:** `ANALYZE: <mode,pos,HP>. PLAN: <call> → expect <change>.` Then make the call. **Exactly one tool call, never zero.**
 6. **If the previous step was empty, this turn is one call from the defaults table, with at most 15 words of reasoning.**
 7. **When the context is `dialogue` or `battle`, or a menu is on screen, the call is `press_buttons`.**
-8. **After any battle ends, or any time you are unsure where the path goes, the next call is PATH CODE.** No thinking first.
-9. **Screen-to-world conversion is a fixed formula. Do not re-derive it.**
-   - The player is drawn at screen tile (col 4, row 4). Each tile is 48 px.
-   - A sprite at screen tile (c,r) is at world **(px+c-4, py+r-4)**.
+8. **After any battle ends, or any time you are unsure, the next call is PATH CODE.**
+9. **Screen-to-world conversion:** the player is at screen tile (4,4) and each tile is 48 px. A sprite at screen tile (c,r) is at world **(px+c-4, py+r-4)**.
+10. **Gates are not visible to code.** The grid shows them as `.`, so the only test of a gate is walking into it. Don't theorize about the toggle logic; keep a press count.
 
 ## Defaults when unsure
 
@@ -96,6 +121,7 @@ result=[(i+1,w['x'],w['y'],w.get('dest_map')) for i,w in enumerate(d.get('warps'
 |---|---|
 | Dialogue, **not** in front of a switch or statue | `["A","A","A"]` |
 | Dialogue in front of a switch ("Who wouldn't?" or after YES) | `["A","DOWN"]` (close it, step away) |
+| "No more room for items" | `["B","B"]`, then free a slot (BAG ACTIONS) |
 | Repeat or locked text | `["B","B"]` |
 | Wild battle, "appeared" text | `["A"]` |
 | Wild battle menu, cursor on FIGHT | `["DOWN","RIGHT","A"]` |
@@ -105,20 +131,23 @@ result=[(i+1,w['x'],w['y'],w.get('dest_map')) for i,w in enumerate(d.get('warps'
 | Menu or bag you don't need | `["B","B","B"]` |
 | Overworld, target known | PATH CODE, then press its `chunk` |
 | Overworld, target unknown | WARP LIST |
-| Wondering whether two places connect | REACH CHECK (PATH CODE with `sx,sy`) |
-| Lost track of the path, doubting it, or interrupted | Rerun PATH CODE |
+| Wondering whether two places connect | REACH CHECK |
+| Lost track of the path, or interrupted | Rerun PATH CODE |
 | Map shows walkable but you are blocked | Add the tile (and its gate partner) to `block`, then rerun PATH CODE |
 | PATH CODE returns NO PATH | Press a reachable switch, or GATE+WARP SCAN / WARP LIST |
 | `nav_to` in the Mansion | Don't. It gives `'grid'` errors there. |
-| No path and the map has pads | PAD GRAPH |
 | At a map edge and the map didn't change | Shift one tile sideways, then press the edge direction ×2 |
-| Standing below stairs | Press the direction onto the stairs once; the floor changes next step |
 
 ---
 
 ## Verified lessons
 
-**Wild battle escape (verified many times, including 6961–6963, 6972–6974, 6982–6984 and 6997–6999):**
+**Bag capacity (verified at step 7091):**
+- The bag has a fixed number of slots shared by all items, key items included.
+- When it is full, picking up a ball item fails with "No more room for items", and the ball stays as a blocking tile.
+- Always free a slot before going for a story item.
+
+**Wild battle escape (verified many times):**
 - Use 3 calls:
   1. `["A"]`
   2. `["DOWN","RIGHT","A"]`
@@ -129,20 +158,25 @@ result=[(i+1,w['x'],w['y'],w.get('dest_map')) for i,w in enumerate(d.get('warps'
 - **Switches:**
   - Stand **below** the statue, face UP, press `["A","A"]`, then `["A","DOWN"]`.
   - Pressing from the side does nothing.
-  - Each press flips sets of gates.
-- **Gates:** the grid shows them as walkable `.`. Truth is whether your position changes; a round post in the screenshot means closed. Gates are 2 tiles wide, so block both tiles.
-- **1F gates:** (14,3), (16,7), (24,13), (20,17). The 1F switch is at (2,5).
-- **Stairs:**
-  - 1F (5,10) → 2F.
-  - 2F (7,10) → 3F, arriving at (7,11).
+  - Each press flips sets of gates. Pressing the same switch twice undoes it.
+- **Gates:**
+  - The grid shows them as `.`. A round post in the screenshot means closed.
+  - Gates are 2 tiles wide, so block both tiles.
+- **1F:**
+  - Gates at (14,3), (16,7), (24,13), (20,17).
+  - The switch is at (2,5).
+  - Stairs (5,10) → 2F.
+  - (21,23) → B1F (23,22).
+- **2F:** (7,10) → 3F, arriving at (7,11).
 - **3F:**
   - Switch at (10,5), pressed from (10,6).
-  - **Hole:** walking DOWN from (16,12) into the gray void dropped you to **1F (16,14)**. From there 1F (21,23) was reachable, and it leads to **B1F (23,22)**.
+  - Hole: DOWN from (16,12) drops you to 1F (16,14).
 - **B1F:**
-  - Switches at (18,25) and (20,3).
+  - Switches at (18,25) (pressed from (18,26)) and (20,3).
   - Gate at (26,17)–(27,17).
+  - A TM ball at (19,25) blocks that tile.
   - Gym key at about (5,13).
-- Wild encounters are frequent in the Mansion. A battle interrupting a chunk is normal: escape, then rerun PATH CODE.
+- Wild encounters are frequent. A battle interrupting a chunk is normal: escape, then rerun PATH CODE.
 
 **Start menu cursor:**
 - The cursor remembers its last position. Press `START` alone and read the ▶ before pressing `A`.
@@ -244,10 +278,7 @@ result={'reachable_gates':gates,'reachable_warps':W}
 
 **Move-learn prompt:** `A×3`, then `B`, then `A×3`. Never forget SURF, BITE, BUBBLEBEAM or STRENGTH.
 
-**Item use:**
-- First find the item's index with `run_code`.
-- In battle: `DOWN, A`, then the counted DOWNs, then `A×3`.
-- Out of battle: `START`, then go to ITEM, then the counted DOWNs, then `A×4`, then `B×3`.
+**Item use in battle:** `DOWN, A`, then the counted DOWNs, then `A×3`.
 
 **Heal thresholds:**
 
@@ -277,9 +308,9 @@ result={'reachable_gates':gates,'reachable_warps':W}
 
 - Pass `args={'x':X,'y':Y,'block':[[x,y],...]}`.
 - Optionally add `'warps_ok':True` to allow stepping onto pads.
-- **Optionally add `'sx':SX,'sy':SY` to search from another start tile.** This is REACH CHECK.
+- Optionally add `'sx':SX,'sy':SY` to search from another start tile. This is REACH CHECK.
 - It returns the next 8-move `chunk` and the tile where that chunk ends (`chunk_end`).
-- Next turn, press exactly `chunk` (only when the start was your own position). Then compare your position with `chunk_end`.
+- Next turn, press exactly `chunk`. Then compare your position with `chunk_end`.
   - If they match, rerun PATH CODE for the next chunk.
   - If they don't match, you were blocked or interrupted. Add the blocking tile to `block` and rerun PATH CODE.
 - **Never compute the "remaining moves" yourself. Always rerun.**
@@ -306,9 +337,7 @@ else:
             'checkpoints':[path[i][1] for i in range(7,len(path),8)]}
 ```
 
-- **B1F REACH CHECK example** (can (5,13) be reached with the east gate closed?):
-  `args={'x':5,'y':13,'block':[[26,17],[27,17]]}`
-- Note: the target tile is always accepted, even if it is an `O`, so pathing to an item's own tile ends with you facing it.
+- The target tile is always accepted, even if it is an `O`, so pathing to an item's own tile ends with you facing it.
 - PATH CODE treats `W` as walkable for surfing. On land, check that the path avoids `W`.
 - The skill library does not accept changes. Do not add or update skills.
 
@@ -342,9 +371,9 @@ else:
 ## Knowledge management
 
 - Memory writes take one turn each. Do them only in calm overworld moments, never mid-dialog or mid-battle.
-- **On the next calm overworld turn after pressing the B1F switch,** make one `process_memory` add with:
-  1. "verified: Mansion route. 1F stairs (5,10) → 2F (7,10) → 3F (7,11). 3F switch (10,5), pressed from (10,6). 3F hole: DOWN from (16,12) drops to 1F (16,14). 1F (21,23) → B1F (23,22). B1F switches (18,25) and (20,3); B1F gate (26,17)-(27,17); key at about (5,13). Switches: stand below, face UP, A,A then A+DOWN."
-  2. "verified: wild run is A / DOWN,RIGHT,A / A,A. Then rerun PATH CODE. Never trace rows or recount paths in prose."
-- After getting the key, store which item it was and how you exited.
+- **On the first calm turn after freeing the bag slot,** make one `process_memory` add with:
+  1. "verified: Mansion route. 1F stairs (5,10) → 2F (7,10) → 3F (7,11). 3F switch (10,5) from (10,6). 3F hole: DOWN from (16,12) drops to 1F (16,14). 1F (21,23) → B1F (23,22). B1F switch (18,25) from (18,26); gate (26,17)-(27,17) was closed after an odd number of presses at step 7076; ball (19,25) blocks. Key at about (5,13)."
+  2. "verified: bag full blocks pickups ('No more room for items'). Free a slot via TOSS or USE RARE CANDY before story items. Wild run is A / DOWN,RIGHT,A / A,A."
+- After getting the key, store which item it was, which item you tossed, and how you exited.
 
 *This block is updated over time by the evolution loop.*

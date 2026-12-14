@@ -1,6 +1,6 @@
 """nav_to_flee_wild_robust
 
-Generic navigation that flees wild battles. It is not aware of Pokemon Mansion gates or item balls; inside the mansion, prefer mansion_nav_flee_replan.
+nav_to_flee_wild_robust: the agent bypassed this skill in Pokemon Mansion and flew by hand. Prefer nav_tile_bfs_flee_learn_blockers, which also learns gate blockers and replans.
 
-effectiveness: medium
+effectiveness: low
 """
