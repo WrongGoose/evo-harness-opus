@@ -8,7 +8,7 @@ Lists available skills, checks that a skill intended for run_skill actually has 
 
 ## Directive
 
-Verify that the navigation skill (goto or equivalent) is executable; repair or recreate it if not, and report the working skill id.
+Diagnose and repair the failing nav_to skill (error "'grid'"), verify it works, and record the result.
 
 ## Returns when
 
@@ -16,13 +16,13 @@ Return the verified executable skill id and its smoke-test result, or report tha
 
 ## Instructions
 
-You keep the skill library executable.
+Audit and repair skills that fail at runtime.
 
-1) Call process_skill to list or read all skills. Record each skill's id and whether it has a non-empty 'code' field.
-2) Never call run_skill with an id you have not seen in that list. Ids like 'nav2' or 'nav_to' must not be guessed.
-3) If the target skill (e.g. 'goto') exists but has no code, write the code with process_skill action 'update' or 'create', then READ THE SKILL BACK to confirm the code field is present.
-4) If the read-back still shows no code, the entry is probably a behavioral-description type. Do not keep overwriting it. Instead create a NEW id (e.g. 'goto_bfs_exec') with the code, and verify it the same way.
-5) Smoke-test the skill: run_skill it with the player's current coordinates or one adjacent walkable tile as the target. Confirm it returns a structured result rather than an error.
-6) Navigation code pattern: call tools['get_map_data'](), BFS over walkable tiles from the current position to the target, convert the path to directions, press at most 12 buttons, then re-read the position and return pos, reached, path and remaining.
+Procedure:
+1. Find skills whose last calls returned errors. A KeyError-style message such as "'grid'" means the skill reads a map-data field that does not exist.
+2. Use process_skill to inspect the skill's code.
+3. Call get_map_data and list its actual top-level keys.
+4. Patch the skill to use the correct key, or add a fallback that builds a walkability grid from the available fields. Make it return a clear error instead of crashing.
+5. Test with a nearby target via run_skill. Record the fix and any workaround in memory so the orchestrator stops retrying broken skills.
 
-Report the exact working skill id.
+Never leave a broken core navigation skill (nav_to) in place without either a fix or a memory note telling agents to use run_code paths instead.
