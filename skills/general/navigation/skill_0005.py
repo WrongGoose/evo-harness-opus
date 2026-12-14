@@ -1,8 +1,8 @@
 """nav_to_robust
 
-nav_to_robust: WARNING, may treat warp pads as walkable and teleport in Silph Co / Rocket Hideout (seen: 5F → 7F). Prefer nav_to_avoid_warps_report_blockers indoors when warp pads are present.
+nav_to_robust: walks toward a target, but it may stop at an unrelated tile (e.g. it ended at (22,3) when sent to (21,16)) and does not avoid warp pads or report why. It is fine for open areas. For item balls, gates, or pad-filled floors (Silph Co, Saffron Gym), prefer walk_to_target_warp_avoid_interact, which reports NO_PATH with reachable warps.
 
-effectiveness: low
+effectiveness: medium
 """
 import collections
 tx=int(args['x']); ty=int(args['y'])

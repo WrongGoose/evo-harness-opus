@@ -1,3 +1,3 @@
 # goto/nav2 skills DO NOT EXIST - stop calling run_skill for navigation
 
-The goto/nav2 skills DO NOT EXIST; do not call them. The nav_to skill DOES exist and works: run_skill nav_to with args {x,y} walks within the current map. If it returns pos != target with an empty log, it is oscillating. In that case pick an intermediate waypoint or walk manually instead of retrying the same target.
+Navigation skills that DO NOT EXIST or are not runnable: goto, nav2 (description only, no code), route_to, route2. route2 was added via process_skill mid-session and still returns 'not found' (see mem_0028). The ONLY working navigation skill is nav_to(x,y), which may stop early ('stuck') or cross warp pads. Otherwise use press_buttons with directions. Never spend a step debating skill names; every step must be press_buttons or nav_to.

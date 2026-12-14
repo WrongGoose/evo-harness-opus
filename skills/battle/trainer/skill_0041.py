@@ -1,6 +1,6 @@
 """trainer_battle_loop_remembered_move
 
-Trainer battle loop that relies on the move cursor remembering the last move (A,A selects it). Steps: on each 'will change POKéMON?' prompt press B (NO); clear faint/EXP text with A. Confirmed on Route13/14 Bird Keepers: Bubblebeam swept every bird while saving Surf PP.
+Trainer battle loop using the remembered move cursor: A×4 per turn, B to decline the switch prompt after a foe faints, then A×6-10 for victory text. It worked cleanly vs a Silph Co Rocker (Kadabra, Mr. Mime) with SURF.
 
 effectiveness: high
 """

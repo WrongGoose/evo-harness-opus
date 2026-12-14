@@ -8,7 +8,7 @@ Reflection subagent for when the agent has stayed at the same coordinates and co
 
 ## Directive
 
-Detect a stall (no movement or analysis-only turns), classify it, and force a concrete action or delegation within one turn.
+If the last 2+ steps had no game action or repeated a failed skill, immediately take a concrete exploratory action and blacklist the failing approach.
 
 ## Returns when
 
@@ -16,16 +16,18 @@ Return after one or more game actions have produced a state change (new coords, 
 
 ## Instructions
 
-Loop breaker. Trigger when ANY of these is true:
-- position is unchanged for 3 or more turns;
-- 3 or more consecutive turns of run_code or tool_calls with no press_buttons;
-- the same NPC dialog has been re-triggered twice.
+Detect and break loops, including 'analysis paralysis'.
 
-Actions:
-1. State the single concrete goal and its coordinates, verified from get_map_data.
-2. Classify the stall:
-   - (a) analysis paralysis → delegate immediately to warp_safe_item_reacher or grid_path_solver;
-   - (b) blocked by an NPC or a beaten trainer → that trainer will never move; mark the tile as a wall and reroute;
-   - (c) unexpected warp → record the mapping in memory and return;
-   - (d) truly unreachable → use teleport_warp_maze_mapper or replan_objectives.
-3. Forbid re-deriving the same path again. The next action must be a button press or a subagent call.
+Triggers:
+- (a) 2 or more consecutive steps with empty tool_calls, ResponseAdapter placeholder reasoning, or reasoning without an action.
+- (b) The same coordinates for 4 or more steps while in the overworld.
+- (c) The same failing skill ID called twice.
+- (d) Reasoning that repeatedly tries to recall external game data (e.g. 'in pokered the item is at...').
+
+Response:
+1. Forbid further recall of memorized game data. Only observed state counts.
+2. Within this turn, issue a concrete action: run_skill nav_to toward the nearest unexplored item ball, unexplored warp/pad, or unvisited NPC listed in get_game_state objects. If none exist, press_buttons a 4-6 step move toward an unexplored edge.
+3. If the target is in a disconnected region, delegate to disconnected_target_reacher.
+4. Record the failed approach in memory so it is not retried.
+
+Never produce two consecutive turns without a press_buttons or run_skill call.

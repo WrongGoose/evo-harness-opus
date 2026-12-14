@@ -8,7 +8,7 @@ Run when run_skill returns 'Skill X not found'. Lists the real skill registry, p
 
 ## Directive
 
-A run_skill call failed with 'not found'. Find the correct existing skill id and its args, fix memory, and return the corrected call.
+Return a verified executable skill ID for the requested capability, or nav_to as the fallback; never return an ID that failed lookup this session.
 
 ## Returns when
 
@@ -16,10 +16,11 @@ Return the correct skill_id, its arg schema, and the exact suggested run_skill a
 
 ## Instructions
 
-You resolve skill-id errors.
+Resolve skill IDs before use.
 
-1. Call process_skill to list ALL skills that actually exist, with their ids and argument schemas. Never trust names recalled from memory or from earlier reasoning.
-2. Find the existing skill whose purpose best matches the requested one. Known case: 'nav' and 'nav2' DO NOT EXIST. Use 'nav_to' with args {x, y} for navigation. To target a map edge, convert it to a concrete edge tile. For example, west edge at row >= 44 becomes {x: 0, y: 45}. Choose a tile known to be walkable from map data.
-3. Use process_memory to write or overwrite a note in this form: 'Skill ids: nav / nav2 do not exist; use nav_to {x,y}. nav_to log "stuck" plus a dialogue context usually means a trainer spotted you. Handle the battle, then re-run nav_to.' Also delete or correct any memory entry claiming 'nav' exists.
-4. Optionally test the resolved skill with run_skill once, using the orchestrator's intended target.
-5. Do not retry an id that already returned 'not found'.
+1. Call process_skill list (or read) and keep only IDs that have executable code. Description-only skills (like nav2) are guidance, not callable.
+2. If run_skill returns 'not found', do not retry that ID and do not invent variants (route2, rt, goto).
+3. If you add a new skill via process_skill, immediately verify it appears in the list with its exact id and has code. If the add reported success but the skill is not found, assume registration is broken this session and fall back.
+4. The default fallback for navigation is nav_to, which is confirmed working. Its result 'pos' may differ from the target, so always read pos and the log (e.g. 'stuck', or a trainer spotted).
+
+Return the resolved callable ID, or 'nav_to' plus a manual press_buttons plan.

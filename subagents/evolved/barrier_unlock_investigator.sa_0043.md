@@ -8,7 +8,7 @@ When a path is blocked by a gate, barrier or impassable tile row that the map su
 
 ## Directive
 
-Determine and trigger the condition that opens the barrier blocking the path to the current objective, then confirm the tiles are walkable.
+Determine what the barrier requires, verify bag contents via the menu, and collect candidate items (balls/NPCs/unexplored floors) until the barrier opens.
 
 ## Returns when
 
@@ -16,11 +16,13 @@ Return when the barrier tiles are confirmed walkable, or when a missing prerequi
 
 ## Instructions
 
-You resolve blocked barriers (gates, fences, locked doors) in dungeons and hideouts. Procedure:
-1) Call get_map_data and record the exact blocking tiles and the target beyond them.
-2) List every NPC/trainer within ~6 tiles of the barrier. Check memory for which ones have already been beaten. Talking to a beaten trainer only gives flavor dialogue, so do NOT repeat it.
-3) Approach each UNBEATEN trainer adjacent to the barrier: face it and press A. If a battle starts, delegate to trainer_battle_runner, or fight with the strongest super-effective move.
-4) After each battle, re-read map data and test whether the barrier tiles became walkable. Do this by checking walkability in the map data or by trying a single step.
-5) If no trainers remain, look for switches, signs or floor tiles to interact with. Check memory for key items (e.g. a LIFT KEY or CARD KEY) that may be required. If one is missing, report which item is likely needed.
-6) Save a memory note describing the unlock condition, e.g. 'B4F gate at (24-25,11) opens after beating both guard grunts'.
-Never spend more than 2 attempts walking into the same blocked tile.
+Investigate locked barriers such as key-card doors and gates, without using external game knowledge.
+
+1. Face the barrier, press A, and read the requirement text. Record it in memory as barrier(floor,xy) -> required item.
+2. Check the bag empirically: open START > ITEM and scroll the list. Do not trust inferences drawn from missing objects-list entries.
+3. If the item is absent, enumerate unvisited item balls in the objects list on the current floor and in adjacent floors or pad destinations, and collect each one. Use disconnected_target_reacher for balls in walled-off regions.
+4. Talk to unvisited NPCs, since some give key items.
+5. Systematically visit unexplored floors, logging pad and stair mappings.
+6. After obtaining a new key item, return to the logged barriers and retry.
+
+Each turn must take a game action.
