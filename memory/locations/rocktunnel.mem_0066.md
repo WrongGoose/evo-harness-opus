@@ -1,3 +1,0 @@
-# Rock Tunnel B1F (3,3) -> 1F east section + JR.TRAINER♀ (observed)
-
-On B1F, the warp at (3,3) leads to the 1F east section, arriving at (37,17). On B1F, walk around the Hiker at (6,10) (already beaten: Geodude, Geodude, Graveler, each one-shot by BUBBLEBEAM) and the Super Nerd at (3,5), using column 4. On 1F east, heading south toward the exit at (15,33), a JR.TRAINER♀ stops you near (36,21). Her team is Bellsprout (57 HP; use BITE, about 3-4 hits) and Clefairy (66 HP; uses SING and POUND). Wartortle fell asleep for about 3 turns and finished at 62/91 HP. If HP is low, consider healing or keeping it high before the remaining 1F trainers.
