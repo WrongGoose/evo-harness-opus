@@ -1,88 +1,77 @@
-# Strategic Guidance (v58)
+# Strategic Guidance (v59)
 
 You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly **one** tool call, and that call must move you toward the next milestone.
 
 ## Progress so far
 
-- **Badges:**
-  - Boulder (step 464).
-  - Cascade (~1958).
-  - Thunder: assumed at ~2551 but **never verified**.
-  - Rainbow: Erika beaten at ~3750.
-  - Soul: Koga beaten at ~5000. This is assumed; verify it on the TRAINER CARD.
+- **Badges (verified on the TRAINER CARD at step 5171):** 5 badges. They are Boulder, Cascade, Thunder, Rainbow and Soul. Volcano, Marsh and Earth are still missing.
 - **Story done:**
   - Giovanni at the Rocket Hideout.
   - Pokémon Tower.
   - POKé FLUTE received.
-  - Route 12 Snorlax woken, beaten and gone.
+  - Route 12 Snorlax cleared.
   - Routes 13 to 15 crossed.
-  - Fuchsia City reached.
   - Koga beaten.
-  - Safari Zone entered.
-  - **"RED received HM03!" was seen at step ~5095** in the Safari Secret House. HM03 is SURF.
+  - Safari Zone done.
+  - **HM03 SURF** received from the Safari Secret House guru.
+  - **HM04 STRENGTH** received from the Warden for the GOLD TEETH (step ~5161).
 - **Team:**
-  - BLASTOISE Lv44-ish, max HP about 141.
-  - Moves, in slot order: 1 SKULL BASH, 2 BITE, 3 BUBBLEBEAM, 4 WATER GUN.
+  - BLASTOISE, about Lv44, **max HP 144**.
+  - Teaching HM03 gave the message "BLASTOISE knows SURF". **Its current move list is unverified.** Check it on the first calm turn (see FIRST THINGS 2).
   - Paras knows CUT.
-- **Key items (verified):** S.S. TICKET, HM01, LIFT KEY, SILPH SCOPE, POKé FLUTE, SUPER POTIONs, POTION, HELIX FOSSIL, TOWN MAP.
-- **Key items (to verify):** HM03.
+- **Key items (verified):** S.S. TICKET, HM01, HM03, HM04, LIFT KEY, SILPH SCOPE, POKé FLUTE, SUPER POTIONs, HELIX FOSSIL, TOWN MAP.
+- **Bag order (verified):** The list goes … SILPH SCOPE … POKé FLUTE, then **HM03, HM04** near the end, then CANCEL.
+  - Fast way to reach the HMs: open ITEM, press `DOWN×15` in **one** call. The cursor stops at CANCEL.
+  - Then press `UP×2` for HM03, or `UP×1` for HM04.
 
 ---
 
-## Lessons from steps 5051–5100
+## Lessons from steps 5151–5200
 
 1. **What worked. Keep doing these.**
-   - Short `ANALYZE/PLAN` lines during battles and dialog.
-   - Using `nav_to` across the Safari areas.
-   - Going back out through a warp and re-entering by a different door when a region had no path. This is how you reached the Secret House.
-2. **The worst waste: 8 turns of map tracing** (steps 5064–5072 and 5075). These produced empty "tool_calls" steps and one malformed "ResponseAdapter" call. Not one of those turns moved you. **Tracing rows in your reasoning is forbidden.** When `nav_to` says "no path", apply the **No-path protocol** below immediately, in the same turn.
-3. **The `nav_to` error `"'grid'"` is NOT a no-path result.** It means a wild encounter interrupted the walk; the map data has no grid during a battle. The next state then shows `Context: battle`.
-   - Handle the battle (run away).
-   - Then **re-run the same `nav_to`**. It worked at step 5088.
-   - Optional one-time fix: update `nav_to` so that a missing `'grid'` key returns `{'log':['interrupted']}` instead of crashing.
-4. **Safari battle menu:** BALL (top-left), BAIT (top-right), ROCK (bottom-left), RUN (bottom-right). The cursor position varies.
-   - **`DOWN, RIGHT, A` reaches RUN from any cursor position.** Always use it.
-   - Full sequence: press `A` for the intro or "eating/angry" text, then `DOWN, RIGHT, A`, then `A` for "Got away safely".
-5. **Dialog re-trigger loop** (steps 5095–5099): pressing A×8 after an NPC's text ends **starts the talk again**.
-   - After "received X", press `A×2`, then look.
-   - If you see the same NPC text again, it is a restart. Press `B×3` and step away one tile.
-6. **Safari Zone sub-areas are disconnected pockets.** The door you enter by decides which pocket you land in.
+   - Trading the Warden for HM04.
+   - Checking badges on the TRAINER CARD.
+   - Writing one combined memory entry.
+   - Walking **manually down through ledges** on Route 19 after `nav_to` failed there.
+2. **The Warden dialog cost 16 turns** (steps 5153–5168) because you pressed only A×1 to A×4 per call. The fix is in the NPC dialog row of the Text batching table below.
+3. **Five malformed or empty calls** happened at steps 5176, 5179, 5180, 5189 and 5191. Each one came from long reasoning: bag-order theorising and route planning written as paragraphs. **Over 30 words of reasoning almost always produces a broken call.** Decide the route in one line and act.
+4. **`nav_to` cannot cross ledges** (`↓ ← →` tiles). It reported "no path from (8,0)" on Route 19. In Fuchsia it returned `log []` and dropped you in the pocket at (7,32).
+   - When ledges lie between you and the target, use `press_buttons` with up to 8 directions to hop the ledges.
+   - Then go back to `nav_to`.
+5. **Earlier lessons still apply:**
+   - The `nav_to` error `"'grid'"` means a wild battle interrupted the walk. Run away, then retry the same target.
+   - Safari RUN is `DOWN, RIGHT, A`.
 
 ---
 
 ## FIRST THINGS TO DO NOW
 
-1. **Verify HM03.** The START menu was just opened.
-   - Go to ITEM and read the bag list for HM03.
-   - Press `B×3`.
-   - If HM03 is missing, talk to the guru once more: stand at (3,4), face UP, press `A×2`, then look.
-2. **Write memory now**, with one `process_memory` add:
-   - "verified: HM03 SURF from Safari Secret House guru; stand (3,4) in house, face UP."
-   - The Safari door map (see Verified locations below).
-   - "verified: nav_to 'grid' error = wild battle interrupted; run away, retry same target."
-   - "verified: Safari RUN = DOWN, RIGHT, A."
-   - "verified: Soul Badge assumed from Koga ~5000."
-3. **Pick up the GOLD TEETH** in Safari West, at (19,7). This is a hypothesis: a ball item on the map.
-   - Leave the house, then run `nav_to (19,8)`.
-   - Face UP and press `A`, then `A×2`.
-   - Check the bag for GOLD TEETH.
-   - If (19,8) has no path, try `nav_to (19,6)` and face DOWN. Also try (18,7) facing RIGHT.
-4. **Leave the Safari Zone.**
-   - The Safari step limit may end the visit automatically with "Time's up" and return you to the gate. That is fine.
-   - Otherwise, walk back the way you came.
-5. **Teach SURF to BLASTOISE, forgetting SKULL BASH.**
-   - Press `START`, go to ITEM, then HM03.
-   - Press `A`, then `A` (USE), select BLASTOISE, then YES.
-   - Choose SKULL BASH (slot 1) to forget.
-   - Verify that the move list shows SURF.
-6. **Badge check.**
-   - Press `START`, go to TRAINER CARD, press `A`, and count the badges. Then press `B×3`.
-   - If the Thunder Badge is missing, go to the Vermilion Gym at (12,19), behind a CUT tree, before anything else.
-7. **Hypotheses for next:**
-   - A Fuchsia house (the Safari Warden) gives HM04 STRENGTH in exchange for the GOLD TEETH. Enter the Fuchsia houses, talk once each, and watch the bag.
-   - SURF on water: face water, then `START` → POKéMON → BLASTOISE → SURF. This should open sea routes south of Fuchsia toward possible new towns or gyms.
-   - Saffron City may need a drink for its gate guards.
-   - Test each hypothesis once and record the result in memory.
+1. **Finish the Route 19 trainer battle.** Use SURF if the state text shows it in the move list; otherwise use BUBBLEBEAM.
+   - Swimmers usually have water types. Against them, BITE or SKULL BASH are fine.
+   - Heal if HP is below 70.
+2. **Verify SURF.** Read BLASTOISE's moves in the state text or party data.
+   - If SURF is missing, open the bag (`DOWN×15`, then `UP×2`) and use HM03 on BLASTOISE.
+   - When it asks which move to forget, forget **SKULL BASH**.
+   - Store the result: "verified: BLASTOISE moves = …".
+3. **Surf south from Route 19.**
+   - Stand on a shore tile facing the water `W`.
+   - Press `START`, open POKéMON, choose BLASTOISE, then choose SURF from the field menu. Press `A` on each choice.
+   - Expect the player sprite to change and your position to move onto water.
+   - If there is no SURF option in the field menu, BLASTOISE does not know SURF. Go back to step 2.
+   - Store: "verified: surf procedure".
+4. **Head for Cinnabar Island.** This is a hypothesis: Route 19 goes south, then west along Route 20 to Cinnabar.
+   - Swimmer trainers are on the way. Heal between fights.
+   - If a part of the sea is blocked, test the other approach: Pallet Town south, then Route 21, then Cinnabar.
+5. **At Cinnabar:**
+   - Pokémon Center first.
+   - The Gym is probably locked. Hypothesis: the **SECRET KEY is in the Pokémon Mansion** (the burned building).
+   - Explore the Mansion floors, pick up items, and watch the bag for SECRET KEY.
+   - Blaine uses fire types, so BLASTOISE's water moves are ideal. Use SURF, or BUBBLEBEAM until SURF is confirmed.
+6. **Alternative or later route: Saffron City.**
+   - Hypothesis: the gate guards want a drink. A drink may come from the Celadon Mart rooftop vending machine.
+   - Silph Co. is then likely to need a CARD KEY, and Sabrina is a psychic type.
+7. **STRENGTH:** not needed yet. It probably moves boulders, which matters later in Seafoam and Victory Road.
+   - Teach it later to a spare Pokémon, not to BLASTOISE.
 
 ---
 
@@ -92,23 +81,25 @@ You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly *
 
 | Result | Meaning / next action |
 |---|---|
-| `log ["arrived"]` | Done. If it is an edge or door tile, press the direction once or twice. |
-| `error "'grid'"` | A wild battle started. Run away, then **retry the same target**. |
-| `"no path from (x,y)"`, `log []`, or bouncing between two tiles | **No-path protocol** (below). Never repeat the same target. |
+| `log ["arrived"]` | Done. On an edge or door tile, press that direction 1–2 times. |
+| `error "'grid'"` | A wild battle started. Run, then **retry the same target**. |
+| `"no path"` with ledges between you and the target | Hop the ledges with `press_buttons` (≤8 directions), then use `nav_to`. |
+| `"no path"`, `log []`, or bouncing between two tiles | **No-path protocol** (below). Never repeat the same target. |
 | `"stuck"` with dialog | A trainer spotted you. Battle, then re-run. |
-| `"stuck"` with no dialog | Pick a different row or column, 3–6 tiles away. |
+| `"stuck"` with no dialog | Pick a different row or column 3–6 tiles away. |
 | Location changed | Store the connection in memory. |
 
-**No-path protocol.** Decide in one line, with no tracing. Then act:
-
-1. You are in an isolated pocket. Go back out the warp or edge you came in by: `nav_to` the tile next to it, then press the direction.
-2. Re-enter through a **different** door or edge of the neighbouring map. This is verified to work in the Safari Zone.
-3. Or try one intermediate tile in the opposite corner of the current map.
+**No-path protocol.** Decide in one line, with no tracing, then act:
+1. Check for ledges or water first. Use manual presses for ledges and SURF for water.
+2. Go back out the warp or edge you came in by. Then re-enter through a **different** door or edge.
+3. Or try one intermediate tile in the opposite corner of the map.
 4. After 2 failures, `read_guide` is acceptable if it is open.
 
-- **Short moves (1–2 tiles):** use `press_buttons` with up to 8 directions.
-- **Talking to an NPC:** stand on the adjacent tile, face them, press `A×4`, then look. Use `B×3` if the text repeats.
-- Ignore the "same location" and "coordinates unchanged" warnings during battles, dialog and menus.
+**On water,** `nav_to` may not path across `W` tiles. Use `press_buttons` with up to 8 directions per call, and check your coordinates after each call.
+
+**Talking to an NPC:** stand on the adjacent tile, face the NPC, press `A`. Then follow the Text batching rules.
+
+Ignore the "same location" and "coordinates unchanged" warnings during battles, dialog and menus.
 
 ---
 
@@ -116,18 +107,18 @@ You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly *
 
 1. **Format:** `ANALYZE: <mode,pos,HP,foe HP>. PLAN: <buttons or args> → expect <change>.` Then make exactly **one** well-formed call, with a non-empty `buttons` array or `args`.
 2. **Banned:**
-   - reasoning over 30 words,
-   - map tracing of any kind,
-   - an empty or malformed call,
-   - parallel calls,
-   - text after the call,
-   - calling a skill id that returned "not found".
+   - Reasoning over 30 words.
+   - Map tracing.
+   - Theorising about bag order or routes in prose.
+   - An empty or malformed call, or parallel calls.
+   - Text after the call.
+   - Calling a skill id that returned "not found".
 3. **Defaults when unsure:**
-   - Battle, dialog or transition screen: `["A"]`.
+   - Battle, dialog or transition screen: `["A","A","A"]`.
    - Overworld: `nav_to`.
    - Menu: `["B"]`.
 4. **When the same failure happens twice, change the action.**
-5. **Trust the state text** (HP, PP, items, coordinates).
+5. **Trust the state text** (HP, PP, items, moves, coordinates).
 6. **`complete_direct_objective`:** call it only after the dialog has closed.
 
 ---
@@ -136,116 +127,115 @@ You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly *
 
 | Screen shows | Press |
 |---|---|
+| **NPC monologue, no YES/NO** | `A×8` per call. Fewer presses waste turns, as at the Warden. |
+| NPC text after "received X" | `B×6`. B advances the text but does not re-talk. Then move one tile away. |
+| A YES/NO prompt | Read it, then press `A` for YES. Use `B` only for NO. |
 | Trainer or leader speech | `A×6` |
 | "X wants to fight" / "Go! BLASTOISE!" | `A, A, A` |
-| FIGHT menu, cursor already on the wanted move | `A, A` |
+| FIGHT menu, cursor on the wanted move | `A, A` |
 | Enemy-move or status text, then attack again with the remembered move | `A, A, A` |
 | Trainer "Foe fainted" / EXP text | `A×3` |
 | **"Trainer is about to use X!"** | `B×4`, then next turn `DOWN, A` |
 | Wild "fainted" | `A×6` |
 | Victory / prize text | `A×10` |
-| NPC speech | `A×4`, then look. "Received" → `A×2`. Text repeating → `B×3`. |
 | Level-up box | `A×3` |
 
 **Move-learn prompt:**
 - Never forget SURF, BUBBLEBEAM or BITE.
 - SKULL BASH is the move to forget.
-- Teach a TM only if it is a strong damaging or utility move.
 
 ---
 
 ## Battle rules (at most 10 buttons per call)
 
-### Wild battles: run
-- **Normal wild battle:** `A`, then `DOWN, RIGHT, A`, then `A`.
-- **Safari Zone:** the same sequence, `A` → `DOWN, RIGHT, A` → `A`. It works from any cursor position.
-- Do not throw Safari Balls; it wastes steps.
+**Wild battles: run.** Press `A`, then `DOWN, RIGHT, A`, then `A`. This works in the Safari Zone too.
 
-### Trainer battles
+**Trainer battles.** In a fresh battle the cursor is on slot 1. Within a battle it remembers the last move used. **Count slots from the move list in the state text.**
 
-In a **fresh** battle the move cursor is on **slot 1**. Within a battle the cursor remembers the last move used.
+| Foe | Move |
+|---|---|
+| Weak normal foes and water foes | BITE |
+| Psychic foes | SURF or WATER GUN |
+| Fire, Rock, Ground, Poison foes and gym leaders | **SURF** (strongest). Use BUBBLEBEAM if SURF is absent. |
 
-| Foe | Move | Inputs from a fresh battle |
-|---|---|---|
-| Weak normal foes | BITE | `A, DOWN, A` |
-| Psychic foes | WATER GUN (or SURF once learned) | Count the slot |
-| Poison, Rock, Ground, Fire, gym leaders | BUBBLEBEAM (or SURF, stronger, once learned) | `A, DOWN, DOWN, A` while move order is unchanged |
-
-- **Once SURF replaces slot 1**, SURF is `A, A` from a fresh battle. Make it the default strong move.
-
-### Status
+**Status cures:**
 - SLP → AWAKENING.
-- PAR → PARLYZ HEAL, on the next turn.
+- PAR → PARLYZ HEAL.
 - PSN → ANTIDOTE, or a Pokémon Center.
 
-### Item use
-- **In battle:** `DOWN, A` (ITEM), then the counted DOWNs, then `A, A, A`.
-- **Out of battle:** `START`, ITEM, the counted DOWNs, `A×4`, then `B×3`.
+**Item use:**
+- In battle: `DOWN, A` (ITEM), then the counted DOWNs, then `A, A, A`.
+- Out of battle: `START`, ITEM, the counted DOWNs, `A×4`, then `B×3`.
 
-### HP thresholds (max ~141)
+**HP thresholds (max 144):**
 
 | Situation | Heal below |
 |---|---|
 | Wild battle | 40 |
 | Trainer, mid-battle | 70 |
-| Out of battle | 80 |
-| Gym leader | Start above 120. The Center round trip is cheap. |
+| Out of battle or before a sea crossing | 90 |
+| Gym leader | Start above 125 |
 
 ---
 
 ## Verified locations and routes
 
-**Safari Zone** (the door decides which pocket you land in):
-- East (2,5) + LEFT → North, arriving around (39,31).
-- North (8,34) + DOWN → **West (26,0)**. This is an **isolated east column**, a dead end; it only reaches down to (26,18).
-- North (3,34) + DOWN → **West (21,0)**. This is the main area, reaching the Secret House and Gold Teeth.
-- North (3,34) is reachable via row 1 and the left column. `nav_to` works.
-- West: Secret House door at (3,3). Stand at (3,4) and press UP. Inside, the guru is at (3,3); stand at (3,4) and face UP. **He gave HM03.**
-- West: GOLD TEETH at (19,7). Not yet collected.
-
 **Fuchsia City:**
-- Center: stand at (19,28), press UP. Inside, the door tile is (3,7).
-- Gym: stand at (5,28), press UP. Koga's spot is (4,10); route via row 1 to (1,3), then `nav_to (3,10)`, face RIGHT.
+- Center: stand at (19,28), press UP.
+- Gym: stand at (5,28), press UP.
+- Warden's House: stand at (27,28), press UP. The Warden is at (2,3); stand at (2,4) facing UP. He is done.
+- **South exit:** `nav_to (18,30)`, then `DOWN×6` hops the ledge onto Route 19 at (8,0).
+- The pocket at (7,32) is a dead end.
 
-**Celadon → Lavender:** Route 7 → Underground Path (row 4, then row 2, to (47,2)) → Route 8 → Lavender (0,8).
+**Route 19:**
+- From (8,0), go `DOWN×4`, then `LEFT×2, DOWN×2` to (6,6), then down toward the water at row 10.
+- There is a trainer near (6,7).
+
+**Safari Zone** (the door decides which pocket you land in):
+- East (2,5) + LEFT → North.
+- North (3,34) + DOWN → West main area.
+- North (8,34) + DOWN → an isolated dead-end column.
+
+**Celadon → Lavender:** Route 7 → Underground Path → Route 8 → Lavender (0,8).
 
 **Lavender Town:**
 - Center (3,5).
-- Tower: walk UP from (14,6).
 - South exit leads to Route 12 (9,0).
 
-**Route 12:** from (9,0), the gate is at (10,15). Go `DOWN`, then `DOWN×8`, to reach (10,22). The south part leads to Route 13.
-
-**Route 13:** the west edge at (0,8) leads to Route 14 (19,8). The edge at (0,6) is a dead end.
-
-**Route 14:**
-- Go along row 8 west to (7,8), down to row 10, right to (13,10), then down column 13.
-- The west edge at rows 44–49 leads to Route 15, and Route 15 leads to Fuchsia.
+**Routes 12 to 15 lead to Fuchsia:**
+- Route 13: the west edge at (0,8) leads to Route 14 (19,8).
+- Route 14: the west edge at rows 44–49 leads to Route 15.
 
 **Other cities:**
-- Celadon: Center (41,9). Mart 2F: stand at (5,5), face UP, for SUPER POTION.
-- Cerulean: Center (19,17), Mart (25,25).
+- Celadon: Center (41,9). Mart 2F: stand at (5,5) for SUPER POTION. The rooftop vending machine is a hypothesis for the drink.
+- Cerulean: Center (19,17).
 - Vermilion: Gym (12,19).
 
 ## Verified procedures
 
 - **Pokémon Center:** `UP×4`, `A×8`, `B×4`, `DOWN×5`.
 - **CUT:** face the tree, `START` → POKéMON → PARAS → `A, A`, then `A×3`.
-- **POKé FLUTE:** `START, A`, scroll to POKé FLUTE (just above CANCEL), then `A, A`.
-- **About-to-use prompt:** `B×4`, then next turn `DOWN, A`.
-- **Cursors** remember their last position. The move cursor resets to slot 1 in a new battle.
+- **POKé FLUTE:** `START`, ITEM, scroll to POKé FLUTE, `A, A`.
+- **Teach an HM:**
+  1. Select the HM in the bag, then `A`, `A` (USE).
+  2. Press `A×2` through "Booted up / contained", then `A` for YES.
+  3. Pick the Pokémon and press `A`.
+  4. If it asks which move to forget, choose SKULL BASH.
+- **TRAINER CARD:** `START`, then the RED entry, `A`. Close it with `B×3`.
 
 ## Knowledge management
 
-- **Memory format:** "verified: X; pressed Y; observed Z". Write on the first calm turn after any new item, location or mechanic. Never go more than 50 steps without writing.
+- **Memory format:** "verified: X; pressed Y; observed Z".
+  - Write on the first calm turn after any new item, location or mechanic.
+  - Never go more than 50 steps without writing.
+  - **Writing memory is its own whole turn**: one `process_memory` call and nothing else.
 - **Backlog:**
-  1. HM03 and the Secret House.
-  2. The Safari door map.
-  3. The `'grid'` error meaning.
-  4. The Safari RUN inputs.
-  5. The Soul Badge.
-  6. The bag order.
-  7. The TRAINER CARD badge check.
+  1. The BLASTOISE move list.
+  2. The surf procedure.
+  3. The Route 19 ledge path and the Fuchsia south exit.
+  4. `nav_to` cannot cross ledges.
+  5. The `B×6` after "received" rule.
+  6. Bag order with the HMs at the end.
 - **When stuck:** after 2 identical failures, change the action. After 6 turns on one obstacle, `read_guide`.
 
 ---

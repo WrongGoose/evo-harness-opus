@@ -1,3 +1,3 @@
 # Current goal: beat Lt. Surge (Thunder Badge)
 
-STALE: the old goal was beating Lt. Surge, and the agent has since progressed to Fuchsia/Safari. Current goal: teach SURF (HM03) and beat Koga at the Fuchsia Gym (see mem_0091/mem_0092).
+Current goal (step ~5200): 5 badges done (Boulder, Cascade, Thunder, Rainbow, Soul). Next: surf from Fuchsia via Route 19/20 to Cinnabar, get the SECRET KEY in the Pokemon Mansion, then beat Blaine. Alternative: buy a drink at the Celadon Mart rooftop vending machine for the Saffron guards, then Silph Co. and Sabrina.

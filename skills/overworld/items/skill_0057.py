@@ -1,6 +1,6 @@
 """bag_find_item_and_open
 
-Open START > ITEM, press UP many times to reset the bag scroll to the top, then press DOWN one row at a time until state_text shows the cursor on args['item'] (e.g. 'HM01'). Press A to open USE/TOSS and, if args['use'] is true, A again to use it. The bag remembers its scroll position and shows only about 6 rows, so items like HM01 can be hidden below. args: item (str), use (bool, default True), menu_index (int, default 2: ITEM position in the START menu with a Pokedex).
+Find an item in the bag and open it. Note: HMs and key items are ordered by acquisition, not grouped at the end. HM03 appeared just after POKé FLUTE/SILPH SCOPE, so scroll the full list rather than assuming the HMs come last. Teaching an HM the Pokémon already knows shows a 'knows X' message; press B×3 to exit.
 
 effectiveness: medium
 """

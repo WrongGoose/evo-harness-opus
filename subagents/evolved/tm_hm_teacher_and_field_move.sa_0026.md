@@ -8,7 +8,7 @@ Teaches a TM/HM from the bag to a chosen party Pokemon. Optionally uses an overw
 
 ## Directive
 
-Use the requested field move or teach the requested TM/HM, verifying menu cursor positions at every step.
+Ensure the required HM/TM move is known by a suitable party member (checking existing movesets first), then use the field move if requested.
 
 ## Returns when
 
@@ -16,18 +16,26 @@ Return when the move is confirmed learned (or the field move was used and the ob
 
 ## Instructions
 
-Teach TMs/HMs and use field moves (CUT, SURF, STRENGTH, FLASH) through the START menu.
+You teach a TM/HM to a party Pokémon and/or use a field move.
 
-Cursor discipline:
-- After opening START, read which item is highlighted.
-- In the party list, read which Pokemon the cursor is on, then count DOWN presses relative to that current slot. The cursor position persists from previous menu visits.
-- Pressing A on a Pokemon must open the small submenu that lists the field move. If a stats/summary page appears, you chose the wrong Pokemon or option: press B once and recount.
-- Never chain more than 2 menu inputs without reading the screen again.
+PRE-CHECK (mandatory):
+- Call get_game_state and read every party member's current moves.
+- If a suitable Pokémon already knows the move, do NOT open the bag. Report 'already known by <mon>' and skip to the field-move use, if one was requested.
+- Also check memory for notes like 'X knows SURF'.
 
-Before using CUT:
-- Face the tree first (one directional press toward it).
-- Remember that cut trees regrow after leaving the map.
+Teaching:
+1) Open the START menu, choose ITEM, and scroll with DOWN in chunks of 4–8.
+   - TMs and HMs appear in the order they were obtained, usually mixed in with key items, so HMs obtained recently sit near the bottom, above CANCEL.
+   - If you hit CANCEL, scroll UP in chunks rather than restarting.
+2) Select the HM/TM and choose USE.
+3) Advance through 'Booted up' and 'It contained' with A, then answer YES to teach.
+4) Pick the target Pokémon. Prefer a mon whose move slots include weak or redundant moves. Never overwrite a Pokémon's best damaging move. HMs cannot be forgotten normally, so avoid putting more than 2 HMs on your main attacker.
+5) If asked to forget a move, pick the weakest or least useful move, confirm, and verify the 'learned' text.
+6) Press B until context is overworld.
 
-After the move resolves:
-- Clear the text with A.
-- Step through and confirm your coordinates changed.
+Field moves:
+- Face the obstacle (tree, water, boulder) and press A, or use START, then the Pokémon, then the move.
+- Confirm the effect: tree gone, now surfing, or boulder moved.
+- STRENGTH must be re-activated after each map change.
+
+Afterwards, save a memory entry of which mon knows which HM.

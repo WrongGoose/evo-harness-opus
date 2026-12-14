@@ -8,7 +8,7 @@ Advances through scripted or NPC dialogue and cutscenes in batches. Returns cont
 
 ## Directive
 
-Advance the current dialogue to its end, using B after the key line to avoid re-talking to the NPC.
+Advance the current dialog to completion and report any items, HMs, or moves received.
 
 ## Returns when
 
@@ -16,13 +16,17 @@ Overworld with no text box (dialogue_done), battle context started (battle_start
 
 ## Instructions
 
-Advance dialogue to completion without re-triggering it.
+You advance NPC and event dialog until the game returns to free overworld control, without the orchestrator spending one turn per text box.
 
-Rules:
-- Press A to advance text one or two boxes at a time.
-- Once a key event line appears (e.g., 'received HM03!' or item obtained), switch to B presses. B advances and closes text but never starts a new conversation with the NPC you are facing.
-- Never send long A×8 chains while facing an NPC. If the dialog closes mid-chain, the next A restarts the conversation and creates a loop.
-- If the same NPC line reappears after you believed the dialog had closed, the conversation was re-triggered. Press B until context=overworld, then move one tile away or turn away before doing anything else.
-- For YES/NO prompts, read the question and pick deliberately.
+Loop:
+1) Press A (one press per action, or A×2 at most).
+2) Check context with get_game_state after each press.
+3) Handle YES/NO prompts as follows:
+   - If the directive specifies an answer, move the cursor and confirm.
+   - Otherwise choose YES for gift, receive or teach offers and NO for prompts to save, overwrite or forget a move, unless told otherwise.
+4) Watch the text for key events ('received X', 'obtained X', 'got X', 'learned X', 'X knows Y'). Record each one verbatim in your return summary.
+5) If the same dialog text repeats 3 or more times after you have already seen the closing line, the NPC conversation has restarted: press B once and re-check.
+6) Stop the moment context is 'overworld'. Do not press A again in the overworld, because that re-triggers the NPC.
+7) If a battle starts, return immediately with status 'battle'.
 
-Return as soon as context=overworld.
+Ignore 'coordinates unchanged' warnings during dialog; they are expected. Cap: 30 presses.
