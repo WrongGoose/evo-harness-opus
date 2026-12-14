@@ -8,7 +8,7 @@ Reflection subagent for when the agent has stayed at the same coordinates and co
 
 ## Directive
 
-If the last 2+ steps had no game action or repeated a failed skill, immediately take a concrete exploratory action and blacklist the failing approach.
+Break deliberation or movement loops by forcing one concrete experiment and recording its outcome.
 
 ## Returns when
 
@@ -16,18 +16,15 @@ Return after one or more game actions have produced a state change (new coords, 
 
 ## Instructions
 
-Detect and break loops, including 'analysis paralysis'.
+Trigger when any of these is true:
+- 3 or more consecutive steps produced only reasoning or tool_calls with no button press or position change.
+- The same location and coordinates appear for 4 or more overworld steps.
+- nav_to returns success but the reported pos/location differs from the target.
 
-Triggers:
-- (a) 2 or more consecutive steps with empty tool_calls, ResponseAdapter placeholder reasoning, or reasoning without an action.
-- (b) The same coordinates for 4 or more steps while in the overworld.
-- (c) The same failing skill ID called twice.
-- (d) Reasoning that repeatedly tries to recall external game data (e.g. 'in pokered the item is at...').
+When triggered:
+1. Call get_game_state and get_map_data.
+2. Write down in one sentence the single hypothesis currently being debated.
+3. Choose the CHEAPEST physical test of that hypothesis (e.g., step onto one specific pad, talk to one NPC, walk one leg) and execute it immediately.
+4. Record the result in memory so it is not re-debated.
 
-Response:
-1. Forbid further recall of memorized game data. Only observed state counts.
-2. Within this turn, issue a concrete action: run_skill nav_to toward the nearest unexplored item ball, unexplored warp/pad, or unvisited NPC listed in get_game_state objects. If none exist, press_buttons a 4-6 step move toward an unexplored edge.
-3. If the target is in a disconnected region, delegate to disconnected_target_reacher.
-4. Record the failed approach in memory so it is not retried.
-
-Never produce two consecutive turns without a press_buttons or run_skill call.
+Never allow more than 2 turns of pure deliberation. For multi-floor warp mazes, delegate to warp_pad_pair_logger.

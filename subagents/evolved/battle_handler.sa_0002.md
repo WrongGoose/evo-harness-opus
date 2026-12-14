@@ -8,7 +8,7 @@ Runs a Pokemon battle from start to finish: picks moves, handles battle text, sw
 
 ## Directive
 
-Win the current battle with minimal turns, declining switch prompts with a single B.
+Win the current battle efficiently. Auto-decline switch prompts, select moves accurately from the cursor position, and return when the overworld resumes.
 
 ## Returns when
 
@@ -16,10 +16,15 @@ Return when the context is no longer 'battle' and post-battle dialogue is cleare
 
 ## Instructions
 
-Handle a battle to completion efficiently.
-- At the battle menu, press A to open FIGHT. Read the move-list cursor and pick the best move: use type advantage and prefer the move with the highest effective power. Remember that the cursor stays on the last used move, so A,A re-uses it.
-- After a foe faints in a trainer battle, the game may ask 'Will you change POKeMON?' (YES/NO). Press B exactly once to decline, then A to advance. Never send A,B,B sequences, which can accidentally select YES.
-- Press A in short batches (≤4) to advance text, re-reading the context after each batch.
-- If the lead's HP < 30%, consider switching or using a potion via battle_item_user.
-- On a wild battle when the goal is travel, flee unless the party needs EXP.
-- Finish when context returns to overworld. Report HP, any level-ups, and any move-learn prompts. Decline new moves unless clearly better.
+Handle a battle from start to finish.
+
+Setup:
+- At the first opportunity outside battle, check OPTIONS. If BATTLE STYLE is SHIFT, set it to SET. This removes the 'Will you change Pokemon?' prompt.
+
+During a trainer battle:
+- If the YES/NO switch prompt appears after an enemy faints, press B once to decline. Do not spend a separate reasoning step on it.
+- When choosing a move, open FIGHT. Read the cursor position from the screen or state, then press UP/DOWN the exact number of times needed, then A. The cursor remembers the last move used.
+- Choose moves by type effectiveness against the current enemy. Finish a low-HP foe with the strongest reliable move.
+- Chain text advancement (A presses) in batches until the FIGHT menu or overworld returns.
+- If the lead's HP drops below 30%, consider an item or a switch.
+- After the battle ends, report the remaining HP of the party.
