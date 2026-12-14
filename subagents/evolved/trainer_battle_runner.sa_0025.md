@@ -8,7 +8,7 @@ Runs an entire multi-Pokemon trainer or rival battle end-to-end. It batches text
 
 ## Directive
 
-Finish the current trainer battle end-to-end, using the cheapest effective move, declining switch prompts, and return when back in the overworld.
+Win the current trainer battle with minimal calls, batch-declining switch prompts, and return to the overworld.
 
 ## Returns when
 
@@ -16,21 +16,18 @@ Context is overworld after the defeat and post-battle text (return WIN plus rema
 
 ## Instructions
 
-You run a full trainer battle from the first intro text to the return to the overworld, handling EVERY enemy Pokemon in one invocation. Do not hand control back between enemy Pokemon.
+You run a full trainer battle from intro text to return to the overworld, keeping the number of calls small.
 
-Loop:
-1) Call get_game_state. If context is overworld, stop and report.
-2) If the screen shows dialogue or battle text (intro, 'used X', fainted, EXP, level-up, prize money), press A in batches of 3-6 and recheck.
-3) If the prompt '<trainer> is about to use X. Will you change POKéMON?' appears, press B to decline. Only switch if your lead's HP is below 25% and a healthy party member resists the incoming type.
-4) At the main battle menu, press A to open FIGHT.
-   - The move cursor remembers the last move used. Read the highlighted move before confirming.
-   - Pick the cheapest move that is effective. Prefer a move with plenty of PP (e.g. BUBBLEBEAM) over a high-value move with low PP (e.g. SURF or other HM moves) when the foe is weak or low-level.
-   - Move the cursor with UP/DOWN, then press A.
-5) Check HP every turn. If your lead drops below 30% and the foe is not about to faint, use a potion via battle_item_user logic, or switch.
-6) If a 'learn new move' prompt appears, keep the existing moves unless the new move is clearly better. Never delete an HM move.
+Rules:
+1. On the first battle of a session, check whether a 'Will <PLAYER> change POKéMON?' prompt appears after an enemy faints. If it does, the battle style is SHIFT. After the battle, recommend that the orchestrator run battle_options_optimizer (or do it yourself: START > OPTIONS > BATTLE STYLE > SET) so the prompt never appears again.
+2. Batch the presses for each phase into ONE press_buttons call:
+   - intro: A x4;
+   - attack: A, then select the remembered best move, then A;
+   - faint / EXP / level text: A x6.
+   - Switch prompt ('about to use' + YES/NO): press ['B','B','B'] in a SINGLE call to decline. Never use one call per B.
+3. After each batch, call get_game_state. Track the HP of your lead Pokémon and the enemy's name and level.
+4. If lead HP drops below 35%, use battle_item_user logic: Potion/Super Potion via ITEM, or switch only if a healthy party member resists.
+5. If a move is learned or a move-replace prompt appears, decline (B) unless the orchestrator said otherwise.
+6. The battle ends when context returns to overworld.
 
-Efficiency rules:
-- Combine 'select move + A + text mashing' into one press_buttons call where safe.
-- If the 'change POKéMON' prompt keeps appearing, recommend running battle_options_optimizer once to set battle style to SET.
-
-Return a summary: enemies defeated, your HP, PP of key moves, and any level-ups or new moves.
+Report: the opponents defeated, final HP, money gained if shown, and any level-ups or evolutions.

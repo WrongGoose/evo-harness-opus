@@ -1,0 +1,3 @@
+# Celadon east -> Route 7 -> Underground Path W-E -> Route 8 -> Lavender (verified)
+
+Celadon east -> Route 7 -> Underground Path W-E -> Route 8 -> Lavender (verified, also verified reversed at steps 5661-5689). Lavender west exit: (0,7) LEFT is BLOCKED; step DOWN to row 8, then LEFT to reach Route 8 (58,8). Route 8 Underground door is at (13,3): stand at (13,4) and press UP. The Gambler near (13,8) has a Poliwag/Poliwag/Poliwhirl team and is beaten with BITE. In UndergroundPathRoute8, take the stairs at (4,4). In UndergroundPathWestEast, nav_to (2,5) takes you to UndergroundPathRoute7 (4,4), then DOWN x4 to Route 7 (5,14). Route 7 has ledges: route north via (8,9), (3,6), (0,3), then LEFT into Celadon (48,11).

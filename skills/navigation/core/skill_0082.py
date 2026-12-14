@@ -1,8 +1,8 @@
 """goto
 
-Generic goto (run with run_skill). In multi-floor dungeons where trainers interrupt walks, the agent kept falling back to run_code planners instead. Use bfs_walk_to_tile_stop_on_interrupt, then hand off to the battle skill, then rerun.
+goto/nav_to: reliable on open paths and handles warps such as stairs (9F→10F→11F). Returns 'stuck' or 'no path' when blocked by closed CARD KEY gates or trainer interrupts. If that happens, open the gate with card_key_gate_open or finish the battle, then retry.
 
-effectiveness: medium
+effectiveness: high
 """
 from collections import deque
 tx, ty = int(args['x']), int(args['y'])
