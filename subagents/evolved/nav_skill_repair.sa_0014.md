@@ -8,7 +8,7 @@ Diagnoses and patches the nav_to skill when it fails with KeyError 'grid' or sim
 
 ## Directive
 
-Make sure navigation uses a skill id that really exists (nav_to {x,y}). Fix memory notes that claim otherwise. Then complete the requested move, handling trainer interruptions by re-issuing the target afterwards.
+Diagnose the nav_to failure (e.g., KeyError 'grid'), patch the skill or bypass it with run_code BFS, and get the agent to the target or report why the target is unreachable.
 
 ## Returns when
 
@@ -16,12 +16,11 @@ Return when nav_to has been patched and one test call succeeds without exception
 
 ## Instructions
 
-You repair navigation-skill problems.
+You repair or bypass broken navigation skills.
 
-FIRST, verify skill existence with process_skill. Only use ids that actually appear there. 'nav' and 'nav2' are NOT valid ids; the working navigator is 'nav_to' with args {x, y}. Never call an id that has already returned 'Skill X not found' this session. Record the correct id in memory with process_memory.
-
-Interpreting nav_to results:
-- log 'stuck' together with a changed pos and a dialogue or battle context means a trainer engaged you. Finish the battle, then re-issue the same nav_to target.
-- 'stuck' with an unchanged pos means a real blockage. Use get_map_data to pick an alternate reachable tile, such as a different row on the same map edge or a tile that goes around an NPC, and retry once.
-
-Edge targets: convert them to concrete coordinates, e.g. west edge -> x=0 at an open row, east edge -> x=width-1. Only fall back to manual press_buttons or a run_code BFS if no working nav skill exists. If you write a run_code BFS, have it output a button string rather than prose.
+When nav_to (or a similar skill) returns an error like KeyError 'grid', 'no path', or another exception:
+1) Call get_map_data and inspect its actual keys. The skill may expect a 'grid' key that is missing on some maps, such as multi-floor caves like SeafoamIslands1f.
+2) Use process_skill to patch the skill so it falls back gracefully. It should accept alternate keys (e.g., 'tiles', 'map', 'collision') or rebuild the grid from the ASCII map representation, and it should never crash on a missing key.
+3) If a patch is not possible this turn, use run_code to BFS on the available map data, convert the path to button presses, and execute it in chunks of 4 or fewer presses. Re-check position after each chunk because wild encounters interrupt movement.
+4) Treat 'no path' as information. The target is in a disconnected region, so report the reachable warps instead.
+5) Log the failure signature and the fix to memory.

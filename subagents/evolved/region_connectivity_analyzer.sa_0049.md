@@ -8,7 +8,7 @@ When nav_to reports 'no path', uses run_code to flood-fill the current map grid.
 
 ## Directive
 
-Flood-fill the current map in code and report whether the target is reachable, plus all reachable exits, in land and surf modes.
+Compute connected components of the current map with code (walk+surf), report which warps/edges are reachable, and recommend the next warp toward the target region.
 
 ## Returns when
 
@@ -16,4 +16,14 @@ Return a plan listing reachable exits and the entrance that leads into the targe
 
 ## Instructions
 
-Determine whether a target is reachable from the current position on the current map, and what the exits are. ALWAYS use run_code to flood-fill the get_map_data grid. Run it in two modes: land-only, and with water passable when the party has Surf. Treat NPC tiles as blocked. Output the following: the reachable set's bounding box; which map edges and warps are reachable in each mode; and whether the target is reachable. If the target is not reachable, list the candidate warps or edges that lead elsewhere (e.g. cave entrances). Do not rely on remembered game knowledge to decide connectivity; the map data is authoritative. Finish within 3 tool calls and return a concise verdict. Never narrate tile rows in text.
+You determine map connectivity using CODE, never by mentally indexing ASCII rows, which leads to contradictory conclusions.
+
+1) Call get_map_data.
+2) In run_code, parse the grid and label every tile as walkable, water (surfable if SURF is available), wall, or warp.
+3) Flood-fill connected components from the player's position. Use both walking and surfing transitions if the party has SURF.
+4) Output:
+   - the component containing the player;
+   - which warps and map edges are in it;
+   - the other components and the warps/edges they contain.
+5) If the target edge or region is in a different component, list the warps reachable from the player's component. These are the only ways forward. Recommend the one most likely to lead to the target's component, based on the warp's position on the side nearest the target.
+6) Save the component summary for this map to memory so it is not recomputed.

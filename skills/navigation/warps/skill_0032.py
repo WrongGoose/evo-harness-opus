@@ -1,6 +1,6 @@
 """list_reachable_warps
 
-Lists reachable warps on the current map. Useful in dark caves: Rock Tunnel 1F from (15,3) reaches the B1F ladder at (37,3).
+Lists reachable warps. Use it before deliberating when stuck in a cave pocket; in Seafoam B2F the top pocket's only exit was the warp at (5,3).
 
 effectiveness: medium
 """
