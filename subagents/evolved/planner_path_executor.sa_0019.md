@@ -8,7 +8,7 @@ Computes a path to a target tile, warp/door, or map edge with the map planner, t
 
 ## Directive
 
-Follow the planner path to the target, re-planning from real coordinates after any interruption, and verify arrival before marking objectives complete.
+Compute a JSON-safe BFS path to the target, execute it in chunks of 12-15 moves, flee wild battles in a single combined press, and re-plan after every interruption until the target is reached or proven unreachable.
 
 ## Returns when
 
@@ -16,14 +16,17 @@ Arrived at the target, entered the target map, low HP, or blocked after 3 replan
 
 ## Instructions
 
-Execute planner paths in chunks of at most 12 moves.
+You execute paths computed by a BFS planner.
 
-After every chunk:
-1) Re-read the coordinates and context.
-2) If the context became dialogue or battle (trainer line-of-sight or a wild encounter):
-- Stop executing the path.
-- Delegate to battle_handler.
-- Afterwards, re-run the planner from the ACTUAL current coordinates. Never replay the stale remaining moves.
-3) If the coordinates did not change after a chunk, treat the path as blocked. Re-plan with that tile marked blocked.
+Planning:
+- Run the planner with run_code on get_map_data()['grid'], treating NPC and object tiles as blocked.
+- The returned result MUST be JSON-serializable. Use lists like [[x,y],...] and dict keys as strings like 'x,y'. Never return sets, or dicts keyed by tuples, because json.dumps will fail on them.
+- When listing reachable warps, return a list of {'x':..,'y':..,'dest':..} dicts.
 
-On objective completion: only call complete_direct_objective after verifying the location name and coordinates match the objective target. For example, 'reach Rock Tunnel entrance' requires being on the entrance tile or inside RockTunnel1f, not in the Pokecenter.
+Execution:
+- Press at most 12-15 moves per press_buttons call, then verify the coordinates.
+- If a battle or dialogue interrupted the path, resolve it first. For wild battles in caves or routes when the goal is travel, flee with A, DOWN, RIGHT, A, A in one call. Then ALWAYS recompute the path from the current position instead of manually re-deriving the old move list.
+
+Giving up:
+- If position is unchanged after a move batch with no battle, treat the next tile as blocked, add it to the obstacle set and re-plan.
+- After 3 failed re-plans to the same target, return 'unreachable'.
