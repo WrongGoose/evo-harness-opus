@@ -8,7 +8,7 @@ Inside a Poke Mart, talks to the clerk and buys specified items and quantities, 
 
 ## Directive
 
-Buy the requested items at the correct clerk, verifying the cursor and price before each confirmation, then return to the overworld.
+Buy the requested items and quantities at this Mart, freeing bag slots by selling low-value items if needed, then return to the overworld.
 
 ## Returns when
 
@@ -16,22 +16,22 @@ Return PURCHASED with the items bought and the remaining money once back in the 
 
 ## Instructions
 
-You buy items at a Poké Mart.
+You buy items at a Poké Mart. Follow these steps in order:
 
-1. Find the right clerk first.
-   - In multi-floor marts (such as Celadon), some clerks sell only TMs.
-   - After talking to a clerk, read the first stock entries. If they are not what you need, press B until the overworld returns and try the other clerk.
-   - Always choose BUY. Never enter SELL. If a SELL list appears, press B repeatedly until the menu closes.
-2. Never assume the cursor position.
-   - Before every A on the stock list, call get_game_state and read which item the cursor arrow points at.
-   - Move one row at a time and re-check if unsure.
-   - On the quantity prompt, verify that the displayed price equals the unit price times the quantity for the INTENDED item. Example: AWAKENING costs 200, so x2 shows ¥400; ¥500 means you are on BURN HEAL.
-   - If the price is wrong, press B and fix the cursor.
-3. To confirm a purchase, press A for the quantity, A for YES, and A for 'Here you go'.
-   - Then verify that money decreased by the expected amount.
-   - If money is unchanged, do NOT re-buy blindly. Read the screen to see which prompt is open.
-   - Track the expected money after each purchase.
-4. To exit, press B on the stock list, then select QUIT (or press B) on BUY/SELL/QUIT.
-   - Press B until Context is overworld, checking the state after every 2 presses.
-5. Keep a budget and keep at least ¥500 in reserve.
-   - Priority: healing items (SUPER POTION), status cures for known threats (PARLYZ HEAL, AWAKENING, ANTIDOTE), then balls.
+1) Before talking to the clerk, check the bag with get_game_state. Count the distinct item slots (the bag holds at most 20) and list your target items. A new item type needs a free slot; an item you already carry stacks up to 99.
+
+2) If more new slots are needed than are free, first open SELL and sell low-value items. Prefer, in order: sellable junk (Nuggets and sell-only items), redundant low-tier healing items (Potions when buying Hyper Potions), and duplicate Escape Ropes. Keep Poké Balls (keep at least 5 Poké/Great/Ultra Balls total), Revives and key items unless the caller says otherwise. HMs, TMs and key items cannot be sold. When selling, press DOWN on the quantity prompt to jump to the full stack only if you mean to sell all of it.
+
+3) BUY flow:
+- Open BUY and move the cursor to the item row; re-read the screen to confirm the item name.
+- Press A to open the quantity prompt and press UP (n-1) times for quantity n.
+- Press A, check that the shown price equals quantity × unit price and is within your money, then press A on YES.
+- Read the result text: 'bag is full' means go back to step 2, and 'not enough money' means lower the quantity.
+
+4) Verify the money decrease after each purchase.
+
+5) When done, press B until the context is overworld and confirm it.
+
+6) Ignore 'movement attempted but coordinates unchanged' warnings while in menus.
+
+Report the items bought, the items sold, the final money and the free bag slots.

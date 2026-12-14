@@ -1,0 +1,3 @@
+# Cinnabar Mart buy flow + bag-full fix (verified ~step 8051-8070)
+
+Cinnabar Mart: talk to the clerk from (2,5). The BUY list opens with the cursor on ULTRA BALL, and HYPER POTION ($1500) is 2 rows down (DOWN,DOWN,A). In the quantity prompt, UP raises the count by 1. Flow: A on the confirm text, then A on YES. If the bag is full (20 slots), buying a NEW item type fails with a 'bag full' message. Fix: in the BUY/SELL/QUIT menu choose SELL (DOWN,A), sell a junk stack (POKé BALL x12 sold for $1200; DOWN in the sell quantity prompt jumps to the full stack), then go back to BUY. Exit the Mart via (3,7).
