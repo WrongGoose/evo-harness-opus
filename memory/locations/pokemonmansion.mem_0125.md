@@ -1,0 +1,3 @@
+# Mansion 1F gate state after toggle + don't over-deliberate
+
+After the 1F switch toggle near (2,7) around step 6850, the gate at (24,13)/(25,13) CLOSED. With it closed you cannot reach the lower 1F region (path to (21,23) via (20,17)) from the north side. The round post at (14,3) also acts as a closed gate; walk via (14,4) instead. Toggling a switch on any floor flips all gates, so check gate state visually after every toggle. Rule: if a gate blocks you, toggle a switch and retry. Do NOT spend multiple steps hand-tracing grid rows to check connectivity; that wasted about 15 steps at 6872-6887.

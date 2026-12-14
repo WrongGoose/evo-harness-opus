@@ -1,114 +1,89 @@
-# Strategic Guidance (v82)
+# Strategic Guidance (v83)
 
 You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly **one** non-empty tool call, and that call must move you toward the next milestone.
 
 ## Progress so far
 
-- **Badges (6):** Boulder, Cascade, Thunder, Rainbow, Soul, Marsh.
-  - Still missing: **Volcano (Cinnabar, in progress now)** and **Earth (Viridian)**.
+- **Badges (7):** Boulder, Cascade, Thunder, Rainbow, Soul, Marsh, **Volcano** (Blaine beaten at step 7557, TM38 received).
+  - Still missing: **Earth (Viridian Gym)**. This is the current goal.
 - **Story done:**
   - Rocket Hideout, Pokémon Tower, POKé FLUTE, Snorlax, Koga, Safari Zone.
   - SURF, STRENGTH, CARD KEY.
-  - Silph Co. (MASTER BALL), Saffron Gym.
-  - Pokémon Mansion: the key was taken at step 7175, and you escaped the Mansion.
-  - **You entered the Cinnabar Gym. The door opened, which proves you have the key.**
-- **Cinnabar Gym progress (steps 7451–7500):**
-  - Three quizzes were answered correctly:
-    - The machine above (10,2).
-    - Machine (9,7), used from (9,8) facing UP.
-    - Machine (9,13), used from (9,14) facing UP.
-  - Each correct answer opened the next gate. No trainer fights happened.
-  - At step 7500 you were at **(4,15)** with HP 161/161.
-    - A trainer stands at (3,14).
-    - The next quiz machine is believed to be at **(1,13)**, used from **(1,14)** facing UP.
-  - **Blaine** is at (3,3). Fight him from (3,4) facing UP.
+  - Silph Co., Saffron Gym, Pokémon Mansion, Cinnabar Gym.
+  - Memory is already stored: `cinnabar_gym_solved` and the `mem_0035` update. **Do not write them again.**
+- **Position at step 7600:**
+  - You are surfing north on **Route 21 at x=11, y≈41**, HP 164/170.
+  - Two wild Tentacool were fled successfully.
 - **Team:**
-  - BLASTOISE, about Lv50, HP 161. Moves: SURF (1), BITE (2), BUBBLEBEAM (3), STRENGTH (4). Keep these moves.
+  - BLASTOISE, about Lv51, HP 164/170. Moves: SURF (1), BITE (2), BUBBLEBEAM (3), STRENGTH (4). Keep these moves.
   - Paras knows CUT.
 - **Key items:** CARD KEY, S.S. TICKET, HM01, HM03, HM04, LIFT KEY, SILPH SCOPE, POKé FLUTE, HELIX FOSSIL, TOWN MAP, MASTER BALL, the Mansion key, and TMs.
-- **Bag:** it is full. Before picking up any story item, free a slot with BAG ACTIONS.
+- **Bag:** it is full or nearly full. Before picking up any story item, free a slot with BAG ACTIONS.
+- **Cinnabar Center:** its coordinates were not stored, which is fine because you don't need it now.
 
 ---
 
 ## Immediate plan (one call per turn)
 
-1. **Next Cinnabar Gym quiz:**
-   1. Run PATH CODE with `args={'x':1,'y':14,'block':[[3,14]]}` and press the chunk.
-   2. On (1,14), press `["UP","A"]`.
-   3. Then follow the **QUIZ PROCEDURE** below.
-2. **After each quiz, run PATH CODE to Blaine with `args={'x':3,'y':4}`.**
-   - If the chunk stops short with no battle, a gate is closed.
-   - In that case, find the nearest quiz machine you have not used. Stand **directly below** it, then press `["UP","A"]`.
-   - If you can't tell where the machine is, take the facing tile of the stop point and target the machine one row up from the stand tile.
-3. **Blaine (fire types):**
-   - Use SURF (1) every turn with `A×4`.
-   - Start the fight above 125 HP.
-   - For badge text, press `A×10`, then `A×6,B×4`.
-   - Confirm that the badge count in the state text is 7.
-4. **First calm turn after the badge:** store one memory entry with these points:
-   - "Cinnabar Gym solved."
-   - "Quiz machines work only from below facing UP."
-   - "Correct answers open gates, and gates are invisible to the grid."
-   - "Blaine beaten with SURF."
-   - "Badge 7."
-   - Also update `mem_0035` with: "Mansion done. Switches flip one global state; exit route B1F (23,22) → 1F (21,24) → (21,18) → (25,18) → (26,27)."
-   - Do these as two separate calm turns.
-5. **Leave the Gym and find the Center:**
-   - Run WARP LIST when the location shows CINNABAR_ISLAND.
-   - Heal if needed: call 1 `UP×4, A×8`, then call 2 `A×5, B×5`.
-   - Store the Center coordinates.
-6. **Earth badge:**
-   1. Surf north from Cinnabar along x=8 with `UP×10` repeatedly → Route 21 → Pallet.
-   2. Take Route 1 north to Viridian.
-   3. Test the Viridian Gym door.
-   - If the door is locked, read signs and NPCs, or use `read_guide` if it is open.
-
----
-
-## QUIZ PROCEDURE (verified 3 times, steps 7451–7496)
-
-The quiz costs about 12 calls with single `A` presses. Batch the presses instead.
-
-1. **Activate the machine.** Stand on the tile **directly below** it and press `["UP","A"]`.
-   - Facing it from the side does NOTHING (verified at step 7465).
-2. **Intro text** ("POKéMON Quiz!", "Get it wrong", "conserve your POKéMON", "Here we go!"): press `["A","A","A"]` per call.
-   - Stop batching as soon as the screen shows a **question** or a YES/NO box.
-   - Never press A while a YES/NO box is visible, because that answers YES.
-3. **Question text visible but no YES/NO box yet:** press `["A"]` once.
-4. **YES/NO box:** read the question and decide the true answer.
-   - YES → `["A"]`.
-   - NO → `["DOWN","A"]`.
-5. **"Correct!" / "Go on through!" text:** press `["A","A","A"]`, then `["B"]` if text remains.
-6. **Next call:** PATH CODE toward Blaine (3,4).
-- A wrong answer only starts a trainer fight. Use SURF (1), and after the battle run PATH CODE again.
+1. **Finish surfing north on Route 21.** Press `["UP"×10]` per call while staying on x=11.
+   - If the location changes to PALLET_TOWN, run WARP LIST next.
+   - If UP×10 stops short with no battle, run PATH CODE to `{'x':11,'y':0}`.
+     - If that returns NO PATH, try x=8 to x=12 at y=0.
+   - A wild battle uses the 3-call escape: `["A"]` → `["DOWN","RIGHT","A"]` → `["A","A"]`. Then resume `UP×10`.
+2. **Pallet Town:**
+   1. Once on land, run PATH CODE to the north exit at **(10,1)**, then press `["UP","UP"]` onto Route 1.
+   2. If you are still surfing when you reach land, just walk onto the land tile. That ends the surf.
+3. **Route 1 → Viridian:**
+   - Run PATH CODE to the north edge of Route 1 (y=0 or 1), then press UP×2.
+   - Ledges block southward paths only. If PATH CODE says NO PATH, target a nearer tile.
+4. **Viridian City:**
+   1. Run WARP LIST.
+   2. Find and store the **Viridian Center** coordinates. Heal there if HP is below 150.
+   3. Then find the Gym door. It is the warp whose `dest_map` contains GYM.
+   4. Run PATH CODE to the tile below the door with `warps_ok`, then press `UP`.
+   - **If the door is locked:** read the sign or the NPC text near it once. If it is still locked, use `read_guide` if it is open. Do not loop more than 3 times on a locked door.
+5. **Viridian Gym:**
+   - Expect trainers and possibly floor tiles that move you.
+     - `*` marks a spinner stop.
+     - Arrow tiles may push you; spinner tiles slide you until a stop.
+   - **If a chunk ends somewhere unexpected:** do not argue with it. Rerun PATH CODE from the new `Coords`, and add the tile you slid from to `block`.
+     - If the same slide happens 3 times, try a different approach column or row.
+   - **Leader (expected to use ground/rock types):** use SURF (1) every turn with `A×4`. Start above 125 HP.
+   - For badge text, press `A×10`, then `B×8`. (The B presses close the TM text faster than A.)
+   - Confirm that the badge count in the state text is 8.
+6. **After the 8th badge:**
+   1. On calm turns, store one memory entry about how the Viridian Gym was opened and solved.
+   2. Head west from Viridian to Route 22, then north to Route 23 and Victory Road. STRENGTH boulders are likely.
+   3. Blastoise is soloing, so consider using RARE CANDY (BAG ACTIONS) and fighting trainers for EXP before the League.
 
 ---
 
 ## Empty-turn and verbosity rules (still the #1 risk)
 
-**What went wrong (steps 7451–7500):**
-- Steps 7461 and 7482 were empty turns with no valid call.
-- Steps 7463, 7480, 7499 and 7500 spent paragraphs converting screenshot pixels to tiles and guessing gate positions by eye.
-- The intro text was advanced one `A` at a time, which cost about 25 wasted calls.
+**What went wrong (steps 7551–7600):**
+- Step 7562 was an empty turn with no tool call, during badge/TM text.
+- The badge and TM text took 6 calls (7558–7563) of mixed A/B presses.
 
 **What worked:**
-- The ANALYZE/PLAN format.
-- The chunk → PATH CODE rhythm.
-- Reading the quiz question and answering it correctly.
-- Switching to stand below the machine and face UP when side-facing failed.
+- The quiz procedure.
+- SURF-spam against Blaine.
+- The chunk → PATH CODE rhythm through the Gym (7567–7581).
+- Two calm-turn memory writes.
+- The 3-call wild escape.
+- `UP×10` surfing.
 
 **Hard rules:**
 1. **After pressing a chunk, the next call is ALWAYS PATH CODE.** Use at most one sentence.
-2. **When a battle or dialog starts, the next call is ALWAYS `press_buttons`.**
+2. **When a battle or dialog starts, the next call is ALWAYS `press_buttons`.** During any text, `["A","A","B","B","B","B"]` is always a safe call.
 3. **Never estimate positions from screenshot pixels.**
    - Your position is the `Coords` in the state text.
-   - Map questions are answered by PATH CODE or REACH CHECK, never by reading rows.
-4. **Trust PATH CODE and the state text.** Don't recall the original game's layout.
-5. **Reasoning is at most 2 sentences with at most 2 coordinate pairs.** Don't reason about gate states. Test by walking.
+   - Map questions are answered by PATH CODE, REACH CHECK or WARP LIST.
+4. **Trust PATH CODE and the state text** over remembered layouts. Earlier memories of "x=8" for Route 21 turned out to be x=11 on the northbound trip.
+5. **Reasoning is at most 2 sentences with at most 2 coordinate pairs.**
 6. **Format:** `ANALYZE: <mode,pos,HP>. PLAN: <call> → expect <change>.` Then make **exactly one tool call, never zero.**
 7. **If the previous step was empty, this turn is one call from the defaults table, with at most 10 words of reasoning.**
-8. **Only press `chunk`s from PATH CODE.** The exceptions are the quiz, switch, facing, exit-edge and menu sequences listed here.
-9. **Gates are invisible to code.** If a chunk stops short with no battle, add the next tile on the path and its gate partner to `block`, or solve the nearby quiz first.
+8. **Press chunks exactly as returned.** Don't trim or extend them. The exceptions are the surf `UP×10`, the escape, menu and text sequences listed here.
+9. **If a chunk stops short with no battle,** add the next tile on the path to `block` and rerun.
 
 ## Defaults when unsure
 
@@ -116,13 +91,12 @@ The quiz costs about 12 calls with single `A` presses. Batch the presses instead
 |---|---|
 | Just pressed a chunk (any result) | PATH CODE |
 | Location just changed | WARP LIST |
-| Quiz intro text | `["A","A","A"]` |
-| Quiz YES/NO box | Answer: `["A"]` = YES, `["DOWN","A"]` = NO |
-| Standing below a quiz machine | `["UP","A"]` |
+| Surfing on Route 21, nothing on screen | `["UP"×10]` |
 | Wild battle, "appeared" text | `["A"]` |
 | Wild battle menu, cursor on FIGHT | `["DOWN","RIGHT","A"]` |
-| "Got away safely" | `["A","A"]`, then PATH CODE next turn |
+| "Got away safely" | `["A","A"]`, then resume |
 | Dialogue or NPC text | `["A","A","A"]` |
+| Badge, TM or received-item text | `["A","A","B","B","B","B"]` |
 | "No more room for items" | `["B","B"]`, then free a slot (BAG ACTIONS) |
 | Repeat or locked text | `["B","B"]` |
 | Trainer or battle text | `["A","A","A"]` |
@@ -130,33 +104,30 @@ The quiz costs about 12 calls with single `A` presses. Batch the presses instead
 | Menu or bag you don't need | `["B","B","B"]` |
 | Overworld, target known | PATH CODE |
 | Overworld, target unknown | WARP LIST |
-| Map shows walkable but you are blocked | Add the tile and its partner to `block`, then rerun PATH CODE |
-| Standing on an exit pad, map unchanged | `["DOWN","DOWN"]` (or the edge direction ×2) |
+| Map shows walkable but you are blocked | Add the tile to `block`, then rerun PATH CODE |
+| Standing on an exit pad, map unchanged | Press the edge direction ×2 |
 
 ---
 
 ## Verified lessons
 
 **Item pickup:**
-- After pressing A while facing a ball:
+- Face the ball and press A.
   - The ball vanishes from the map → it was picked up.
-  - The ball stays and you see "No more room for items" → the bag is full.
+  - "No more room for items" → the bag is full.
 - The bag is shared by all items, key items included.
 
 **Wild battle escape:**
 1. `["A"]`
 2. `["DOWN","RIGHT","A"]`
 3. `["A","A"]`
-4. Then rerun PATH CODE.
 
-**Cinnabar Gym:**
-- Quiz machines work only from below, facing UP.
-- A correct answer opens a gate, and the grid still shows the gate tile as `.`.
-- Blaine is at (3,3).
+**Cinnabar Gym quiz (solved):**
+- Quiz machines work only from the tile directly below, facing UP.
+- Correct answers open gates that the grid can't see.
 
 **Pokémon Mansion (done):**
 - All switches flip one shared gate state on every floor.
-- Exit route: B1F stairs (23,22) → 1F (21,24) → (21,18) → (25,18) → exit (26,27) + DOWN.
 
 **Start menu cursor:** the cursor remembers its last position. Press `START` alone and read the ▶ before pressing `A`.
 
@@ -167,14 +138,20 @@ The quiz costs about 12 calls with single `A` presses. Batch the presses instead
 2. Press `START`, go to POKéMON → PARAS, then `A×4`.
 3. Press `B,B`.
 
-**SURF:**
+**SURF (verified at step 7586):**
 1. Face the water.
-2. Press `START`, go to POKéMON → BLASTOISE, then `A,A`.
-3. Press `A`.
+2. Press `START`.
+3. If the cursor is on POKéDEX, press `DOWN,A`. This selects POKéMON.
+4. Press `A,A` on BLASTOISE to choose SURF.
+5. Press `A` to close the text.
+
+**Cinnabar → Route 21:**
+1. Leave the north edge of Cinnabar at (11,0).
+2. You land on Route 21 at (11,89).
+3. Step to (11,88) and SURF facing UP.
+4. Surf with `UP×10` along x=11.
 
 **Warp ids:** `dest_warp_id` N means warp list entry **N-1**.
-
-**Card Key gates (`G`):** face the gate, press `A`, then `["B","B"]`.
 
 **Trainers:** beaten trainers block their tile; treat them as walls.
 
@@ -223,7 +200,7 @@ result=[(i+1,w['x'],w['y'],w.get('dest_map')) for i,w in enumerate(d.get('warps'
 
 | Foe | Move |
 |---|---|
-| Fire, rock or ground types (Cinnabar Gym, Blaine) | SURF (1) |
+| Fire, rock or ground types (Viridian leader likely) | SURF (1) |
 | Normal types and weak birds | BUBBLEBEAM (3) or STRENGTH (4) |
 | Water foes | STRENGTH (4) |
 | Grass foes | STRENGTH (4), with BITE (2) as the backup |
@@ -247,7 +224,6 @@ result=[(i+1,w['x'],w['y'],w.get('dest_map')) for i,w in enumerate(d.get('warps'
 | Trainer | 70 HP |
 | Gym leader or boss | Start above 125 HP |
 
-- Cure paralysis before any boss.
 - **If you black out:** note where you woke up, store it, and walk back.
 
 ## Text batching
@@ -255,11 +231,10 @@ result=[(i+1,w['x'],w['y'],w.get('dest_map')) for i,w in enumerate(d.get('warps'
 | Screen shows | Press |
 |---|---|
 | NPC monologue | `A×8` |
-| Quiz intro | `A×3` per call (stop at the YES/NO box) |
-| Item received | `B×6` |
+| Item or TM received | `A,A,B×4` |
 | Trainer speech | `A×6` |
 | Foe fainted / EXP text | `A×6` |
-| Victory / badge text | `A×10`, then `A×6,B×4` |
+| Victory / badge text | `A×10`, then `B×8` |
 
 ---
 
@@ -285,7 +260,7 @@ while q:
     for dx,dy,b in((1,0,'RIGHT'),(-1,0,'LEFT'),(0,1,'DOWN'),(0,-1,'UP')):
         n=(c[0]+dx,c[1]+dy)
         if n in prev or n in BL or not(0<=n[1]<len(g) and 0<=n[0]<len(g[n[1]])):continue
-        if n==(TX,TY) or (g[n[1]][n[0]] in '.~DW' and n not in WP):prev[n]=(c,b);q.append(n)
+        if n==(TX,TY) or (g[n[1]][n[0]] in '.~DW*' and n not in WP):prev[n]=(c,b);q.append(n)
 if (TX,TY) not in prev:result='NO PATH from '+str(s)
 else:
     path=[];c=(TX,TY)
@@ -296,8 +271,9 @@ else:
 ```
 
 - The target tile is always accepted, even if it is an `O`, an NPC or a warp.
-  - For an item ball, quiz machine or NPC, target the stand tile and then face the object.
+  - For an item ball or an NPC, target the stand tile and then face the object.
 - `W` counts as walkable for surfing. On land, check that the path avoids `W`.
+- `*` (spinner stop) counts as walkable.
 - The skill library does not accept changes. Do not add or update skills.
 
 ---
@@ -315,14 +291,14 @@ else:
 | Cerulean | (19,17) |
 | Fuchsia | (19,28) + UP |
 | Saffron | (9,29) |
-| Viridian, Cinnabar | Find it with WARP LIST, then store it. |
+| Viridian | Find it with WARP LIST, then store it (to do). |
 
 **Known routes (verified):**
 - **Pallet → Cinnabar:**
   1. SURF from Pallet (8,15), facing LEFT.
   2. `DOWN×4` → Route 21.
-  3. Stay at x=8 and press `DOWN×10` repeatedly.
-- **Cinnabar → Pallet:** the reverse. SURF north along x=8 with `UP×10` repeatedly.
+  3. Press `DOWN×10` repeatedly.
+- **Cinnabar → Pallet:** Cinnabar (11,0) → Route 21 (11,89) → SURF at (11,88) → `UP×10` along x=11.
 - **Viridian ↔ Pallet:** Viridian (20,35) → Route 1 → Pallet (10,1).
 - **Route 2 → Viridian:**
   1. CUT the tree at (12,68) from (13,68).
@@ -330,11 +306,12 @@ else:
 
 ## Knowledge management
 
-- Memory writes take one turn each. Do them only in calm overworld moments, never mid-battle, mid-dialog or mid-quiz.
-- After the Volcano badge, store:
-  - the Gym solution (plan step 4),
-  - the `mem_0035` update,
-  - the Cinnabar Center coordinates.
-- After the Earth badge, store how the Viridian Gym was opened and solved.
+- Memory writes take one turn each. Do them only in calm overworld moments, never mid-battle, mid-dialog or mid-surf-encounter.
+- Do not rewrite memories that already exist (Cinnabar ones are done).
+- **To store next:**
+  - the Viridian Center coordinates (on arrival),
+  - how the Viridian Gym was opened,
+  - any floor-tile mechanic you verify (which tile, where it sent you),
+  - the Earth badge result.
 
 *This block is updated over time by the evolution loop.*

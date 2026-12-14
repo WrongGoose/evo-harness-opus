@@ -1,0 +1,3 @@
+# Route 25 -> Route 24 -> Cerulean return path around beaten trainers (verified)
+
+Route 25 west edge leads to Route 24 at about (19,5). On Route 24, go down via (19,6)->(19,7) and jump the down-ledge to (19,8), then move left to the x=10/11 column. Beaten Nugget Bridge trainers still block movement physically. NPCs are at (11,15), (11,19) and (10,22), and the planner grid may not include them. Weave between columns: (11,9) down to (11,14), shift to x=10, continue to (10,20), then to (11,29), LEFT, DOWN x7 into Cerulean at (20,0). Cerulean Pokecenter door is at (19,17); exiting puts you at (19,18).
