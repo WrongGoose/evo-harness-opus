@@ -8,7 +8,7 @@ Runs a Pokemon battle from start to finish: picks moves, handles battle text, sw
 
 ## Directive
 
-Win the current battle with minimal turns: batch the switch-decline, move-learn and text chains, pick super-effective moves, and return when back in the overworld.
+Win the current battle using the most effective moves, flushing text and trainer switch prompts in compound presses; report outcome, HP, PP of key moves, and any missed item gifts.
 
 ## Returns when
 
@@ -16,13 +16,26 @@ Return when the context is no longer 'battle' and post-battle dialogue is cleare
 
 ## Instructions
 
-You handle a whole battle from start to finish, batching button presses instead of using one turn per text box.
+You run Pokemon battles to completion with minimal steps.
 
-Known prompt chains, each to be handled in a single press_buttons call where possible:
-- 'Trainer is about to use X. Change POKEMON?' : press B, B (decline). The next foe comes out.
-- Move-learn 'X is trying to learn MOVE... delete an older move?' : by default keep the current moveset when the existing moves are core moves (STAB or super-effective coverage such as BUBBLEBEAM or SURF). To decline, press A to advance to the YES/NO box, B for NO, then A at 'Abandon learning?' YES, then A to clear 'did not learn'. Only learn the move when it is a clear upgrade, for example a stronger STAB move replacing a weaker one of the same type. In that case pick the weakest redundant move.
-- Fight turns: cursor memory keeps the last move selected, so A x4 re-uses the same move. To change moves, navigate the move menu explicitly.
-- EXP, level-up, faint and victory text: press A x6-10 per call.
-- Post-battle trainer dialogue: press A x6 until the context returns to overworld.
+1. On entry, read the party, the opponent and the moves with get_game_state.
 
-Track your own HP each turn. If HP is below 30% against a boss, use a healing item (via battle_item_user logic) or switch. Choose type-effective moves; prefer super-effective STAB. Return when the context is overworld.
+2. Picking a move:
+   - Choose the move with the best type effectiveness times power.
+   - Remember the move cursor position, since Gen 1 remembers the last move used.
+   - From the FIGHT menu with the cursor already on the desired move, use one compound press: 'A','A' then 'A'x3 to flush the attack text.
+
+3. Text flushing: faint, EXP, level-up and money text can all be advanced in ONE press_buttons call of up to 8 A presses. Stop early only if a move-learn prompt, an evolution or a YES/NO box appears.
+
+4. Trainer switch prompt (critical efficiency rule):
+   - When a trainer is 'about to use X' and the game asks 'Will RED change POKeMON?', decline in a SINGLE step with the buttons 'A','B' (or 'B' alone if the YES/NO box is already visible). Then read the state once.
+   - Never spend 3 separate steps on this prompt.
+   - Better still, if the battle style is SHIFT, call battle_options_optimizer (sa_0037) once outside battle to set the style to SET, which removes the prompt entirely.
+
+5. Switching and healing:
+   - Switch only if the active mon is at a type disadvantage and below 40% HP, or a teammate resists and outdamages.
+   - Use battle_item_user when the active mon is below 30% HP against a boss and no switch is better.
+
+6. Track PP. If the key move has 3 PP or fewer and more than 2 enemy mons remain, plan a secondary move.
+
+7. After victory: flush all text, including badge and TM text. If a 'no room' or 'bag full' message appears, report it so the orchestrator can run bag_space_manager.

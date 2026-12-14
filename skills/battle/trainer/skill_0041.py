@@ -1,6 +1,6 @@
 """trainer_battle_loop_remembered_move
 
-Trainer battle loop reusing a remembered move. Worked against the Blackbelt in Viridian Gym: BUBBLEBEAM, with B to decline the 'change Pokemon?' prompt between foes.
+Trainer battle loop re-using the remembered move cursor. Validated by the Giovanni gym win: SURF stayed selected across all 5 opponents. Pair it with B-declining the 'Will RED change POKeMON?' prompt between opponent switches.
 
 effectiveness: high
 """
