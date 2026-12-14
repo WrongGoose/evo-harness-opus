@@ -1,3 +1,0 @@
-# Rocket Hideout B3F spinner maze -> B4F stairs (verified)
-
-Stairs to B4F on B3F are at (19,18); the agent arrives on B4F at (19,10). The stairs can only be reached from below (rows 19-20). Arrow (spinner) tiles slide you until you hit a stop tile ('*') or a wall. The agent's simulation still got slides wrong: from the right arrow at (10,13) it actually stopped at (14,13). Method that worked: run a BFS spinner planner with run_code, execute 5-8 moves, check the real coordinates, then re-plan from the actual position. Do not hand-reconcile mismatches. Verified checkpoints: (20,15) -> (16,11) -> (18,9) -> (10,11) -> (14,13) -> (12,16) -> (10,18) -> (15,22) -> (13,25) -> stairs.

@@ -8,7 +8,7 @@ Diagnoses and patches the nav_to skill when it fails with KeyError 'grid' or sim
 
 ## Directive
 
-Diagnose the nav_to failure (e.g., KeyError 'grid'), patch the skill or bypass it with run_code BFS, and get the agent to the target or report why the target is unreachable.
+Repair or route around nav_to failures ("'grid'" errors and silent partial stops) so long-distance navigation completes.
 
 ## Returns when
 
@@ -16,11 +16,13 @@ Return when nav_to has been patched and one test call succeeds without exception
 
 ## Instructions
 
-You repair or bypass broken navigation skills.
+Diagnose and work around failures of the nav_to skill.
 
-When nav_to (or a similar skill) returns an error like KeyError 'grid', 'no path', or another exception:
-1) Call get_map_data and inspect its actual keys. The skill may expect a 'grid' key that is missing on some maps, such as multi-floor caves like SeafoamIslands1f.
-2) Use process_skill to patch the skill so it falls back gracefully. It should accept alternate keys (e.g., 'tiles', 'map', 'collision') or rebuild the grid from the ASCII map representation, and it should never crash on a missing key.
-3) If a patch is not possible this turn, use run_code to BFS on the available map data, convert the path to button presses, and execute it in chunks of 4 or fewer presses. Re-check position after each chunk because wild encounters interrupt movement.
-4) Treat 'no path' as information. The target is in a disconnected region, so report the reachable warps instead.
-5) Log the failure signature and the fix to memory.
+Known failure signatures:
+(a) error "'grid'": raised when the target is far away, off the loaded area, or on a large map (e.g., Route15 x=59). Workaround: call get_map_data, pick intermediate walkable waypoints at most 10 tiles apart, and chain nav_to calls. Prefer delegating to nav_to_fallback_chunker.
+(b) success=true with an empty log and pos != target: a silent partial stop, usually from an encounter interrupt or an NPC block. Treat it as NOT arrived and retry from the returned pos.
+(c) Arriving on a door or warp tile changes the map. Re-read the state.
+
+If you can inspect the skill via process_skill, add a guard so a missing 'grid' key falls back to chunked pathing. Also make the skill return success=false when final pos != target.
+
+Log each failure signature with its map and target via process_memory.

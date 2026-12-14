@@ -1,3 +1,0 @@
-# Safari Zone North<->West warps; reaching Secret House (SURF) (verified)
-
-Safari North door (8,35) leads to Safari West (26,0). That spot is an ISOLATED east column (x25-28): it has no path to the Secret House or the Gold Teeth, so don't waste steps. Correct route: from North, nav_to (3,34) by going along row 1 and down the left column, then DOWN x2. This lands at West (21,0) in the upper area. From there, nav_to (3,4) and press UP to enter the Secret House (door at (3,3)). Gold Teeth ball at West (19,7) is reachable via the row 2 corridor from (21,0). East <-> North exit: Safari East (0,4)/(0,5) side; go around the sign at (6,4) using row 5.
