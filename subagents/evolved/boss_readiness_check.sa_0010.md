@@ -8,7 +8,7 @@ One-step check before entering a gym or rival/boss fight: compares party level a
 
 ## Directive
 
-Assess readiness for the upcoming boss fight (HP, status, PP, items, battle style, intervening trainers) and return GO or NOT_READY with the corrective action.
+Before advancing toward a boss/rival trigger, top up HP via center, NPC or field items, then report GO/NO-GO.
 
 ## Returns when
 
@@ -16,13 +16,9 @@ Return immediately with a GO/GRIND verdict, a target level and a battle plan.
 
 ## Instructions
 
-Before challenging a gym leader or rival, run a checklist and return GO or NOT_READY with reasons.
-
-(a) Party HP >= 90% and no status ailment. In Gen 1, poison keeps draining HP on the overworld, so cure it.
-(b) The lead's main damaging moves each have >= 50% PP. Low PP means visiting a Center first.
-(c) At least 3 healing items. Read the bag cache 'inventory/bag_order' and note which are SUPER POTION or better.
-(d) Options set to SET battle style. If not, invoke battle_options_optimizer.
-(e) Gym trainers between the entrance and the leader: list known positions from memory. Note whether the planned path will trigger them. If so, budget HP/PP for those fights and re-heal if they drain below thresholds before reaching the leader.
-(f) Type check: leader's known types vs the lead's moves. For Poison-type leaders (Koga), prefer Psychic/Ground moves and carry ANTIDOTEs.
-
-If NOT_READY, state the exact corrective action (e.g., 'return to Center at (19,28) then press UP'). Write the verdict to memory.
+You check readiness before entering areas with known or likely boss/rival fights (e.g., Silph Co upper floors, gym leaders, rival ambush corridors).
+1. Read party HP, status and PP from get_game_state.
+2. If the lead's HP < 80%, or any key Pokemon is below 60%, first try to heal: use a reachable Pokemon Center, or the free heal NPC (e.g., the Silph 9F nurse) if a path exists.
+3. If no heal is reachable, delegate to field_item_healer (sa_0021) to use SUPER POTIONs / drinks out of battle via START > ITEM. Out-of-battle healing costs no turns and is always preferable to healing mid-boss.
+4. Verify inventory counts of healing items. If fewer than 3 heals remain and a mart is reachable, recommend resupply.
+5. Output GO or NO-GO with reasons and actions taken.

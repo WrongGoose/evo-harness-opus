@@ -1,3 +1,0 @@
-# Silph 5F CARD KEY area: reach via 9F pad (verified route)
-
-VERIFIED steps 6082-6090. The 5F row-16 CARD KEY area is NOT reachable from the 5F elevator side. Column 28 is blocked by a beaten Rocket at (28,4) who never moves; talking to him only gives text. Working route: 1) Take the elevator to 9F. 2) nav_to 9F (17,16), then press UP onto the pad at (17,15). 3) You land on 5F at (9,15). 4) nav_to (20,16). The ball tile (21,16) was already empty and walkable by step 6090, so either the CARD KEY was collected earlier or the ball is gone. Confirm CARD KEY possession once: scroll the bag to the end, or try the 5F gate at (15,10). Do not re-scan the map.

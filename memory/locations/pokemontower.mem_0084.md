@@ -1,3 +1,0 @@
-# Pokemon Tower 7F Rocket gauntlet -> Mr. Fuji (observed)
-
-7F: three Team Rockets stand in column x=10 and block the way north to Mr. Fuji (around (10,4)). Walk UP from (10,11). Rocket 1 was fought at (10,11) and had a Golbat. Rocket 2 was fought at (10,9) with Koffing and Drowzee. Rocket 3 was fought at (10,7) with Zubat, Rattata and Raticate. All three were beaten with BUBBLEBEAM, BITE and WATER GUN, taking only minor damage (HP 99 down to 93/126). After the 3rd Rocket, keep walking UP and talk to Mr. Fuji. He should warp you to his house in Lavender and give the POKé FLUTE, which is needed to wake the Snorlax on Routes 12/16.
