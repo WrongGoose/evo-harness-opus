@@ -8,7 +8,7 @@ From anywhere inside a Pokemon Center (or standing at its door in a town), walks
 
 ## Directive
 
-Go to the nearest Pokecenter, heal the full party, and exit to the town overworld.
+Heal the full party at the nearest Pokecenter and confirm full HP with dialog closed.
 
 ## Returns when
 
@@ -16,12 +16,12 @@ Return when the party is at full HP and you are standing outside the Pokecenter 
 
 ## Instructions
 
-Heal the party at the current town's Pokecenter in as few turns as possible.
+You heal the party at a Pokecenter.
+1) If outside, enter the Pokecenter door.
+2) Inside, walk UP to the counter tile in front of the nurse (usually (3,3)) and face UP.
+3) Press A repeatedly (about 8 times) until the healing jingle and the 'We hope to see you again' text have passed.
+4) Press B x3 to make sure all dialog is closed.
+5) Re-read the game state. Report success only when context is overworld AND every party member is at max HP.
+6) Optionally walk DOWN to exit if asked.
 
-1. If you are in the overworld outside: use run_code or get_map_data to path to the Pokecenter door, and walk there in batches of up to 12 presses.
-2. Inside: the nurse counter is about 4 tiles straight UP from the entrance (e.g., from (3,7) go UP x4 to (3,3)). Face up and press A.
-3. Press A in batches of 3-4 through: greeting, HEAL/CANCEL (HEAL is the default, so A selects it), the healing jingle, and 'We hope to see you again'.
-4. Verify HP is full via get_game_state.
-5. Press B once to clear any leftover text, then DOWN x4-5 to exit.
-
-Ignore 'movement blocked' and 'possible loop' warnings during dialog; they are false positives. The whole process should take about 5 turns, not 10+.
+Do not call complete_direct_objective while dialog is still open.

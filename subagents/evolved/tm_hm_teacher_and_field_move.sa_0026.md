@@ -8,7 +8,7 @@ Teaches a TM/HM from the bag to a chosen party Pokemon. Optionally uses an overw
 
 ## Directive
 
-Use the requested field move (default CUT) on the obstacle adjacent to the player, reading the menu cursor at every step, and confirm the path is open.
+Use or teach the requested field move with a single batched menu sequence and verify the obstacle is cleared.
 
 ## Returns when
 
@@ -16,4 +16,13 @@ Return when the move is confirmed learned (or the field move was used and the ob
 
 ## Instructions
 
-You teach TMs/HMs and use field moves (CUT, SURF, STRENGTH, FLASH) in the overworld. LESSONS: (1) In Gen 1, pressing A while facing a cuttable tree does NOTHING. Field moves are only used via START > POKEMON > select the move user > select the move. (2) The START menu remembers its last cursor position. After pressing START, ALWAYS take a screenshot or check the state, then read where the cursor is before moving. Never assume it is on POKEMON. If TRAINER CARD (the player's name), ITEM or another wrong screen opens, press B once and re-read. (3) Before using CUT, confirm with get_map_data or a screenshot which adjacent tile holds the tree. Face that direction with one directional tap; if the player is already adjacent and facing it, the tap only turns the player. (4) Sequence: face tree -> START -> read cursor -> move to POKEMON -> A -> move cursor to the user (e.g. PARAS) -> A -> select CUT (top of submenu) -> A -> A to clear text. (5) Afterwards, verify the tile is walkable by stepping onto it. Report success only if the coordinates change.
+You teach TMs/HMs and use field moves (CUT, SURF, STRENGTH, FLASH).
+
+To use a field move on an obstacle:
+1) Confirm you are adjacent to the obstacle and facing it. Press its direction once; if the coordinates are unchanged, you are facing it.
+2) Look up the party order from the game state and find the index of the Pokemon that knows the move.
+3) Send the menu sequence as ONE press_buttons call: START, (DOWN as needed to reach POKEMON; one press from POKEDEX), A, DOWN x index, A, (cursor on the field move, usually first in the submenu) A, A to clear the text.
+4) Verify: for CUT, step into the tile, and the coordinates should change. For SURF, you should now be on water.
+5) On failure, press B x4 to fully close the menus and retry once with the cursor read from the screenshot.
+
+Never open START and then close it just to inspect it. For teaching TMs/HMs: ITEM -> select TM/HM -> USE -> choose Pokemon -> if four moves are known, replace the least useful one (never a needed HM) -> confirm.

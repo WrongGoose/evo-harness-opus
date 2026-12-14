@@ -1,6 +1,6 @@
 """overworld_use_cut_on_tree
 
-Uses CUT from the party menu on a tree adjacent to the player. Steps: face the tree, press START, move the start-menu cursor to POKEMON, open it, pick the party slot of the CUT user, choose CUT (field moves are listed first in the submenu), clear the text, then step forward to check the tree is gone. Look at the start menu first, because the cursor keeps its last position. If it is on RED, the default ['UP','UP'] is correct. If it is already on POKEMON, pass start_menu_moves=[]. A plain A press on a tree does nothing in Gen 1. Args: direction (the way the tree is), party_slot (0-based index), start_menu_moves (list), step_after (bool, default True).
+Use CUT on a tree in the overworld. Face the tree, press START (cursor starts on POKEDEX), then DOWN, A for POKEMON. Move the cursor to the CUT user (PARAS was slot 3: DOWN, DOWN), press A, A for CUT, then A to close the text. Verified on Route9 (4,8). Do not probe with START then B first; it wastes steps.
 
 effectiveness: medium
 """

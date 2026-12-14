@@ -1,0 +1,3 @@
+# Vermilion Gym access via CUT tree + gym path to Surge (verified)
+
+Mart exit puts you at about (23,14) in Vermilion City. Walk to (14,18) with the cuttable tree at (15,18) to the right. Pressing A on the tree does nothing; you must use CUT from the party menu. Steps: START (cursor may rest on RED; START,DOWN,A opened the Trainer Card by mistake, so check the cursor and use UP x2 to reach POKEMON), then A, DOWN x2 to PARAS, A, CUT, A. After the cut, from (14,18) press R,D,D,L x3,UP to enter the gym door at about (12,19). Inside, the gym entrance is (4,17). Walk up column 4 to (4,7), then UP x5, RIGHT, UP to reach (5,2), facing Surge at (5,1); press A to talk. The path was open on this visit.

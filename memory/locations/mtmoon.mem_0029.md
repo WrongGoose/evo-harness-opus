@@ -1,0 +1,3 @@
+# Mt Moon B2F east pocket: dead end, nav_to finds no path out
+
+The B2F warp at (25,9) links to B1F (17,11), which is a small enclosed pocket. On B2F, the east region (about cols 24-35, rows 5-11) gets 'no path' from nav_to to both the (21,17) warp and the (5,7) ladder. Rocket trainers stand at (29,8) and (29,11). The gap at (30,11) appears to lead into walls at row 12. Do not spend many turns re-analyzing this area. Options: (a) walk into a rocket's line of sight, battle, then test whether the path opens; (b) take the (25,9) warp back to B1F and try a different ladder from the main B1F area. HP was 41/56 here.
