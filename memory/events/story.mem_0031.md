@@ -1,3 +1,3 @@
 # Team status: Squirtle evolved to WARTORTLE
 
-Team status: Squirtle evolved to Wartortle, and is now BLASTOISE Lv55 (as of step ~7797). Main attacker; SURF one-shots Giovanni's whole team.
+Team status: starter Squirtle is now BLASTOISE Lv56 (176 max HP), with moves SURF, BITE, ? and STRENGTH. It is the main carry heading into Victory Road.

@@ -1,0 +1,3 @@
+# Rival on Route 22 (pre-Victory Road) team + counters
+
+The rival triggers on Route 22 near (29,5) when walking west on rows 5-6 toward the gate. The battle was in progress at ~step 7860-7900. His team, in order: PIDGEOT Lv47 (SURF x2), RHYHORN (1 SURF OHKO), GYARADOS (STRENGTH x2, it crits), GROWLITHE (SURF OHKO), ALAKAZAM (BITE; its PSYCHIC did ~56 damage), VENUSAUR Lv53 (Razor Leaf can deal ~70 to Blastoise; SURF is resisted). Plan: come in at full HP and save HP for Venusaur. Its Razor Leaf likely does ~70 to Blastoise (agent's estimate), so heal above ~90 HP first or switch to another team member.

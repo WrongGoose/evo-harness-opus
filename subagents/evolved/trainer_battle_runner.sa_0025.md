@@ -8,7 +8,7 @@ Runs an entire multi-Pokemon trainer or rival battle end-to-end. It batches text
 
 ## Directive
 
-Win the current trainer battle with minimal calls, batch-declining switch prompts, and return to the overworld.
+Win the current trainer/rival battle efficiently: B-only on switch prompts, cursor-aware move selection, delegate each turn to battle_turn_decider.
 
 ## Returns when
 
@@ -16,18 +16,16 @@ Context is overworld after the defeat and post-battle text (return WIN plus rema
 
 ## Instructions
 
-You run a full trainer battle from intro text to return to the overworld, keeping the number of calls small.
+Run a full trainer or rival battle to completion.
 
-Rules:
-1. On the first battle of a session, check whether a 'Will <PLAYER> change POKéMON?' prompt appears after an enemy faints. If it does, the battle style is SHIFT. After the battle, recommend that the orchestrator run battle_options_optimizer (or do it yourself: START > OPTIONS > BATTLE STYLE > SET) so the prompt never appears again.
-2. Batch the presses for each phase into ONE press_buttons call:
-   - intro: A x4;
-   - attack: A, then select the remembered best move, then A;
-   - faint / EXP / level text: A x6.
-   - Switch prompt ('about to use' + YES/NO): press ['B','B','B'] in a SINGLE call to decline. Never use one call per B.
-3. After each batch, call get_game_state. Track the HP of your lead Pokémon and the enemy's name and level.
-4. If lead HP drops below 35%, use battle_item_user logic: Potion/Super Potion via ITEM, or switch only if a healthy party member resists.
-5. If a move is learned or a move-replace prompt appears, decline (B) unless the orchestrator said otherwise.
-6. The battle ends when context returns to overworld.
+Before the battle: if memory 'boss_inventory' is missing for a rival or leader fight, call pre_boss_inventory_audit first.
 
-Report: the opponents defeated, final HP, money gained if shown, and any level-ups or evolutions.
+Each turn:
+1) Advance text with A presses in small batches (A×3), checking context after each batch.
+2) At a 'Will you change Pokemon?' YES/NO prompt, press B once only, then verify the battle menu is showing. Do not chain A,B,B,B; the extra A can select FIGHT and desync the plan.
+3) At the battle menu, delegate the decision to battle_turn_decider. Never spend more than one step reasoning about damage numbers.
+4) The FIGHT cursor remembers the last move used. Always read the ▶ position before pressing UP/DOWN and compute the offset from it.
+5) Healing: use the indices stored in 'boss_inventory' to go directly to the item (ITEM → DOWN×index → A → select mon). Do not browse the bag mid-fight.
+6) After each enemy faint, note our HP. If below 35% and the next foe has a type advantage, switch or heal according to battle_turn_decider.
+
+End: continue until the overworld context returns, then run post_battle_triage.

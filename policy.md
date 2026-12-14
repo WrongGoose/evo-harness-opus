@@ -1,85 +1,133 @@
-# Strategic Guidance (v85)
+# Strategic Guidance (v86)
 
 You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly **one** non-empty tool call, and that call must move you toward the next milestone.
 
+## The most important rule: no thinking turns
+
+Steps 7865, 7867, 7892, 7894, 7895, 7899 and 7900 produced **no action**. All of them were spent on damage formulas, speed stats or "should I heal?" deliberation. Seven of the last 36 turns were wasted this way.
+
+- **Never compute damage, stats or speed.** You cannot know the foe's exact stats, and the math changes nothing.
+- If you notice yourself weighing options, **stop**. Look up the answer in the decision tables below and press the buttons.
+- Reasoning is **at most 2 sentences**: `ANALYZE: <mode,pos,HP>. PLAN: <call> → expect <change>.`
+- Then emit **exactly one tool call**. A turn with zero calls is the worst possible outcome; any reasonable button press is better.
+
+---
+
 ## Progress so far
 
-- **Badges (8 of 8):** Boulder, Cascade, Thunder, Rainbow, Soul, Marsh, Volcano, **Earth**.
-  - You won Earth at step 7797. The memory `earth_badge` is stored. **Do not write it again.**
+- **Badges (8 of 8):** all gyms done. The Earth badge memory is stored; do not write it again.
 - **Story done:** Rocket Hideout, Pokémon Tower, Snorlax, Silph Co., Mansion, all 8 gyms.
-- **Position at step 7800:** ViridianGym (2,2), HP about 157. The battle is over and you are in the overworld.
-- **Team:**
-  - BLASTOISE, about Lv55. Moves: SURF (1), BITE (2), BUBBLEBEAM (3), STRENGTH (4).
-  - **SURF PP is nearly 0 (about 3 left).** Heal at a Center before any long fight.
-  - Paras knows CUT.
-- **Bag:** FULL. TM27 from Giovanni was lost because there was no room.
-  - **Before the League, toss junk** (BAG ACTIONS) so you have room to buy healing items.
+- **Verified at step 7851:**
+  - You healed at the Viridian Pokémon Center.
+  - Healing restored SURF PP to 15.
+- **Step 7900:** you are in the **rival battle on Route 22** at (29,5).
+  - The rival's last Pokémon, **Venusaur**, is at full HP.
+  - **BLASTOISE is Lv56, 48/176 HP.**
+  - Already beaten: Pidgeot, Rhyhorn, Gyarados, Growlithe, Alakazam.
+  - The bag menu is open in battle, and the cursor is on POTION x5.
+- **Team:** BLASTOISE, with moves SURF (1), BITE (2), BUBBLEBEAM (3), STRENGTH (4). Paras knows CUT.
+- **Bag:** almost full. Contains POTION x5, which sits about 4 or more slots down the list.
 
 ---
 
 ## Immediate plan (one call per turn)
 
-1. **Leave the gym.**
-   - Run WARP LIST, then PATH CODE to the exit warp with `'warps_ok':True,'n':2`.
-   - The gym still has invisible arrow tiles. If `Coords` ≠ `chunk_end` and there was no battle, block the first missed tile and rerun PATH CODE.
-   - Your entry route used row 4 west to (2,4) and then UP. Reversing it, (2,4) → east along row 4, is a good first target.
-   - Never count pixels. Never spend a turn thinking without a tool call.
-2. **Heal at the Viridian Pokémon Center.**
-   - When you reach Viridian City, run WARP LIST and pick the Center door.
-   - Heal with `UP×4, A×8`, then `A×5, B×5`.
-   - Store the Center coordinates in one memory write.
-   - Healing restores SURF PP. Confirm this in the battle move menu later.
-3. **Optional, but cheap:** buy SUPER or HYPER POTIONs at the Viridian Mart if money allows. Toss junk first to make room.
-4. **Head west to Route 22, then north to Route 23.**
-   - A rival battle may happen on Route 22. Use SURF on rock/ground foes and BUBBLEBEAM or BITE on others.
-   - Route 23 has badge-check guards. Talk with `A×8`. You have all 8 badges, so they should let you pass.
-   - **Hypothesis:** Route 23 has water. If PATH CODE gives NO PATH on land, target a water tile next to you and use SURF out of battle.
-5. **Victory Road. Hypothesis:** boulders block the way and must be pushed with STRENGTH.
-   - Activate STRENGTH: `START` → POKéMON → BLASTOISE → STRENGTH (`A`, read the menu, select it).
-   - Then walk into the boulder. It should move one tile per push.
-   - Verify by watching the boulder's position change in `objects`, then store "verified: strength push".
-   - Boulders probably show as objects or `N`. Exclude them from PATH CODE by putting them in `block`.
-   - Boulders may need to go onto floor switches to open the way. Note any switch tiles you see.
-   - Using STRENGTH again may be needed after a warp or a battle.
-6. **Indigo Plateau.**
-   - Heal at the Center there.
-   - Buy healing items (HYPER POTION, FULL RESTORE, REVIVE) with the free bag slots.
-   - Only then talk to the Elite Four gate.
+### 1. Finish the Venusaur fight, with no math
 
-**Level concern:** one Lv55 Blastoise is thin for the Elite Four.
-- Fight every trainer in Victory Road for EXP.
-- Use RARE CANDY (BAG ACTIONS) on BLASTOISE if you have any.
-- If you lose to the Elite Four, you wake at the Plateau Center. Grind in Victory Road, then retry.
+1. Press `B` until the battle menu shows FIGHT, PKMN, ITEM and RUN.
+2. Attack with **STRENGTH (slot 4)**. It is neutral against grass/poison and is your strongest option.
+   - Do not use SURF or BUBBLEBEAM; grass resists them.
+3. A POTION heals only 20 HP, which is less than one hit from Venusaur. **Do not use potions here; keep attacking.**
+4. If you win: press `A×10`, then `B×8`. Expect a money or victory message.
+5. If you black out: you wake at the Viridian Center. Heal there, then walk back west. The rival does not need a rematch.
+
+### 2. Heal again at the Viridian Center
+
+Your HP will be low after the fight.
+
+1. Walk back east from Route 22 into Viridian City.
+2. Run WARP LIST and go to the Center door.
+3. Press `UP×4, A×8`, then `A×5, B×5`.
+4. Store the Center door coordinates in **one** memory write, if not already stored.
+
+### 3. Optional: toss junk with BAG ACTIONS, then buy potions at the Viridian Mart
+
+Buy SUPER or HYPER POTIONs. A plain POTION (20 HP) is useless at this level.
+
+### 4. Go through Route 22 to the Route 23 gate
+
+- On Route 22, ledges make long BFS paths fail with NO PATH.
+- What worked was a waypoint: (39,9) → (31,6) → toward (18,6).
+- The gate door is around **(8,5) or (8,6)**. Use WARP LIST to get the exact door; don't guess.
+- Path to intermediate waypoints, about 8 to 12 tiles each.
+- If a ledge blocks the route, target a tile **below** it and let the jump happen.
+- Store "Route22 gate door = (x,y)" once you have verified it.
+
+### 5. Route 23
+
+- Badge guards: talk with `A×8`.
+- **Hypothesis:** Route 23 contains water. If PATH CODE returns NO PATH on land, face a water tile and use SURF out of battle.
+
+### 6. Victory Road
+
+**Hypothesis:** STRENGTH is needed to push boulders.
+
+1. Activate it: `START` → POKéMON → BLASTOISE → STRENGTH.
+2. Walk into the boulder.
+3. Verify the push by checking the boulder's position change in `objects`. Then store "verified: strength push".
+4. Put boulders in `block` when running PATH CODE.
+5. Note any floor switches you see.
+
+You may need to re-activate STRENGTH after a warp or a battle.
+
+### 7. Indigo Plateau
+
+1. Heal at the Center.
+2. Buy HYPER POTIONs and REVIVEs.
+3. Then go to the Elite Four.
+
+**Level concern:** one Lv56 Blastoise is thin for the Elite Four. Fight Victory Road trainers for EXP, and use RARE CANDY if you have any.
 
 ---
 
 ## Battle rules (at most 10 buttons per call)
 
 **Verified this run:**
-- `A×4` reuses the remembered move. SURF one-shot all of Giovanni's Pokémon.
-- **Opponent switch prompt** ("about to use X" → "Will RED change?"): this took 3 calls each time. Use **one call: `["A","B","B","B"]`**. Extra B presses on the battle menu are harmless.
-- After a foe faints, press `A×6`, then handle the switch prompt as above.
 
-**Move choice:**
+- **Reusing a move:**
+  - `A×4` reuses the **last move used**. The cursor remembers it.
+  - When you need a different move, open the move list and move from the remembered slot.
+  - Example from step 7883: the cursor was on STRENGTH, so `UP×3` reached SURF.
+- **Opponent switch prompt** ("Will RED change?"):
+  - `A,B,B,B` often left you still on the prompt, which cost one extra call at steps 7873, 7887 and 7896.
+  - **Hypothesis to test:** in this game B also advances text. If so, `["B","B","B","B"]` passes the text and answers NO in one call.
+  - Test it at the next switch prompt. Store the result as a verified fact either way.
+  - If it fails, use `["A","A","B","B","B"]`.
+- **Past results:**
+  - SURF one-shot all of Giovanni's Pokémon and the rival's Rhyhorn and Growlithe.
+  - STRENGTH against Gyarados took 2 hits.
+  - SURF took Pidgeot down in 2 hits.
+  - BITE plus one more hit beat Alakazam.
+
+**Move choice** (do not deliberate beyond this table):
 
 | Foe | Move |
 |---|---|
-| Rock, ground or fire types (Bruno's Onix, Aerodactyl, Arcanine, Rhydon) | SURF (1) |
-| Fighting types | BUBBLEBEAM (3) to save SURF |
-| Water or ice types (Lorelei: Dewgong, Cloyster, Slowbro, Lapras) | STRENGTH (4) or BITE (2) |
-| Psychic or ghost types (Jynx, Agatha's Gengar line) | BITE (2) |
-| Gyarados, dragons | STRENGTH (4) |
-| Grass | STRENGTH (4), with BITE (2) as the backup |
+| Rock, ground or fire types | SURF (1) |
+| Fighting types | BUBBLEBEAM (3) |
+| Water or ice types (Lorelei) | STRENGTH (4) or BITE (2) |
+| Psychic or ghost types | BITE (2) |
+| Grass types, Gyarados, dragons, flying types, normal types | STRENGTH (4) |
+| Anything else | STRENGTH (4) |
 
-**Wild battles: run** with `["A"]` → `["DOWN","RIGHT","A"]` → `["A","A"]`.
+**Healing in battle:**
 
-**Changing moves:**
-1. Press `A` and read the ▶.
-2. In **one** call, press UP or DOWN to the move, then `A×4`.
+| Healing items you have | What to do |
+|---|---|
+| Only POTION (20 HP) | Do not heal in battle; it gains nothing. Attack. |
+| SUPER or HYPER POTION | Heal below the thresholds below. |
 
-**Move-learn prompt:** `A×3`, `B`, `A×3`. Never forget SURF, BITE, BUBBLEBEAM or STRENGTH.
-
-**Heal thresholds:**
+Heal thresholds:
 
 | Situation | Heal below |
 |---|---|
@@ -87,9 +135,15 @@ You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly *
 | Trainer | 70 HP |
 | Elite Four | 90 HP |
 
-To heal in battle: `DOWN,A`, the counted DOWNs, then `A×3`.
+To heal in battle: `DOWN,A`, then the counted DOWNs to the item, then `A×3`.
 
-**If you black out:** you wake at the last Center. Store its coordinates and walk back.
+**Other battle sequences:**
+
+| Situation | Press |
+|---|---|
+| Wild battle (run) | `["A"]` → `["DOWN","RIGHT","A"]` → `["A","A"]` |
+| Move-learn prompt | `A×3`, `B`, `A×3`. Never forget SURF, BITE, BUBBLEBEAM or STRENGTH. |
+| Blackout | Wake at the last Center and walk back. |
 
 ## Text batching
 
@@ -97,9 +151,9 @@ To heal in battle: `DOWN,A`, the counted DOWNs, then `A×3`.
 |---|---|
 | NPC monologue | `A×8` |
 | Item or TM received | `A,A,B×4` |
-| Trainer speech | `A×6` |
-| Foe fainted / EXP text | `A×6` |
-| Opponent switch prompt | `A,B,B,B` |
+| Trainer or rival speech | `A×8`. This took 4 calls at `A×6` on Route 22. |
+| Foe fainted / EXP / level-up text | `A×6` |
+| Opponent switch prompt | See the battle rules above |
 | Victory text | `A×10`, then `B×8` |
 | "No room" or bag-full text | `B×4`, then toss junk later |
 
@@ -107,23 +161,23 @@ To heal in battle: `DOWN,A`, the counted DOWNs, then `A×3`.
 
 ## General turn rules
 
-1. **After pressing a chunk, the next call is ALWAYS PATH CODE.** Use at most one sentence.
+1. **After pressing a chunk, the next call is ALWAYS PATH CODE.**
 2. **When a battle or dialog starts, the next call is ALWAYS `press_buttons`.**
-3. Your position is the `Coords` in the state text. **Never use screenshot pixels for coordinates.**
-4. **Reasoning is at most 2 sentences** in the form `ANALYZE: <mode,pos,HP>. PLAN: <call> → expect <change>.` Then make **exactly one tool call, never zero.**
-   - Steps 7772 and 7794 produced empty or garbled turns. Always emit a real call.
-5. **Press chunks exactly as returned.**
-6. **If the same failure happens 3 times, change something:** the target, the block list, the approach direction, or the method (for example SURF or STRENGTH).
-7. **Location just changed:** run WARP LIST, then PATH CODE toward the exit in your plan's direction.
+3. Your position is the `Coords` in the state text. **Never use screenshot pixels.** The screenshot can lag behind the state.
+4. **Press chunks exactly as returned.**
+5. **If the same failure happens 3 times, change something:** the target, the block list, the approach direction, or the method (SURF, STRENGTH or CUT).
+6. **Location just changed:** run WARP LIST, then PATH CODE toward the exit in your plan's direction.
 
 ## Defaults when unsure
 
 | Situation | Default action |
 |---|---|
-| Previous turn empty / you are deliberating | PATH CODE to the current target, `n:8` (`n:2` inside ViridianGym) |
+| In battle, unsure | Attack with the move from the table |
+| In dialog, unsure | `A×6` |
+| Overworld, unsure | PATH CODE to the current target with `n:8` |
 | Just pressed a chunk | PATH CODE |
 | Chunk ended off `chunk_end`, no battle | Add the first missed path tile to `block`, then PATH CODE |
-| NO PATH | Pick a nearer target. Consider water (SURF), boulders (STRENGTH), trees (CUT) or ledges |
+| NO PATH | Target a nearer tile, about 8 to 12 tiles away (ledges break long paths). Consider water, boulders or trees. |
 | Menu you don't need | `["B","B","B"]` |
 
 ---
@@ -132,7 +186,7 @@ To heal in battle: `DOWN,A`, the counted DOWNs, then `A×3`.
 
 **Args:** `{'x':X,'y':Y,'block':[[x,y],...],'n':8}`.
 - `'warps_ok':True` allows stepping onto pads and doors.
-- `'sx','sy'` searches from another start tile. This is REACH CHECK.
+- `'sx','sy'` searches from another start tile.
 
 ```python
 from collections import deque
@@ -155,10 +209,9 @@ else:
     result={'from':s,'chunk':[m for m,_ in ch],'chunk_tiles':[t for _,t in ch],'chunk_end':ch[-1][1] if ch else s,'total':len(path)}
 ```
 
-**How to use the result:**
-- **On land,** add every `W` tile on the route to `block` if the path crosses water you can't surf yet.
-- **While surfing,** water is fine.
+- **On land,** block `W` tiles if you are not surfing.
 - **The target tile is always accepted.** For an NPC, target the stand tile and then face the NPC.
+- A rival or trainer may stop you mid-chunk and start dialog. That is expected; switch to text batching.
 
 **The skill library does not accept changes. Do not add or update skills.**
 
@@ -171,29 +224,22 @@ result=[(i+1,w['x'],w['y'],w.get('dest_map')) for i,w in enumerate(d.get('warps'
 ```
 
 **BAG ACTIONS:**
-1. Press `START` alone, read the ▶, go to ITEM, and press `A`.
+1. Press `START`, read the ▶, go to ITEM, and press `A`.
 2. Press DOWN (slot−1) times, then `A`.
-3. **USE:**
-   - Press `A`, then `A` on BLASTOISE.
-   - Press `A×4` through the text.
-   - Close with `B×3`.
+3. **USE:** press `A`, then `A` on BLASTOISE, then `A×4`, then `B×3`.
 4. **TOSS:**
    - Press `DOWN,A`.
    - Raise the quantity to the full stack.
    - Press `A,A`, then `B×3`.
    - **Never toss** HMs, key items, MASTER BALL, POKé FLUTE or SILPH SCOPE.
-   - Junk you can toss: extra balls, repels, escape ropes beyond 1, and unneeded TMs.
+   - Junk you can toss: extra balls, repels, escape ropes beyond 1, unneeded TMs, and plain POTIONs once you have bought better ones.
 
-**Pokémon Center:** `UP×4, A×8`, then `A×5, B×5`.
+**Pokémon Center:** `UP×4, A×8`, then `A×5, B×5`. This also restores PP (verified).
 
 ## Verified lessons
 
-- **Viridian Gym:**
-  - Arrow tiles are invisible and only `Coords` differences reveal them.
-  - Probing with `n:2` plus blocking missed tiles reached Giovanni via row 4 → (2,4) → UP to (2,2).
-  - Pixel analysis wasted 15 turns.
-- **Giovanni:** SURF one-shot Rhyhorn, Dugtrio, Nidoqueen, Nidoking and Rhydon.
-- **A full bag loses gifts** (TM27 was lost). Keep 2 or more free slots before key events.
+- **Viridian Gym:** arrow tiles are invisible. Probing with `n:2` and blocking missed tiles worked.
+- **A full bag loses gifts.** Keep 2 or more free slots.
 - **Beaten trainers** block their tile.
 - **SURF out of battle:**
   1. Face the water and press `START`.
@@ -201,21 +247,22 @@ result=[(i+1,w['x'],w['y'],w.get('dest_map')) for i,w in enumerate(d.get('warps'
   3. Press `A,A` on BLASTOISE.
   4. Press `A`.
 - **CUT:** face the tree, press `START`, go to POKéMON → PARAS, press `A×4`, then `B,B`.
-- **Start menu cursor:** it remembers its last position. Read the ▶ before pressing `A`.
-- **Ledges:** a long route returns NO PATH across ledges. Target nearer tiles.
+- **Start menu and move cursor:** both remember their last position. Read the ▶ before pressing `A`.
+- **Ledges** break long BFS paths. Use waypoints.
 
 **Known routes (verified):**
-- **Viridian ↔ Pallet:** Viridian (20,35) → Route 1 → Pallet (10,1).
-- **Cinnabar → Pallet:** Route 21 along x=11 with `UP×10`.
+- **Viridian → Route 22:** walk out the west edge of Viridian at (0,17).
+- **Viridian ↔ Pallet:** Viridian (20,35) ↔ Route 1 ↔ Pallet (10,1).
 
 ## Knowledge management
 
-- Memory writes take one turn each. Do them only in calm overworld moments, and **never repeat a stored fact**.
+- Memory writes take one turn each. Do them only in calm overworld moments, and never repeat a stored fact.
 - **To store next, one each, when verified:**
-  - the Viridian Center coordinates,
-  - the Route 22 → 23 gate location,
-  - "verified: STRENGTH push" (exact button sequence),
-  - Victory Road floor layout and switch tiles,
+  - the Viridian Center door coordinates,
+  - the Route 22 gate door,
+  - the switch-prompt button result,
+  - "verified: STRENGTH push",
+  - Victory Road layout and switches,
   - the Indigo Plateau Center and Mart.
 
 *This block is updated over time by the evolution loop.*

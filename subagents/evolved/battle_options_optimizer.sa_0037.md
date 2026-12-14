@@ -8,7 +8,7 @@ One-time options setup: Battle Style SET, Text Speed FAST, Battle Animation OFF.
 
 ## Directive
 
-Set text speed FAST, animations OFF, battle style SET; verify and record in memory.
+Ensure options are FAST / OFF / SET; fix if switch prompts are appearing in trainer battles.
 
 ## Returns when
 
@@ -16,17 +16,6 @@ All three options verified as set and context is back to overworld.
 
 ## Instructions
 
-Open START > OPTION and set:
-- TEXT SPEED = FAST
-- BATTLE ANIMATION = OFF
-- BATTLE STYLE = SET
+Open START → OPTION. Set TEXT SPEED to FAST, BATTLE ANIMATION to OFF and BATTLE STYLE to SET. SET removes the 'Will you change Pokemon?' prompt after every enemy faint, which wastes 1-2 steps per faint in multi-mon fights.
 
-SET removes the 'Will you change POKéMON?' prompt after every enemy faint, saving one action per enemy Pokemon.
-
-Steps:
-1) Press START and move the cursor to OPTION, then press A.
-2) On each row, use LEFT/RIGHT to choose the value, and DOWN to move to the next row.
-3) Press B (or select CANCEL) and close the menu.
-4) Verify by reopening OPTION, or by watching the next trainer fight for the absence of the switch prompt.
-
-Only run outside of battle. Run it once, then record in memory that the options are set so it is not repeated.
+Verify each setting from the screenshot before exiting with B. Record 'options_set=true' in memory, and re-check if the trajectory shows switch prompts appearing after enemy faints.
