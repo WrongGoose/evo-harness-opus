@@ -1,3 +1,0 @@
-# Route 9 entry from Cerulean + CUT tree + first trainer (observed)
-
-Cerulean east exit: from Cerulean (25,34), a planner path to the east edge went through (32,29) and (36,21), then UP and RIGHT off the edge near rows 17-21. This arrives at Route9 (1,9). A CUT tree is at (5,8). Stand at (4,8) facing RIGHT, then use CUT: START, POKeMON (cursor starts on POKeDEX, so press DOWN once), DOWN,DOWN to PARAS, A, choose CUT, A. After cutting, the path continues east along row 8. Row 8 is blocked at x=14-19, so use the planner to reach the east edge (~x=59); it routes south around the block. A trainer at about (10,10) has an Oddish (47 HP). BITE, 2nd move slot (DOWN from TACKLE), handled it easily.

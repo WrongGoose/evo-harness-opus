@@ -1,3 +1,0 @@
-# Bag full (20 slots): toss before key pickups
-
-The Gen 1 bag holds 20 item slots, shared by key items, TMs and HMs. A full bag shows 'No more room for items', and the item ball stays as a solid tile; this happened with TM BLIZZARD at Mansion B1F (19,25). Before going for a story item (e.g. SECRET KEY), toss junk to make room. Flow: START > ITEM > select item > A > TOSS > set quantity > A > 'Is it OK to toss?' YES. HMs and key items cannot be tossed. Toss low-value items such as Repels, Antidotes, extra Poke Balls or unneeded TMs. Do this as soon as a full bag is discovered, not after reaching the item.
