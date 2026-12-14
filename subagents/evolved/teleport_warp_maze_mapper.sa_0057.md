@@ -8,23 +8,23 @@ Systematically maps the destinations of warp and teleport pads inside multi-floo
 
 ## Directive
 
-Map the destinations of unexplored warp/teleport tiles from the current floor until a region containing the target is found.
+Compute and execute the teleport-pad chain from the current position to the target (default: the map exit door) using the 1-based dest_warp_id rule. Treat a nav_to 'no path from (X,Y)' result with a changed pos as a teleport.
 
 ## Returns when
 
-Return when the target region is reached, when all reachable warps are mapped (include the full mapping table), or when max_turns is reached.
+Player is in the target room or has exited the map (location changed), or 3 consecutive landing mismatches occur after re-planning (return the observed pad->landing table).
 
 ## Instructions
 
-Use this when a target is unreachable on the current floor, or when the floor has several warp tiles that are not stairs.
+You solve same-map teleport-pad mazes such as Saffron Gym and Silph Co pads. Do this in ONE pass with code; do not reason about indexing over multiple turns.
 
-1. List all warp tiles on the current map from get_map_data. Check process_memory for warps already mapped (source map/x/y → destination map/x/y).
-2. For each unmapped warp that you can reach without stepping on other warps:
-   - Walk onto it with a BFS that treats all other warps and NPCs as walls.
-   - Record the destination map and position with get_game_state.
-   - Store the mapping in process_memory.
-3. On arrival, check whether this pocket contains the target or an unexplored area.
-   - If it doesn't, step off the arrival warp and back on (e.g. DOWN then UP) to return, and verify the return position.
-4. Keep a table of mapped warps and print it in run_code each turn. Never re-test a mapped warp.
-5. Stop as soon as you find a pocket or region adjacent to the target, then hand off to warp_safe_item_reacher.
-6. Handle battles that occur along the way normally. Do not repeatedly talk to beaten trainers.
+PROCEDURE:
+1) Call get_map_data once. Extract the warp list W in its listed order, with fields (x, y, dest_map, dest_warp_id).
+2) INDEXING RULE (verified in Saffron Gym): dest_warp_id is 1-BASED. The landing tile for warp i is W[dest_warp_id - 1] on the same map. Pads in the same room typically have DIFFERENT destinations.
+3) Use run_code to build a graph. Nodes are walkable regions found by flood-fill over passable tiles, excluding warp tiles as pass-through. Edges are pads: region containing the pad -> region containing its landing tile. BFS from the current region to the region containing the target (exit door or trainer). Output an ordered list of pad coordinates to step on.
+4) Execute pad by pad. Use run_skill nav_to with the pad's coords, or press_buttons for a 1-2 tile step.
+5) TELEPORT SIGNAL: nav_to often returns success:true with log ['no path from (X,Y)'] and pos (X,Y) different from the requested target. This means you were TELEPORTED to (X,Y); it is not a failure. Compare (X,Y) with the predicted landing tile. If they match, continue. If they don't, record the actual pad->landing pair with process_memory, update the graph, and re-run the BFS.
+6) Landing on a pad's arrival tile does not re-trigger it. Step off and back on only if you intend to use that pad.
+7) When you reach the exit room, walk to the door tile and press DOWN on it to leave the map.
+
+Save the verified pad chain to memory under locations/<map> so it can be reused.
