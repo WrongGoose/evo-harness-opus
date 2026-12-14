@@ -1,6 +1,6 @@
 """battle_use_potion
 
-Uses a potion inside battle only. For field healing, use overworld_use_potion.
+Use a potion in battle. Note: the bag cursor position persists within a battle, so scroll to the item only the first time. Prefer skill trainer_battle_move_slot_with_bag_heal for full loops.
 
 effectiveness: medium
 """

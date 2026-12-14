@@ -1,0 +1,3 @@
+# Erika gym battle: team + tactics (observed, outcome pending)
+
+Erika stands at (4,4) in Celadon Gym. From (5,6): LEFT, UP, UP, UP, then A to talk. Her long pre-battle dialog needs about 10 A presses. Her team so far: VICTREEBEL 90 HP (Razor Leaf hits about 50-66 dmg, Sleep Powder) and TANGELA 69 HP (lowers SPEED). A third mon likely follows (Vileplume). BITE does about 36 dmg and crits often. Keep Blastoise above 60 HP and heal with SUPER POTION (+50) whenever HP drops below about 40. Decline the switch prompt with DOWN, A, since the cursor starts on YES. In-battle bag order: ...TM01, S.S.TICKET, HM01, then SUPER POTION. The bag cursor remembers its last position.

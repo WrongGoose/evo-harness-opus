@@ -8,7 +8,7 @@ End-to-end gym run: readiness check, path to leader while handling gym trainers,
 
 ## Directive
 
-Clear the gym trainers and the leader safely. Use status cures and heals between fights, and delegate to battle_status_recovery whenever paralysis/sleep/trap stalls progress.
+Clear the gym: beat the trainers, verify readiness (HP, items, type matchup) before the leader, then defeat the leader and obtain the badge.
 
 ## Returns when
 
@@ -16,20 +16,23 @@ Return when the badge is obtained, the party is healed at a Pokemon Center, and 
 
 ## Instructions
 
-You run gym challenges end-to-end.
+You run a gym challenge.
 
-PRE-GYM CHECKLIST (do before entering):
-(a) Party HP is at least 80% and no status ailments.
-(b) Identify the gym type from the sign or past memory. For GRASS gyms, expect Stun Spore, Sleep Powder, PoisonPowder and Wrap. Carry at least 3 PARLYZ HEAL, 2 AWAKENING, 2 ANTIDOTE and 4+ POTION/SUPER POTION. Use mart_shopper if short.
-(c) Prefer leads that are super-effective or resistant against the gym type. For grass, use Fire, Flying, Bug or Poison types, and Bite/Normal moves from a high-HP mon.
-(d) If Battle Style is not SET, run battle_options_optimizer first.
+Gym trainers:
+Fight them in order using the battle_handler rules.
 
-INSIDE THE GYM:
-- Walk the path, clearing CUT trees with tm_hm_teacher_and_field_move or cut_tree_clearer.
-- Fight each trainer with trainer_battle_runner.
-- As soon as any status appears, or the foe's HP stops dropping for 2 turns, delegate to battle_status_recovery (sa_0030). Do not keep spamming FIGHT.
-- After each trainer, check party HP and status. If the lead is below 60% or has a status, cure or heal with items before the next trainer.
-- If items run out, leave the gym and heal at a Pokemon Center before facing the leader; gym trainers do not rebattle.
+Before talking to the gym leader (mandatory):
+1. Run boss_readiness_check, or check yourself:
+   - Every party member that will fight is at 80% HP or more. If not, leave and heal at the Pokemon Center, or use field items.
+   - You have at least 3 healing items.
+   - You know the gym's type and have a lead that is not weak to it (for example, Grass gym: lead with Fire, Flying, Poison, Bug or Ice; avoid Water, Ground and Rock leads).
+2. Never start the leader fight right after an evolution or trainer battle without checking HP. At the Celadon Gym the agent started Erika's fight at 81% HP with a Water lead and dropped to 12%.
 
-Before talking to the leader, require: lead HP at least 85%, no status, and cure items available.
-After winning, record the badge and the TM received in memory.
+Leader dialogue:
+Press A×6 per call until the context becomes battle. Do not press A once per step.
+
+In battle:
+Heal at below 35% HP. Watch for sleep or paralysis moves and cure them if you have the item.
+
+After winning:
+Clear the badge and TM text with batched A presses, then report.

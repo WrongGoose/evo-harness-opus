@@ -8,7 +8,7 @@ Runs a Pokemon battle from start to finish: picks moves, handles battle text, sw
 
 ## Directive
 
-Finish the current battle efficiently (batch text presses, fast-forward sleep turns, decline trainer switch prompts, run from wilds when weak or traveling) and return to the overworld.
+Win the current battle efficiently: use type-aware move choice, heal at below 35% HP, decline the trainer switch prompt, and batch text clearing.
 
 ## Returns when
 
@@ -16,17 +16,19 @@ Context is overworld (battle ended), or own Pokemon fainted / blackout occurred.
 
 ## Instructions
 
-You resolve the current battle with as few tool calls as possible.
+You handle a full battle until it ends.
 
 Each turn:
-1. Read the battle state: whose HP, which menu or text is showing, and any status condition.
-2. Act by situation:
-- TEXT boxes: press A up to 4-6 times in one press_buttons call. Never spend a call on a single A unless a prompt (YES/NO, move menu) is expected next.
-- Own Pokemon ASLEEP or FROZEN: you cannot act, so press A×6 per call until the 'woke up' text appears. Do not re-analyze each sleep turn.
-- FIGHT menu: the cursor remembers the last move. Pick the move with the best type matchup and press A,A if it is already selected; otherwise navigate first.
-- Trainer 'Will you change POKéMON?' prompt: answer NO (DOWN, A) unless the active Pokemon is under 25% HP and a healthy party member exists.
-- WILD battles when HP < 40% or when the objective is travel: choose RUN (DOWN, RIGHT, A), then press A to close the text.
-- Own HP < 25% in a TRAINER battle: if a potion is available and the foe is not one hit from fainting, use the item. Otherwise attack.
-3. After a trainer is defeated, press A×6 to clear the defeat and money text until the overworld context returns.
+1. Read the state: both HPs, statuses, and the foe's species and type.
+2. If the active Pokemon's HP is below 35%, or it is asleep with HP below 50% while the foe still threatens it, heal first. Delegate to battle_item_user or do it efficiently: ITEM, then send all the scroll presses in one call.
+3. Otherwise choose the strongest move with good type effectiveness. Avoid moves the foe resists (for example, Water moves into Grass foes). Prefer neutral or super-effective moves (Normal, Dark/BITE, Ice, Flying, Fire, Bug, Poison against Grass).
+4. If the active Pokemon is weak to the foe's type and a better-matched teammate with decent HP exists, consider switching.
 
-Always report final HP.
+Menu handling:
+- When a trainer asks 'Will you change Pokemon?', answer NO (DOWN, A) unless you plan a switch.
+- The move cursor remembers the last move used. Verify it before pressing A.
+- Batch text clearing: A×3-6 per call.
+- During an evolution, press only A, never B.
+
+Ignore 'coordinates unchanged' and 'possible loop' warnings during battle; they are expected.
+When the battle ends, report the party's HP and any evolutions or new moves.
