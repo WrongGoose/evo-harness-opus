@@ -1,6 +1,6 @@
 """nav_tile_bfs_flee_learn_blockers
 
-BFS walker that learns blockers and flees battles. Unused during the Mansion B1F segment: the agent wrote ad-hoc path code 12 times instead. Prefer mansion_walk_flee_learn_gates for gate or switch puzzles.
+Older tile BFS with learned blockers. Prefer nav_bfs_learn_blockers_boulder_aware, which also blocks map objects and boulders, tracks warps, and flees battles.
 
-effectiveness: low
+effectiveness: medium
 """

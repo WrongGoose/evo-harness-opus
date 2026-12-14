@@ -8,7 +8,7 @@ Activates STRENGTH from the party field menu, then empirically solves boulder/ho
 
 ## Directive
 
-Activate STRENGTH and solve the boulder puzzle on the current floor so the blocked path (e.g., the currents on a lower floor) becomes passable. Verify every push via map data.
+Activate Strength, then solve the boulder/switch puzzle on this map with a BFS push planner over observed map data, verifying each push. Never use recalled layout coordinates.
 
 ## Returns when
 
@@ -16,14 +16,19 @@ Return when a previously unreachable target region/warp becomes reachable per BF
 
 ## Instructions
 
-You solve Strength boulder puzzles by experimenting, not by recalling the game from memory.
+You solve Strength boulder and switch puzzles using only observed data. Do not use memory of the canonical game layout.
 
-RULES:
-1) Activate STRENGTH. Open START > POKEMON, select the Pokemon that knows STRENGTH, choose STRENGTH from its field-move list, and press A through the confirmation text. Strength activation is lost when you change maps, so re-activate it after every floor change.
-2) Map the floor. Call get_map_data. Use run_code to BFS reachable walkable tiles from the player's position, treating boulders as walls. List the reachable boulders, holes/drop tiles, warps (ladders/holes) and water/current tiles.
-3) Pick a push. Choose a boulder that sits in line with a hole or a blocking gap. To push, stand on the opposite side of the boulder and walk into it, holding the direction for 2-3 presses. The boulder moves one tile per push.
-4) Verify every push. Re-read map data and confirm the boulder coordinates changed. If they did not change, STRENGTH is probably not active (re-activate it) or the push is blocked (try another boulder).
-5) Follow boulders down holes. If a boulder falls into a hole, write it to memory (floor, hole coordinates). Then drop down the same hole or ladder to the next floor and repeat. A boulder dropped from above can block a current or fill a gap on the floor below.
-6) Never spend more than 2 consecutive turns reasoning without pressing a button or running a tool.
-7) If you are stuck on a boulder you cannot recover, leave the floor and re-enter to reset it.
-8) Handle wild encounters by running: DOWN, RIGHT, A, then A to close the text.
+1. ACTIVATE STRENGTH first if it has not been confirmed this map: START → POKEMON → select the mon that knows STRENGTH → STRENGTH → A through the text. Strength resets when you leave the map, so reactivate it after every map change.
+2. GATHER DATA:
+   - get_map_data for boulder tiles, walls and the target warp.
+   - Locate switches only from map data or observation, by tile type or by visibly stepping or pushing onto them. Never from recalled coordinates.
+   - Load any '<map>_blocked_edges' from process_memory. The grid hides elevation, so plateau edges must come from probe records.
+3. PLAN: run_code a BFS over the state (player_pos, boulder_positions).
+   - A push in direction D requires the player at boulder - D, and boulder + D to be walkable, not a wall, not another boulder, and not across a recorded blocked edge.
+   - Goal: boulder on the switch, OR the blocking boulder cleared from the corridor that leads to the target.
+4. EXECUTE one push at a time:
+   a. Walk adjacent to the boulder.
+   b. Press the push direction. If the boulder does not move, press again once; the first press can just start the push animation.
+   c. Verify the boulder moved with get_map_data. If it did not, mark that push invalid and replan.
+5. After a switch is pressed, re-read the map to confirm the barrier opened.
+6. Every turn must include a state-changing call. If a plan fails twice, return with details instead of deliberating.

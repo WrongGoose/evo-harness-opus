@@ -1,0 +1,3 @@
+# Victory Road 1F: plateau trap + boulders (observed ~step 8273-8300)
+
+VR1F has a raised plateau at roughly x4-8, y9-13. Its only exit is the stairs at (5,13). Moving UP from (5,9) to (5,8) is BLOCKED even though the grid shows it as walkable, because the grid has no elevation data. Do not path onto the plateau when heading for the upper area. Boulders were seen at (5,15), (2,10) and (14,2), and the ladder up is at (1,1). STRENGTH must be activated (START > POKEMON > Blastoise > STRENGTH) before any boulder will move. The route needs boulder pushes from the lower floor. Test each push one step at a time rather than trying to recall the puzzle layout.
