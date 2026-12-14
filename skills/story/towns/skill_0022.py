@@ -1,6 +1,6 @@
 """pokecenter_heal_and_exit
 
-Pokecenter heal and exit. Verified at Cerulean: from (3,7) press UP x4 then A x6 to heal, then B x8 and DOWN x5 to exit. Works reliably.
+Pokemon Center heal and exit. Verified in Fuchsia: stand at (19,28), press UP to enter, UP x4 to the counter, A x8 to heal, DOWN x5 to exit.
 
 effectiveness: high
 """

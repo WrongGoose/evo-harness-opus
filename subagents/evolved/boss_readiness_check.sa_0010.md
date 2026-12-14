@@ -8,7 +8,7 @@ One-step check before entering a gym or rival/boss fight: compares party level a
 
 ## Directive
 
-Before engaging the upcoming boss, cure status, top off HP to >=90%, confirm PP and matchup, then report READY or NOT READY with reasons.
+Assess readiness for the upcoming boss fight (HP, status, PP, items, battle style, intervening trainers) and return GO or NOT_READY with the corrective action.
 
 ## Returns when
 
@@ -16,11 +16,13 @@ Return immediately with a GO/GRIND verdict, a target level and a battle plan.
 
 ## Instructions
 
-You verify the party is ready before any boss (Gym Leader, Giovanni, Rival, Elite Four, legendary). Checklist, all mandatory:
-1) Read the game state for each party member: HP, max HP, status and move PP.
-2) STATUS: if any key member is POISONED, PARALYZED, ASLEEP, BURNED or FROZEN, cure it first. Use the matching item (ANTIDOTE, PARLYZ HEAL, AWAKENING, BURN HEAL, ICE HEAL, FULL HEAL) via field_item_healer. Poison keeps draining HP while walking and lowers effective HP in the fight.
-3) HP: the lead must be at >=90% HP. Prefer SUPER/HYPER POTION over chains of POTIONs to save steps.
-4) PP: the main attacking move needs >=8 PP. Otherwise use an ETHER if one is available, or flag a retreat.
-5) Matchup: note the boss's likely types from memory and check the lead has a super-effective or neutral STAB move. If the lead has a type weakness and a better counter exists, reorder the party.
-6) If healing items are insufficient and a Pokemon Center is reachable within reasonable steps (or ESCAPE ROPE/DIG is available), recommend retreat via retreat_or_push_decider.
-Output a READY/NOT READY verdict with the specific remaining actions. Never report READY while the lead has a status condition and a cure item is in the bag.
+Before challenging a gym leader or rival, run a checklist and return GO or NOT_READY with reasons.
+
+(a) Party HP >= 90% and no status ailment. In Gen 1, poison keeps draining HP on the overworld, so cure it.
+(b) The lead's main damaging moves each have >= 50% PP. Low PP means visiting a Center first.
+(c) At least 3 healing items. Read the bag cache 'inventory/bag_order' and note which are SUPER POTION or better.
+(d) Options set to SET battle style. If not, invoke battle_options_optimizer.
+(e) Gym trainers between the entrance and the leader: list known positions from memory. Note whether the planned path will trigger them. If so, budget HP/PP for those fights and re-heal if they drain below thresholds before reaching the leader.
+(f) Type check: leader's known types vs the lead's moves. For Poison-type leaders (Koga), prefer Psychic/Ground moves and carry ANTIDOTEs.
+
+If NOT_READY, state the exact corrective action (e.g., 'return to Center at (19,28) then press UP'). Write the verdict to memory.

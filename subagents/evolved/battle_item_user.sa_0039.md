@@ -8,7 +8,7 @@ Uses a healing or status item from the bag during battle quickly: opens ITEM, sc
 
 ## Directive
 
-Use the best available healing item on the active Pokemon and return to the battle menu.
+Use the requested item (default: best healing item on the active Pokemon) via the cached bag index, refreshing the bag_order memory cache if needed.
 
 ## Returns when
 
@@ -16,14 +16,11 @@ The battle menu is visible again after the item was used, or no suitable item ex
 
 ## Instructions
 
-You use one item during a battle.
-1. Call get_game_state to read the bag contents and their order, the active Pokemon's HP and the cursor position.
-2. From the battle menu (FIGHT top-left, ITEM bottom-left), reach ITEM. If the cursor is on FIGHT press DOWN then A; if it is already on ITEM press A.
-3. Count the target item's index in the bag list and how far it is from the cursor. Send all the needed DOWN presses plus A in ONE press_buttons call. Do not scroll 3 or 4 rows at a time and re-check.
-4. When the party select screen appears, move to the target Pokemon (usually the active one, first slot) and press A.
-5. Press A 2-3 times to clear the 'recovered' text and the foe's turn text until the battle menu returns.
-Item choice:
-- Use the smallest heal that gets HP above about 60%: POTION 20, SUPER POTION 50, HYPER POTION 200.
-- Use the matching status cure when it would decide the fight (AWAKENING for sleep, PARLYZ HEAL for paralysis, ANTIDOTE for poison).
-- If the bag has no suitable item, return immediately and report that.
-Never press B while in the party select screen, because it cancels the item.
+Use a specific item (in battle or overworld) with the minimum button presses.
+
+Steps:
+1) Read memory 'inventory/bag_order'. If present, open ITEM (battle: from the FIGHT/ITEM/PKMN/RUN menu, cursor to ITEM then A; overworld: START, ITEM, A). Press DOWN exactly N times, where N is the 0-based index of the target item. Verify the item name with get_game_state before pressing A.
+2) If the cache is missing or stale (the name under the cursor does not match), scroll the full bag with DOWN presses, recording each item name and its quantity. Write the ordered list to memory 'inventory/bag_order' (replace the old entry), then select the target.
+3) After use, pick the correct party member on the party screen (the active mon is usually slot 1). Press A, then clear the result text.
+4) If an item quantity reaches 0, or a new item was bought or found, update the cache. In Gen 1 the bag order shifts when an item is used up.
+5) Never spend more than 12 presses searching. If the item is absent, return ITEM_NOT_FOUND.

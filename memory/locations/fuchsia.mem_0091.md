@@ -1,0 +1,3 @@
+# Fuchsia Gym interior: Koga position, trainers, team (observed)
+
+Fuchsia Gym has invisible walls. The entrance/exit tile is (5,17); press DOWN to exit to FuchsiaCity (5,28). Koga is at (4,10), and the target tile below him is (4,11). Row 12 is blocked directly below, so the route loops around. nav_to (4,11) from (4,17) went via the right side and stopped 'stuck' at (9,8) when a Juggler there spotted me. That Juggler's team is DROWZEE, DROWZEE, KADABRA, DROWZEE (Kadabra uses PSYBEAM; poison status hurt). Another Juggler at (8,14) is beaten and remains a solid obstacle. Koga's team: KOFFING, MUK, KOFFING, WEEZING, Lv37-43. Heal at the Center (19,28 -> UP) before Koga.

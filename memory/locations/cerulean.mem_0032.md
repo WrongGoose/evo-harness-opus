@@ -1,0 +1,3 @@
+# Cerulean Mart + Route 4 east path (observed)
+
+Route 4: from Mt Moon exit (24,6), go east along row ~10 (brief UP2 near x=61, DOWN2 near x=76) to (88,10), then RIGHT -> CeruleanCity (0,18). Cerulean Mart door is at (25,25); reached from Pokecenter door (19,18) via DOWN to row 26, then RIGHT/UP. Inside the Mart: enter at (3,7), walk to (2,5), face LEFT (clerk at (0,5) behind counter (1,5)) and press A. The BUY list starts on POKé BALL; DOWN x1 = POTION ($300). In the quantity prompt, UP raises the count. After buying, press B about 3 times to fully exit the menus. Exit mat is at around (3-4,7).

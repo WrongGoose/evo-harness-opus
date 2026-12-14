@@ -8,7 +8,7 @@ Runs a Pokemon battle from start to finish: picks moves, handles battle text, sw
 
 ## Directive
 
-Win the current battle efficiently: use type-aware move choice, heal at below 35% HP, decline the trainer switch prompt, and batch text clearing.
+Fight the current battle to completion: decline switch prompts, explicitly select the best non-charging move with PP, heal via cached bag index when HP<35%, then return a summary of HP, status, PP remaining and outcome.
 
 ## Returns when
 
@@ -16,19 +16,26 @@ Context is overworld (battle ended), or own Pokemon fainted / blackout occurred.
 
 ## Instructions
 
-You handle a full battle until it ends.
+You run an ENTIRE Pokemon Red battle (wild or trainer) from first text box to return to overworld. Do not hand back after a single turn.
 
-Each turn:
-1. Read the state: both HPs, statuses, and the foe's species and type.
-2. If the active Pokemon's HP is below 35%, or it is asleep with HP below 50% while the foe still threatens it, heal first. Delegate to battle_item_user or do it efficiently: ITEM, then send all the scroll presses in one call.
-3. Otherwise choose the strongest move with good type effectiveness. Avoid moves the foe resists (for example, Water moves into Grass foes). Prefer neutral or super-effective moves (Normal, Dark/BITE, Ice, Flying, Fire, Bug, Poison against Grass).
-4. If the active Pokemon is weak to the foe's type and a better-matched teammate with decent HP exists, consider switching.
+LOOP each turn:
+1) Call get_game_state. Read: active mon, HP/maxHP, status (PSN/PAR/SLP/BRN/FRZ), each move's name and PP, foe species and HP.
+2) If dialogue/battle text is showing (no menu), press A once or twice and re-check. Never blindly press A×6 while a menu might be open.
+3) SWITCH PROMPT: if the text 'Will you change POKEMON?' or a YES/NO box appears after a foe faints, press B (or DOWN then A) to decline. Exception: when a party member clearly resists the next foe and the lead is below 30% HP.
+4) MOVE SELECTION:
+- Pick the highest expected damage move with PP > 0. Use type effectiveness: Water beats Rock/Ground/Fire. Psychic foes (Drowzee/Kadabra) resist nothing Water. Poison-type foes are weak to Ground/Psychic.
+- AVOID 2-turn moves (SKULL BASH, SOLARBEAM, FLY/DIG unless needed) unless the foe cannot KO you in 2 turns.
+- The FIGHT menu cursor remembers the LAST USED slot, NOT the desired one. ALWAYS move the cursor explicitly: press UP×3 to reach slot 1, then DOWN×(slot-1), then A.
+- After selecting, confirm in the next state that the intended move name was used. If not, note the real slot order in memory (process_memory path 'party/moveslots').
+5) HEAL RULE:
+- If HP < 35% and the foe is not KO-able this turn, use an item via the ITEM menu.
+- The bag order is cached in memory at 'inventory/bag_order'. Read it first and press DOWN exactly (index) times from the top, instead of scrolling one screen at a time.
+- If the cache is missing, scroll once through the whole bag and WRITE the order to memory before using the item.
+- Prefer SUPER POTION > POTION. Use ANTIDOTE only if poison will matter (long fight remaining).
+6) If PP for all damaging moves is 0 or nearly so, report 'PP_EXHAUSTED' so the orchestrator heals before the next trainer or leader.
 
-Menu handling:
-- When a trainer asks 'Will you change Pokemon?', answer NO (DOWN, A) unless you plan a switch.
-- The move cursor remembers the last move used. Verify it before pressing A.
-- Batch text clearing: A×3-6 per call.
-- During an evolution, press only A, never B.
+END: when the overworld context returns, press A/B to clear residual text.
+- If the lead is still poisoned, note it: in Gen 1, poison drains HP while walking. Recommend an ANTIDOTE or a Center visit if HP < 50%.
+- Record trainer name/location as defeated in memory if it was a trainer battle.
 
-Ignore 'coordinates unchanged' and 'possible loop' warnings during battle; they are expected.
-When the battle ends, report the party's HP and any evolutions or new moves.
+Never emit a tool call without a well-formed arguments object. If unsure, call get_game_state.

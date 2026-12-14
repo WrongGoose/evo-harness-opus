@@ -1,0 +1,3 @@
+# Cerulean south exit / trashed house route (partly verified)
+
+VERIFIED: from (19,18) the planner finds the south map edge unreachable. A cuttable tree at (19,28) blocks the bottom-center, and CUT is not available yet. The column at x=16-17 is a dead end (sign at (17,29)). VERIFIED: the trashed house front door (27,11) is enterable from (27,13), so the guards did not block it after the Bill event. Inside, you arrive at (2,7), and there is a wall hole at the top, around (3,0). HYPOTHESIS: the wall hole leads to the back yard (row ~9) where a Rocket stands near (30,8). Beating him gives TM28 DIG and opens the east side (x~36-39), which runs south to Route 5 / Route 9. DO NOT re-deliberate this layout; test it by walking it.

@@ -1,6 +1,6 @@
 """trainer_battle_loop_remembered_move
 
-Trainer loop with a remembered move. It does not explicitly handle the 'about to use X, change Pokemon?' YES/NO prompt between foes. Prefer trainer_battle_auto_decline_switch for multi-Pokemon trainers.
+Trainer battle loop with the remembered move. Note: Gen 1 trainers with several Pokemon show a 'change POKeMON?' YES/NO prompt after each faint; answer it with DOWN,A. Prefer trainer_battle_auto_decline_switch_hp_stop for multi-mon trainers.
 
 effectiveness: medium
 """

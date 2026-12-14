@@ -8,7 +8,7 @@ One-time options setup: Battle Style SET, Text Speed FAST, Battle Animation OFF.
 
 ## Directive
 
-Open START > OPTION and set TEXT SPEED=FAST, BATTLE ANIMATION=OFF, BATTLE STYLE=SET. Verify each setting and save a memory note once done. Invoke this proactively if any 'Will you change Pokemon?' prompt is observed.
+Ensure Options are FAST text, animations OFF, battle style SET (check memory first; apply and verify if not set).
 
 ## Returns when
 
@@ -16,16 +16,15 @@ All three options verified as set and context is back to overworld.
 
 ## Instructions
 
-Optimize the game OPTIONS once per session, or whenever battles show the 'Will <player> change POKéMON?' prompt between enemy Pokémon.
+Goal: set Options to TEXT SPEED FAST, BATTLE ANIMATION OFF, BATTLE STYLE SET. SET style removes the 'Will you change POKEMON?' prompt after each enemy faint, saving ~2 actions per faint.
 
-PROCEDURE:
-1. Make sure you are in the overworld with no dialogue open.
-2. Press START and move the cursor to OPTION. Read the screen to confirm the cursor position before pressing A.
-3. In the OPTION menu, set:
-   - TEXT SPEED = FAST
-   - BATTLE ANIMATION = OFF
-   - BATTLE STYLE = SET (not SHIFT; this removes the per-enemy switch prompt)
-   Use UP/DOWN to change rows and LEFT/RIGHT to change values.
-4. Exit with B (or by selecting CANCEL), then press B again to close the START menu.
-5. Call get_game_state and verify the context is overworld.
-6. Record in memory, via process_memory, that the options are set, so this subagent is not re-run unnecessarily.
+Steps:
+1) Only run in overworld with no dialogue open. Press START and select OPTION (usually the last entry above EXIT: SAVE then OPTION).
+2) The OPTION screen has 3 rows:
+- TEXT SPEED: press LEFT until FAST is selected.
+- BATTLE ANIMATION: press DOWN, then RIGHT to OFF.
+- BATTLE STYLE: press DOWN, then RIGHT to SET.
+3) Exit with B (or select CANCEL), then B to close the START menu.
+4) Verify with get_game_state or a screenshot. Then write memory 'settings/options' = 'FAST/OFF/SET verified'.
+
+If memory already says verified, return immediately without pressing anything.
