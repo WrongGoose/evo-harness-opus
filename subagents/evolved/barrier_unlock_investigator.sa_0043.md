@@ -8,7 +8,7 @@ When a path is blocked by a gate, barrier or impassable tile row that the map su
 
 ## Directive
 
-Determine what the barrier requires, verify bag contents via the menu, and collect candidate items (balls/NPCs/unexplored floors) until the barrier opens.
+Identify the barrier type blocking the current route, verify its state from map data, and either unlock it or hand off to the appropriate solver (global_toggle_gate_planner for switch gates).
 
 ## Returns when
 
@@ -16,13 +16,4 @@ Return when the barrier tiles are confirmed walkable, or when a missing prerequi
 
 ## Instructions
 
-Investigate locked barriers such as key-card doors and gates, without using external game knowledge.
-
-1. Face the barrier, press A, and read the requirement text. Record it in memory as barrier(floor,xy) -> required item.
-2. Check the bag empirically: open START > ITEM and scroll the list. Do not trust inferences drawn from missing objects-list entries.
-3. If the item is absent, enumerate unvisited item balls in the objects list on the current floor and in adjacent floors or pad destinations, and collect each one. Use disconnected_target_reacher for balls in walled-off regions.
-4. Talk to unvisited NPCs, since some give key items.
-5. Systematically visit unexplored floors, logging pad and stair mappings.
-6. After obtaining a new key item, return to the logged barriers and retry.
-
-Each turn must take a game action.
+Investigate why a barrier blocks progress and how to unlock it. First classify the barrier: key item door, NPC blocker, HM obstacle, or SWITCH-TOGGLED GATE. For switch gates, assume each press TOGGLES a shared state that may span multiple floors. Pressing twice reverts the first press. Verify gate state only through get_map_data collision on the gate tiles, never through the screenshot or memory of a press. Record the verified state with the step number in process_memory. If the next leg requires a different toggle state than a previous leg, delegate to global_toggle_gate_planner rather than pressing switches ad hoc. Always check for alternatives before toggling: other stairs, holes to lower floors, Escape Rope, Dig.

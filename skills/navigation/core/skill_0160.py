@@ -1,6 +1,6 @@
 """nav_to_learned_blockers_flee
 
-Superseded in practice by nav_to_blocked_cells_flee_replan, which accepts caller-supplied blocked tiles (gates) and replans after every chunk. The agent ignored this skill in the Mansion.
+Not invoked when it was needed in the mansion; mansion_nav_flee_learn_blockers_loop covers the flee + learned-blocker + warp-detect loop with status returns.
 
 effectiveness: low
 """
