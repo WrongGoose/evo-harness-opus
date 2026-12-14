@@ -1,3 +1,3 @@
 # Current goal: beat Lt. Surge (Thunder Badge)
 
-Outdated: the agent has moved past Vermilion, Celadon and the Rocket Hideout (LIFT KEY obtained). Current goal: climb Pokemon Tower to the top floor to resolve the ghost/Mr. Fuji event. Wild Gastly show as identified, which suggests the Silph Scope is held. Afterwards, return to the remaining Rocket Hideout/Giovanni objectives as needed.
+Current goal (updated): finish the Pokemon Tower 7F Rockets and rescue Mr. Fuji, which gives the POKé FLUTE. Next, wake Snorlax and continue to Fuchsia (Koga). Thunder Badge was obtained long ago.
