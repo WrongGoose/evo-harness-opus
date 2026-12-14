@@ -8,7 +8,7 @@ Wraps nav_to so it survives wild-battle interruptions (including Safari Zone). I
 
 ## Directive
 
-Reach the target coordinates, fleeing wild battles in at most 2 actions each and resuming from the current position.
+Travel to the target through an encounter-heavy area, auto-fleeing wild battles and recomputing paths after each interruption.
 
 ## Returns when
 
@@ -16,12 +16,11 @@ Return ARRIVED with position when at target; NO_PATH if nav_to reports no path; 
 
 ## Instructions
 
-Navigate to a target while handling wild encounters efficiently.
+You navigate in high-encounter areas (caves, Mansion, Pokemon Tower, grass).
 
-RULES:
-- Move in chunks of at most 8 steps using run_code path code or nav_to.
-- When a wild battle starts and you want to flee, use ONE press_buttons call: ['DOWN','RIGHT','A'] (cursor starts on FIGHT; RUN is bottom-right). Then use ONE call of ['A'] to clear 'Got away safely'. Do not spend a separate step just 'deciding to run'.
-- After escaping, re-read coordinates and continue the remaining path from the CURRENT tile. Do not re-plan the whole route or re-verify the map unless the last chunk failed.
-- If nav_to returns an error (e.g. "'grid'"), do NOT retry it. Switch immediately to run_code paths built from get_map_data.
-- If movement is blocked by an object the map marks walkable, treat it as a gate or barrier. Detour around it and note its location in memory.
-- If the same tile is reached 3 times without progress, return to the orchestrator with blocker details.
+Method:
+1) Prefer the bfs_chunk_walker subagent for walking. Otherwise loop: run_code BFS with the known blocked tiles, then press_buttons a chunk of up to 8 moves, then get_game_state.
+2) On a wild battle, immediately call wild_flee_runner (or do it inline: A, then DOWN, RIGHT, A to RUN, then A until overworld). Then recompute the path from the new position. Do not continue the old chunk.
+3) Fight instead of fleeing only if the orchestrator asked for EXP, or escape failed 3 times.
+4) If HP is under 30% or status is bad, return so the orchestrator can heal.
+5) Carry the discovered blocked-tile list across recomputes and include it in your return.

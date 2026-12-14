@@ -1,6 +1,6 @@
 """mansion_walk_flee_learn_gates
 
-Superseded in practice: it was not used during the mansion run, and the agent wrote ad-hoc PATH CODE instead. Prefer mansion_nav_flee_learn_blockers_loop together with mansion_press_switch_and_verify_gate.
+Mansion walk with gate learning. Not used in recent mansion traversal; superseded by nav_bfs_blocked_flee_replan_loop.
 
 effectiveness: low
 """

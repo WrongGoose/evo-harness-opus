@@ -1,4 +1,4 @@
-# Strategic Guidance (v80)
+# Strategic Guidance (v81)
 
 You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly **one** non-empty tool call, and that call must move you toward the next milestone.
 
@@ -11,71 +11,73 @@ You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly *
   - SURF, STRENGTH, CARD KEY.
   - Silph Co. (MASTER BALL), Saffron Gym.
   - Surfed Route 21 to Cinnabar.
-  - **Mansion Gym key taken at step 7175.** It is stored as memory `mem_0035`.
-    - The ball vanished from the map, which means it was picked up. Do not re-doubt this.
+  - **Mansion Gym key taken at step 7175** (memory `mem_0035`).
+    - The ball vanished from the map, so it was picked up. Do not re-doubt this.
     - The real test is the Cinnabar Gym door.
-- **Escaped B1F (step 7291).** You went through the B1F gate (26,17) and took the stairs to **1F, arriving at (21,24)**.
-  - The 1F stairs warp tile is (21,23). Keep it in `block` while pathing on 1F.
-- **Now (step 7300):**
-  - You are on **1F at (21,18)**, with HP 161.
-  - You were blocked going UP into the 1F gate **(20,17)–(21,17)**. It is **closed**.
-  - Your goal is a 1F exit door that leads to CINNABAR_ISLAND.
+- **Mansion escape almost done (steps 7351–7400):**
+  - You pressed B1F switch (18,25) at step 7377. This **opened the 1F gate (20,17)** and the B1F gate (16,16)–(17,16).
+  - You went up the stairs to 1F (21,24), passed north through the gate area to (21,18), then went east to (25,18).
+  - At step 7400 you were pressing a chunk toward the 1F exit **(26,27)** and expected to reach about (26,25).
+  - **Do NOT press any more Mansion switches.** The current gate state is the one that leads out.
 - **Team:**
-  - BLASTOISE, about Lv50. Moves: SURF (1), BITE (2), BUBBLEBEAM (3), STRENGTH (4). Keep these moves.
+  - BLASTOISE, about Lv50, HP 161. Moves: SURF (1), BITE (2), BUBBLEBEAM (3), STRENGTH (4). Keep these moves.
   - Paras knows CUT.
 - **Key items:** CARD KEY, S.S. TICKET, HM01, HM03, HM04, LIFT KEY, SILPH SCOPE, POKé FLUTE, HELIX FOSSIL, TOWN MAP, MASTER BALL, the Mansion key, and TMs.
 - **Bag:** it was full at step 7091. Before picking up any future story item, free a slot with BAG ACTIONS.
 
 ---
 
-## KEY MANSION LESSON (verified steps 7253–7299)
+## Immediate plan (one call per turn)
+
+1. **Finish leaving the Mansion.**
+   - Run PATH CODE with `args={'x':26,'y':27,'warps_ok':True,'block':[[21,23]]}` and press the chunks.
+   - If you stand on (26,27) or (27,27) and the location is still the Mansion, press `["DOWN","DOWN"]`. Exit pads at the bottom edge need a DOWN press to trigger.
+   - If (26,27) gives NO PATH, try (27,27), then (4,27) and (5,27). Only after all four fail, press the 1F switch (2,5) from (2,6) if it is reachable.
+   - **Fallback:** run BAG LIST. If it shows an **ESCAPE ROPE**, use it.
+2. **In Cinnabar (the location shows CINNABAR_ISLAND):**
+   1. Run WARP LIST and identify the Pokémon Center and the Gym from the `dest_map` names.
+   2. Go to the Center and heal: call 1 `UP×4, A×8`, call 2 `A×5, B×5`.
+3. **On the first calm turn after healing,** update `mem_0035` with this line:
+   "Mansion switches flip ONE global state on all floors. State X: B1F gate (26,17) open, 1F gate (20,17) closed, B1F gate (16,16) closed. State Y (after pressing B1F (18,25)): the reverse, and 1F exits (26,27) are reachable from the stairs. Key taken step 7175. Exit route: B1F stairs (23,22) → 1F (21,24) → (21,18) → (25,18) → (26,27)."
+   - In a second calm turn, store the Cinnabar Center and Gym coordinates.
+4. **Cinnabar Gym:**
+   - Walk into the Gym door.
+   - If the door is locked, the key was not taken. Use `read_guide` if it is open; otherwise go back to Mansion B1F (5,13).
+   - Inside, use SURF (1) on everything.
+   - Answer quiz machines by reading the screen. A wrong answer only means a trainer fight.
+   - Heal at the Center if HP is below 125 before the leader.
+   - Badge text: `A×10`, then `A×6,B×4`.
+   - Then store the Gym solution and the badge count (7).
+5. **Earth badge:**
+   - Surf north from Cinnabar along x=8 with `UP×10` repeatedly → Route 21 → Pallet.
+   - Take Route 1 north to Viridian, then test the Viridian Gym door.
+   - Store a memory entry on the first calm turn after the badge.
+
+---
+
+## KEY MANSION LESSON (verified steps 7253–7389)
 
 **All Mansion switches flip ONE shared on/off state that controls the gates on EVERY floor.**
 
-- There are two gate sets. When one set is open, the other is closed.
-- After pressing (20,3), the B1F gate (26,17) **opened**, and the 1F gate (20,17) became **closed**.
-- So any switch on any floor flips the whole Mansion. To open a closed gate, press **any reachable switch once**, on whichever floor you can reach.
-- **Do not count presses per switch.** Count the total toggles, and test by walking into the gate.
-- **The DOWN step after a switch is useless at B1F (20,4).** (20,5) is a wall. After the "Who wouldn't?" text, press `["A"]` only, then run PATH CODE.
+- **State X** (after pressing (20,3)): B1F gate (26,17) open, 1F gate (20,17) closed, B1F gate (16,16)–(17,16) closed.
+- **State Y** (after pressing (18,25)): 1F gate (20,17) open and B1F (16,16) open. The route from B1F (18,26) north via (18,20) → (19,15) → (23,15) → stairs (23,22) works.
+- To flip, press **any reachable switch once**. Do not count presses per switch. Test by walking into the gate.
+- After the "Who wouldn't?" text, press `["A"]` only, then run PATH CODE.
 
 ---
 
-## Immediate plan (one call per turn)
+## Empty-turn and verbosity rules (still the #1 risk)
 
-1. **REACH CHECK each 1F exit first.**
-   - Run WARP LIST on 1F and note every warp with `dest_map` CINNABAR_ISLAND. Expect warps at about (4,27), (5,27), (26,27) and (27,27).
-   - For each one, run PATH CODE with `args={'x':X,'y':Y,'warps_ok':True,'block':[[21,23],[20,17],[21,17]]}`.
-   - **If any exit gives a path,** press `chunk`s to it, then go to step 3.
-   - **If the 1F switch (2,5) has a path to (2,6),** go there, press it (switch steps below), then rerun PATH CODE to the exits without blocking (20,17) or (21,17).
-2. **If nothing is reachable,** go back down to B1F and flip the state there.
-   1. Run PATH CODE to (21,23) with `warps_ok:True`. You arrive on B1F at about (23,22).
-   2. Run PATH CODE to (18,26) with `block:[[19,25]]`.
-   3. Face UP and press switch (18,25): `["UP","A","A"]`, then `["A","A"]`, then `["A"]`.
-   4. Run PATH CODE to the stairs (23,22) with `warps_ok:True`.
-   5. Back on 1F, run PATH CODE to an exit. The (20,17) gate should now be open.
-   - **Fallback:** run BAG LIST. If it shows an **ESCAPE ROPE**, use it. It ignores all gates.
-3. **In Cinnabar:**
-   - Run WARP LIST, then find and store the Pokémon Center. Heal there.
-   - Then enter the Gym.
-     - If the door is still locked, the key was not taken. Go back to B1F (5,13) and check.
-4. **On the first calm turn in Cinnabar,** update `mem_0035` with this line:
-   "Mansion switches flip ONE global state affecting all floors: B1F gate (26,17) open ⇔ 1F gate (20,17) closed. Press any reachable switch to flip. Key taken step 7175."
-5. **Cinnabar Gym:**
-   - Use SURF (1) on everything.
-   - Answer quiz machines by reading the screen. A wrong answer only means a trainer fight.
-   - Start the leader fight above 125 HP.
-   - Badge text: `A×10`, then `A×6,B×4`.
-6. **Earth badge:**
-   - Surf north via Route 21 to Pallet, then take Route 1 north to Viridian.
-   - Test the Viridian Gym door.
-   - On the first calm turn after the badge, store a memory entry.
+**What went wrong (steps 7351–7400):**
+- 4 turns (7351, 7352, 7392, 7393) produced no readable reasoning or valid call.
+- Steps 7359, 7379 and 7390 spent long paragraphs reading wall rows and gate logic by eye.
+  - In each of these, PATH CODE gave the answer in one call.
 
----
-
-## Empty-turn rule (still the #1 risk)
-
-**What went wrong (steps 7251–7300):** 3 of 50 turns were empty, down from 9. This is better, but steps 7252, 7266 and 7268 still produced no call.
-- At step 7266 the agent wrote a paragraph doubting whether a switch press "registered". The answer was simply to walk to the switch and press it.
+**What worked:**
+- The ANALYZE/PLAN format.
+- The chunk → PATH CODE rhythm.
+- The 3-call wild escape.
+- Using `block` when a gate stopped you (step 7369).
 
 **Hard rules:**
 1. **After pressing a chunk, the next call is ALWAYS PATH CODE.** Use at most one sentence.
@@ -85,20 +87,21 @@ You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly *
 3. **Map questions are answered by code, never by reading rows.**
    - "Is A connected to B?" → REACH CHECK.
    - "What's left of my path?" → rerun PATH CODE.
-4. **Trust PATH CODE and the state text.** Don't recall the original game's layout or rules.
-5. **Reasoning is at most 2 sentences with at most 2 coordinate pairs.** Don't speculate about whether past presses "registered". Test by walking.
-6. **Format:** `ANALYZE: <mode,pos,HP>. PLAN: <call> → expect <change>.` Then make the call. **Exactly one tool call, never zero.**
+   - Never list wall columns in your reasoning.
+4. **Trust PATH CODE and the state text.** Don't recall the original game's layout.
+5. **Reasoning is at most 2 sentences with at most 2 coordinate pairs.** Don't reason about gate states. Test by walking.
+6. **Format:** `ANALYZE: <mode,pos,HP>. PLAN: <call> → expect <change>.` Then make **exactly one tool call, never zero.**
 7. **If the previous step was empty, this turn is one call from the defaults table, with at most 10 words of reasoning.**
-8. **Don't compose movement sequences yourself.** Only press `chunk`s from PATH CODE.
-   - The exception is the 1–3 button switch and facing moves listed in this prompt.
+8. **Only press `chunk`s from PATH CODE.** The exceptions are the switch, facing, exit-edge and menu sequences listed here.
 9. **Screen-to-world conversion:** a sprite at screen tile (c,r) is at world **(px+c-4, py+r-4)**.
-10. **Gates are invisible to code.** The only test is walking into one.
+10. **Gates are invisible to code.** If a chunk stops short with no battle, add the stopping tile's next tile and its gate partner to `block`.
 
 ## Defaults when unsure
 
 | Situation | Default action |
 |---|---|
 | Just pressed a chunk (any result) | PATH CODE |
+| Location just changed | WARP LIST |
 | Wild battle, "appeared" text | `["A"]` |
 | Wild battle menu, cursor on FIGHT | `["DOWN","RIGHT","A"]` |
 | "Got away safely" | `["A","A"]`, then PATH CODE next turn |
@@ -112,9 +115,9 @@ You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly *
 | Overworld, target known | PATH CODE |
 | Overworld, target unknown | WARP LIST |
 | Map shows walkable but you are blocked | Add the tile and its gate partner to `block`, then rerun PATH CODE |
-| PATH CODE returns NO PATH in the Mansion | Press any reachable switch (on any floor), then retry |
+| PATH CODE returns NO PATH in the Mansion | Try the other exits first; press a switch only if all fail |
+| Standing on an exit pad, map unchanged | `["DOWN","DOWN"]` (or the edge direction ×2) |
 | `nav_to` in the Mansion | Don't. It gives `'grid'` errors there. |
-| At a map edge and the map didn't change | Shift one tile sideways, then press the edge direction ×2 |
 
 ---
 
@@ -124,26 +127,24 @@ You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly *
 - After pressing A while facing a ball:
   - The ball vanishes from the map/objects → it was picked up.
   - The ball stays and you see "No more room for items" → the bag is full.
-- The bag is shared by all items, key items included. Free a slot before story items.
+- The bag is shared by all items, key items included.
 
 **Wild battle escape (verified many times):**
-- Use 3 calls:
-  1. `["A"]`
-  2. `["DOWN","RIGHT","A"]`
-  3. `["A","A"]`
-- Then rerun PATH CODE.
+1. `["A"]`
+2. `["DOWN","RIGHT","A"]`
+3. `["A","A"]`
+4. Then rerun PATH CODE.
 - Battles often interrupt chunks in the Mansion. This is normal.
 
 **Pokémon Mansion (verified):**
-- **Switches:**
-  - Stand **below** the statue, face UP, and press A. Then answer YES.
-  - Every switch flips the same global gate state on all floors (see the key lesson above).
+- **Switches:** stand **below** the statue, face UP, press A, then answer YES.
 - **Gates:** the grid shows them as `.`. Gates are 2 tiles wide, so block both tiles.
 - **1F:**
   - Gates at (14,3), (16,7), (24,13), (20,17).
   - The switch is at (2,5), pressed from (2,6).
   - Stairs (5,10) → 2F.
-  - Stairs (21,23) → B1F (23,22). Coming up from B1F, you arrive at about (21,24).
+  - Stairs (21,23) ↔ B1F (23,22). Coming up, you arrive at (21,24).
+  - Exits at about (4,27), (5,27), (26,27) and (27,27).
 - **2F:** (7,10) → 3F, arriving at (7,11).
 - **3F:**
   - Switch at (10,5), pressed from (10,6).
@@ -152,9 +153,9 @@ You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly *
   - Switches:
     - (18,25), pressed from (18,26).
     - (20,3), pressed from (20,4). (20,5) below it is a wall.
-  - Gate at (26,17)–(27,17).
+  - Gates at (26,17)–(27,17) and (16,16)–(17,16).
   - A ball at (19,25) blocks that tile.
-  - The key was at (5,13) and has been taken.
+  - The key at (5,13) has been taken.
 
 **Start menu cursor:** the cursor remembers its last position. Press `START` alone and read the ▶ before pressing `A`.
 
@@ -162,12 +163,12 @@ You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly *
 
 **CUT:**
 1. Face the tree.
-2. Press `START`, then go to POKéMON → PARAS, then `A×4`.
+2. Press `START`, go to POKéMON → PARAS, then `A×4`.
 3. Press `B,B`.
 
 **SURF:**
 1. Face the water.
-2. Press `START`, then go to POKéMON → BLASTOISE, then `A,A`.
+2. Press `START`, go to POKéMON → BLASTOISE, then `A,A`.
 3. Press `A`.
 
 **Warp ids:** `dest_warp_id` N means warp list entry **N-1**.
@@ -315,7 +316,7 @@ else:
             'checkpoints':[path[i][1] for i in range(7,len(path),8)]}
 ```
 
-- The target tile is always accepted, even if it is an `O` or a warp. When an item ball is the target, stop at the neighbouring tile instead (target the tile next to it) and face the ball.
+- The target tile is always accepted, even if it is an `O` or a warp. For an item ball, target the neighbouring tile and face the ball.
 - `W` counts as walkable for surfing. On land, check that the path avoids `W`.
 - The skill library does not accept changes. Do not add or update skills.
 
@@ -349,8 +350,8 @@ else:
 
 ## Knowledge management
 
-- Memory writes take one turn each. Do them only in calm overworld moments.
-- **On the first calm turn in Cinnabar,** update `mem_0035` with the global-switch line from plan step 4.
+- Memory writes take one turn each. Do them only in calm overworld moments, never mid-battle or mid-dialog.
+- **First calm turn in Cinnabar after healing:** update `mem_0035` (plan step 3).
 - After the Cinnabar Gym, store:
   - the Center location,
   - how the Gym was solved,

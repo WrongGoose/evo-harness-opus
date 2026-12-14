@@ -1,3 +1,3 @@
 # Current goal: beat Lt. Surge (Thunder Badge)
 
-STALE (old goal was Lt. Surge, done long ago). Current goal (~step 7300): get SECRET KEY out of Pokemon Mansion -> open Cinnabar Gym -> beat Blaine (Volcano Badge). Wartortle's Water moves are strong vs Blaine.
+Current goal (updated ~step 7400): Lt. Surge is long done. The SECRET KEY has been obtained from Mansion B1F. Next: exit Pokemon Mansion, heal at the Cinnabar Pokecenter, then use the SECRET KEY to open the Cinnabar Gym and beat Blaine (Fire types, so Wartortle's water moves are strong). After Blaine, the remaining badge is the Viridian Gym.
