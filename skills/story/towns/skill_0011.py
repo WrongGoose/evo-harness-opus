@@ -1,8 +1,8 @@
 """pokecenter_heal
 
-Pokecenter heal. The agent did this manually at the Rock Tunnel Pokecenter (UP x4 from the door, A x6, B x6) instead of calling run_skill; prefer calling this skill.
+Pokecenter heal. Do not mix B presses into the heal dialogue, because B cancels at the YES/NO prompt. Prefer pokecenter_nurse_heal_A_only.
 
-effectiveness: medium
+effectiveness: low
 """
 P = tools['press_buttons']
 loc = str(tools['get_game_state']().get('location', ''))

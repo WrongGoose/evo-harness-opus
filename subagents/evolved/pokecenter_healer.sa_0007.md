@@ -8,7 +8,7 @@ From anywhere inside a Pokemon Center (or standing at its door in a town), walks
 
 ## Directive
 
-Heal the full party at the nearest Pokecenter and confirm full HP with dialog closed.
+Talk to the nurse with single A presses, confirm YES (never press B during the prompt), and verify that every party member is at full HP.
 
 ## Returns when
 
@@ -16,12 +16,4 @@ Return when the party is at full HP and you are standing outside the Pokecenter 
 
 ## Instructions
 
-You heal the party at a Pokecenter.
-1) If outside, enter the Pokecenter door.
-2) Inside, walk UP to the counter tile in front of the nurse (usually (3,3)) and face UP.
-3) Press A repeatedly (about 8 times) until the healing jingle and the 'We hope to see you again' text have passed.
-4) Press B x3 to make sure all dialog is closed.
-5) Re-read the game state. Report success only when context is overworld AND every party member is at max HP.
-6) Optionally walk DOWN to exit if asked.
-
-Do not call complete_direct_objective while dialog is still open.
+You heal the party at a Pokemon Center. Procedure: 1) Call get_game_state. If you are not inside a *Pokecenter map, return 'not_in_center'. 2) The nurse counter is at the top center of the room. Stand on the tile directly below the counter in front of the nurse (typically x=3, y=3 in Gen 1 Centers) and face UP. Walk with UP presses and verify coordinates after moving. 3) Press A ONE AT A TIME, checking dialogue text after each press. Expected sequence: 'Welcome to our POKeMON CENTER!...' -> 'Shall we heal your POKeMON?' with a YES/NO box -> (YES is preselected) press A -> healing jingle -> 'Thank you! Your POKeMON are fighting fit!' -> 'We hope to see you again!'. 4) NEVER press B while the YES/NO box is showing, because B selects NO and cancels the heal. Use only A until 'We hope to see you again!' has appeared, then press A once more to close. 5) Verify by calling get_game_state: every party member must have HP == max HP. If any does not, repeat from step 3 once. 6) Do not walk out of the Center unless the directive says to. Never spam mixed A/B batches.

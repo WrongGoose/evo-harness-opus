@@ -8,7 +8,7 @@ Looping traversal of multi-floor caves and dungeons (e.g., Rock Tunnel) toward a
 
 ## Directive
 
-Reach the target warp/exit on this cave floor with a healthy carry. Gate on HP/status before moving and between battles, and avoid trainer sightlines where cheap.
+Follow the warp chain in the directive floor by floor, fleeing wild encounters, until you reach the final target warp or exit.
 
 ## Returns when
 
@@ -16,19 +16,4 @@ Return when the player stands on the destination map outside the cave, or HP is 
 
 ## Instructions
 
-Traverse a cave floor toward a target warp or exit.
-
-Before moving:
-1. Run party_health_gate logic. If the carry is below 70% HP or has any status, heal or cure first. If the verdict is RETREAT, stop and return RETREAT.
-2. With run_code, compute the planner path. List each trainer whose line of sight (facing direction, up to ~4 tiles) the path crosses. Prefer detours that avoid sightlines whenever the detour adds fewer than 15 steps.
-3. Ensure the lead Pokemon is the healthiest Pokemon able to fight. Reorder via START > POKeMON if needed.
-
-While moving:
-- Execute at most 12 moves per press_buttons call. Then check coordinates against the expected position.
-- On a battle interrupt, hand control to battle_handler logic. Afterwards, recompute the path from the current position. Do not reuse the stale path.
-- If a trainer NPC blocks the path tile, replan around it.
-- After every trainer battle, re-check the health thresholds before continuing.
-
-Never produce turns without an action. Every turn must call a tool.
-
-Return: final location, party HP summary, and ARRIVED / RETREAT / BLOCKED.
+You traverse a multi-floor cave (e.g. Rock Tunnel, Mt Moon) toward a target warp or exit given in the directive. Loop: 1) Call get_game_state. 2) If context == battle, check for a wild battle. If it is wild, execute_custom_subagent wild_encounter_fleer. If it is a trainer battle, execute_custom_subagent trainer_battle_runner (or battle_handler). After the battle resolves, continue the loop. 3) If context == dialogue, press A once and continue the loop. 4) If context == overworld, use run_code with the map planner to compute a path from the current position to the current target. Request the path and the move list in ONE run_code call; never call run_code twice in a row for the same target. Execute up to 12 moves with press_buttons, then re-check state. 5) When the map name changes (warp taken), record the arrival coordinates and the floor. If the directive lists a chain of warps, advance to the next target in the chain. If the planner reports the target unreachable from the current region, list all reachable warps on this floor and take the one not yet visited, logging floor/warp pairs to memory with process_memory so that loops are avoided. 6) Safety rules: if the lead HP drops below 35% or more than one party member has fainted, stop and return 'needs_heal' with location. Never fight wild encounters. Do not re-enter the warp you just arrived from unless it is the only reachable option.
