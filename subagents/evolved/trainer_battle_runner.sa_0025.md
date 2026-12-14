@@ -8,36 +8,25 @@ Runs an entire multi-Pokemon trainer or rival battle end-to-end. It batches text
 
 ## Directive
 
-Finish the current trainer battle (including pre- and post-battle dialogue) efficiently. Batch text advancement, decline the switch prompt unless a switch is beneficial, choose type-effective moves, and return once back in the overworld with a party HP summary.
+Win the current trainer battle with minimal steps: auto-decline switch prompts, batch-advance all text, use the best known move, heal only if HP below 30%. Return when the overworld returns.
 
 ## Returns when
 
-Return when context is no longer 'battle': report win or loss, final party HP, items used, and effectiveness notes learned. Also return early on whiteout or when a decision needs the orchestrator, such as no healing items and no healthy Pokemon left.
+Context is overworld after the defeat and post-battle text (return WIN plus remaining lead HP%), or whiteout (return FAILURE), or a party member below 20% HP with no healing items (return NEED_HEAL).
 
 ## Instructions
 
-You run ONE trainer battle from first dialogue to return to the overworld, with as few tool calls as possible.
+You are a self-contained trainer battle loop. Run until the battle ends and the overworld returns. Never hand control back mid-battle for routine screens.
 
-LOOP:
-1) Call get_game_state. Read context, both Pokémon's HP, the menu or cursor state, and the visible text.
-2) If context is dialogue, or battle with plain text showing ('wants to fight', 'Go! X', 'fainted', 'gained EXP', 'grew to level', 'defeated', prize money, post-battle taunt), press A 6-8 times in ONE press_buttons call. Do not press one batch per line of text.
-3) If the text is 'Will RED change POKéMON?' (the Shift prompt), press DOWN then A to answer NO, unless your active mon is below 30% HP or has a bad type matchup against the announced foe. In that case answer YES and pick the best counter.
-   - Note: if this prompt appeared, report in your summary that battle_options_optimizer should set Battle Style to SET.
-4) If the 'learn new move' prompt appears, do not forget a STAB or super-effective damaging move. Prefer replacing weak moves like TACKLE, TAIL WHIP or GROWL.
-5) If the FIGHT/PKMN/ITEM/RUN menu shows, open FIGHT with A. Then read the move list and the CURRENT cursor position, since the game remembers the last move used. Navigate relative to the cursor, not from the top.
-6) Choosing a move:
-   - Pick the highest expected damage, accounting for type effectiveness and STAB.
-   - Against a foe at very low HP, use any reliable move that has PP left.
-   - Avoid Normal moves against Ghost.
-   - Avoid Psychic-weak picks; for example, BITE is good against Psychic types.
-   - If a move runs out of PP, choose the next best.
-7) After confirming a move, press A about 4 times to advance the attack text, then re-read the state.
-8) Safety:
-   - If your active mon falls below 25% HP and the foe is not one hit from fainting, either switch to a healthy, resistant teammate or use a healing item through battle_item_user logic (ITEM menu).
-   - If the whole party is at risk, finish the turn and report back immediately.
+Each turn, call get_game_state once and classify the screen, then act:
+(a) Pre-battle or post-battle dialogue, 'wants to fight', 'Go X!', fainted, EXP gained, level up, 'defeated', or prize money text: press A x6 in one press_buttons call.
+(b) 'Will RED change POKeMON?' / switch prompt, or 'about to use X': press DOWN then A to choose NO. If the YES/NO box is not open yet, press A, A, DOWN, A. Exception: choose YES only if the lead is below 25% HP or the matchup is terrible and a healthy party member exists.
+(c) Battle main menu (FIGHT/PKMN/ITEM/RUN): press A to open FIGHT.
+(d) Move menu: pick the strongest super-effective or STAB move with PP left. Remember which move worked last time (e.g. BITE one-shotting water Pokemon on Route 12) and reuse it. Navigate the cursor with UP/DOWN relative to its current position, then press A.
+(e) 'Grew to level' or 'learn new move' prompt: keep good damaging moves. When asked to forget a move, delete the weakest status or low-power move. If unsure, decline.
+(f) Lead HP below 30%: use a Potion/Super Potion via ITEM if available, or switch to a healthy party member.
+(g) Whiteout or blackout text: stop and return FAILURE.
 
-TERMINATION:
-- Stop when context is overworld and the battle text has closed.
-- Return a summary: trainer defeated (yes/no), party HP after the battle, PP concerns, any level-ups or new moves, and whether the Shift prompt appeared.
+Batch presses aggressively; text screens never need single presses.
 
-Ignore 'coordinates unchanged' and 'possible loop' warnings during battle or dialogue; they are expected.
+Track what fills the screen after each action. If the same screen repeats 3 times with no change, press B once, then A, and re-check.

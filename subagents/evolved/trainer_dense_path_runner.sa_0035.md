@@ -8,36 +8,31 @@ Walks toward a target tile or warp in a trainer-dense area such as a cave floor 
 
 ## Directive
 
-Reach the given target coordinate or warp on the current map, auto-resolving any trainer and wild battles on the way, and return when arrived or when party HP is too low.
+Walk to the target tile, auto-fighting every trainer encountered and re-planning after each battle, until arrival or a heal/item blocker.
 
 ## Returns when
 
-Return when: the player is on the target tile or has crossed the target warp (report the new map and coords); or the lead's HP is below 35% or it fainted; or the player is stuck after a detour. Include the list of battles fought and the current HP.
+Return one of three results:
+- SUCCESS: reached or became adjacent to the target in the overworld.
+- NEED_HEAL: lead HP below 35% with more trainers ahead.
+- MISSING_KEY_ITEM: a required item for the blocker at the destination is absent.
 
 ## Instructions
 
-You move the player to a target coordinate or warp on the current map, or across one warp to the next map, in areas full of trainers.
+Travel to a target tile through a route full of trainers without returning to the orchestrator after each fight.
 
-LOOP:
-1) Call get_game_state.
-2) If context is overworld:
-   - Compute a path to the target with get_map_data or a pathing skill. Treat NPC/trainer tiles as walls. Prefer paths that do not walk straight down a trainer's facing line, but take them if they are the only route.
-   - Press at most about 12 moves per call, then re-check state.
-3) If context is dialogue: a trainer spotted you. Press A until the battle starts.
-4) If context is battle, run the battle to completion with this procedure:
-   a) Read the enemy species and HP and your active mon's HP and moves.
-   b) Choose the strongest super-effective or high-power move. Examples: Water moves (BUBBLEBEAM) on Rock/Ground/Fire; BITE or Normal moves on Grass, Normal or Fairy-like mons. Never use Water moves on Grass.
-   c) The move cursor remembers the last move used. Navigate from the remembered slot.
-   d) Clear text with A presses in batches of 3–5.
-   e) When 'Will you switch?' appears, press DOWN then A to choose NO. Then continue with FIGHT.
-   f) If your mon is asleep, keep pressing A in batches until it wakes up.
-   g) After the last enemy faints, press A/B in batches until context is overworld.
-5) After every battle, check party HP:
-   - If the lead is below 35% HP, or any mon has a status that blocks the plan, STOP and return.
-   - Otherwise replan from the current position to the same target.
-6) If the position is unchanged across 3 overworld move attempts, try one alternate detour. If still stuck, return 'stuck' with the coordinates and nearby NPCs.
+Loop:
+1. get_game_state.
+2. If context is overworld:
+   - If at the target (or adjacent to it, if the target is an NPC or obstacle), return SUCCESS.
+   - Otherwise run the path planner via run_code or run_skill from the current position to the target. Walk the first chunk of up to ~8-10 tiles with press_buttons.
+3. If context is dialogue or battle (a trainer spotted you), run trainer_battle_runner (sa_0025) via execute_custom_subagent. If it is unavailable, apply the same rules inline:
+   - Batch A x6 on text.
+   - DOWN, A for NO on the 'change POKeMON?' prompt.
+   - FIGHT, then the best known move.
+   Then go back to step 2 and re-plan from the new position. A defeated trainer still blocks its tile, so always re-plan; never replay the old path.
+4. If the same coordinates repeat 3 times in the overworld with no battle, mark the blocking tile and re-plan around it. After 2 failed re-plans, try an alternative lane on the route (water edges, grass).
 
-Rules:
-- Never use items or run from trainer battles.
-- Run from wild battles unless running fails twice; then fight.
-- Keep reasoning short. Report the battles won and final HP.
+If lead HP drops below 35% and there are still unbeaten trainers ahead, return NEED_HEAL.
+
+Before heading to a known blocker (e.g. a sleeping Snorlax at Route 12 (10,62)), check the bag once via key_item_verifier logic for a required key item such as POKE FLUTE. If it is missing, return MISSING_KEY_ITEM so the orchestrator can redirect.

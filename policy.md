@@ -1,4 +1,4 @@
-# Strategic Guidance (v50)
+# Strategic Guidance (v51)
 
 You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly **one** tool call, and that call must move you toward the next milestone.
 
@@ -10,92 +10,99 @@ You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly *
   - Thunder: assumed at ~2551 but **never verified**.
   - Rainbow: Erika beaten at ~3750.
 - **Rocket Hideout:** Giovanni was beaten around step 4050.
-- **SILPH SCOPE is held.** Ghosts in the Tower show up as "GASTLY".
-- **Rival:** beaten on Pokémon Tower 2F, around step 4150.
+- **Pokémon Tower:** SILPH SCOPE is held. The Rival was beaten on 2F (~4150). The three 7F Rockets were beaten (~4300). The Mr. Fuji event was probably done between 4300 and 4350, but this is **not verified**.
 - **Team:**
   - **BLASTOISE Lv40+**, max HP **126**.
-  - Moves, verified by cursor use at steps 4271 and 4290:
+  - Moves, in slot order:
     1. TACKLE
     2. BITE
     3. BUBBLEBEAM
     4. WATER GUN
   - Paras knows CUT.
-- **Key items:** S.S. TICKET, HM01 CUT, TM01, TM21, LIFT KEY, SILPH SCOPE.
-- **Healing items:** a few POTIONs, about 2 SUPER POTIONs, PARLYZ HEAL ×3, AWAKENING ×2. The state's item list is the truth.
-- **Step 4300:**
-  - Position: **Pokémon Tower 7F** at (10,7), HP 93/126.
-  - Three Rocket grunts are beaten: at (10,11), (10,9) and (10,7). The third battle's EXP text was still showing.
-- **Current milestone:** finish 7F, talk to Mr. Fuji (expected further UP the column, around x=10, y≈3–4), and get a new key item (hypothesis: POKé FLUTE).
+- **Key items:** S.S. TICKET, HM01 CUT, TM01, TM21, LIFT KEY, SILPH SCOPE, and **POKé FLUTE? (not yet verified)**.
+- **Step 4400:**
+  - Position: **Route 12** at (12,52), HP 95/126.
+  - Three Fisherman trainers on Route 12 are beaten, at (13,31), (5,35) and (12,52).
+- **Current milestone:** wake the **Snorlax at (10,62)** on Route 12 with the POKé FLUTE, then continue south toward Fuchsia City (5th badge).
 
 ---
 
-## What worked in steps 4201–4300 (keep doing it)
+## FIRST THING on the next calm overworld turn: verify the flute
 
-- **Reached 7F and beat three Rocket trainers with no damage problems.** HP stayed at 93–99.
-- **BUBBLEBEAM one-shots** Golbat, Koffing and Zubat.
-- **BITE crits Drowzee.**
-- **WATER GUN** handles Normal types (Rattata, Raticate).
-- **Move cursor memory works within a battle.**
-  - From BUBBLEBEAM: `UP` gives BITE, `DOWN` gives WATER GUN.
-- **`DOWN, A` at "Will RED change POKéMON?" = NO.** This was used reliably.
-- **Walking UP along the x=10 column on 7F** triggers each Rocket in turn. This is the right route.
+At step 4360 the agent was "wondering whether we have the Poke Flute". **Never walk to a blocker on an unverified belief.**
+
+1. Read the item list in the state text.
+   - If it shows **POKé FLUTE**, store "verified: have POKé FLUTE (step N)".
+   - If it does **not**, go back to Lavender. Visit Mr. Fuji's house (the small house in Lavender) and talk to Fuji with `A×8`. If he isn't there, go back to Tower 7F.
+2. Then plan to **(10,61)**, the tile north of Snorlax.
+   - If the planner says unreachable, try (9,62) or (11,62) and face Snorlax.
+3. Face Snorlax (`DOWN` from (10,61)).
+4. Use the flute: `START` → ITEM → scroll to POKé FLUTE → `A` (USE).
+   - Expected: "SNORLAX woke up!" and a wild battle against Snorlax Lv30.
+5. Snorlax battle:
+   - Use BITE or WATER GUN, and heal if HP < 50.
+   - Hypothesis: Snorlax leaves the map after the battle whether you win or run. Check with the map/objects afterward and store the result as verified.
+6. Continue south down Route 12, then go west along Routes 13 → 14 → 15 to **Fuchsia City**. Heal at the Fuchsia Center, then take the gym.
+
+---
+
+## What worked in steps 4351–4400 (keep doing it)
+
+- **Every Fisherman battle was won with zero damage taken** (HP stayed at 95).
+  - BITE one-shots most Water types (Goldeen, Poliwag, Shellder, Horsea, Tentacool).
+- **The planner plus chunked paths worked.** Trainers interrupted chunks. The agent battled them and then re-planned correctly.
+- **`A,A` on a FIGHT menu with a remembered cursor** opens FIGHT and fires the last-used move.
 
 ## What wasted steps (fix these)
 
-1. **Each 2-Pokémon trainer battle took about 18 turns.** Most of those turns were `A×3` on pure text.
-   - Use the bigger text batches in the "Text batching" table below.
-   - The biggest saving is **after "RED defeated ROCKET"**. Nothing but text remains there, so press `A×8` in one turn instead of 4–5 turns of `A×3`.
-2. **Between foes, 3 turns were spent going "about to use X" → prompt → `DOWN, A`.**
-   - Instead, press `A, A, DOWN, A` in one turn when "about to use" is on screen.
-   - If you end up on the party screen, press `B` once.
-3. **There was still an empty or malformed turn at 4262, at a battle transition.**
-   - When the screen is mid-transition or unclear, just press `["A"]`.
-   - Never send a call without the `buttons` array.
+1. **The `A, A, DOWN, A` batch on "about to use X" NEVER worked.** It failed 5 times out of 5. Every time, the next turn still showed the switch prompt with the cursor on YES and needed another `DOWN, A`. The DOWN and A are swallowed while the text is still printing.
+   - **New rule:** on "about to use X", press **`A`** alone. Then, on the prompt, press **`DOWN, A`**.
+   - **Hypothesis to test once:** on the "about to use" screen, press `A, B, B`. In Gen 1, B answers NO on yes/no boxes, and B on the FIGHT menu does nothing.
+     - If you land on the FIGHT menu in one turn, store this as verified and use it from then on.
+     - If it fails, go back to the `A` then `DOWN, A` rule.
+2. **Fainted text followed by EXP text took 2 turns of `A×3`.**
+   - Use **`A×6`** right after "X fainted!".
+   - It is safe: even a move-learn prompt spammed with A will forget slot 1 (TACKLE), which is fine.
+3. **Post-battle speech took 2 turns (`A×8` then `A×4`).**
+   - Use **`A×10`** on "RED defeated…".
+4. **Long free-text reasoning (step 4360).** Keep to the Rule #0 format.
 
 ---
 
 ## Text batching (one turn each)
 
-| Screen shows | Press | Why it is safe |
-|---|---|---|
-| Trainer pre-battle speech | `A×6` | Speech ends in the battle intro. Extra A's are harmless. |
-| "X wants to fight" / "Go! BLASTOISE!" | `A, A` | Stop before the menu so you can pick the move. |
-| Foe fainted / EXP text | `A×3` | A level-up or a move-learn prompt might follow. |
-| "about to use X" | `A, A, DOWN, A` | Answers NO to the switch prompt. |
-| **"RED defeated …" / prize money / post-battle speech** | **`A×8`** | Only text remains. |
-| NPC or story speech (Fuji) | `A×8` | Then `B×4` if an item was received. |
+| Screen shows | Press |
+|---|---|
+| Trainer pre-battle speech | `A×6` |
+| "X wants to fight" / "Go! BLASTOISE!" | `A, A, A` (stop at the menu) |
+| FIGHT menu, cursor already on the wanted move | `A, A` |
+| "Foe X fainted!" / EXP text | `A×6` |
+| "about to use X" | `A`, then next turn `DOWN, A` (or test `A, B, B` once) |
+| **"RED defeated …" / prize / post-battle speech** | **`A×10`** |
+| NPC or story speech | `A×8`, then `B×4` if an item was received |
 
-**Move-learn prompt** ("Try to learn…?" / "forget"):
-- Read it carefully.
+**Move-learn prompt:**
 - Never forget BITE or BUBBLEBEAM.
-- Forgetting TACKLE is fine.
+- Forgetting TACKLE (slot 1) is fine.
 
 ---
 
 ## Plan from here
 
-1. **Finish the current battle:** press `A×3`, then `A×8` once "defeated" is shown.
-2. **7F onward:**
-   1. Run the planner toward Mr. Fuji, or walk `UP` along x=10. Use the `objects` list for his position.
-   2. If another Rocket spots you, battle him using the table above.
-   3. Face Fuji and press `A×8`.
-3. **Expect to be warped to Fuji's house in Lavender.**
-   - Talk to Fuji there and press `A×8`.
-   - **Check the item list for a new key item (POKé FLUTE?).**
-   - Store it as "verified: got <item> from Fuji at step N".
-   - If nothing is new, talk to everyone in the house.
-4. **After Fuji:**
-   - On a calm turn, check badges: START → TRAINER CARD.
-   - If the Thunder Badge is missing, go to the Vermilion Gym at (12,19). You will need CUT for the tree.
-   - Otherwise, a POKé FLUTE probably wakes the sleeping Pokémon blocking a route (hypothesis).
-     - Find an NPC or blocker you could not pass before.
-     - Stand next to it, then use the flute: START → ITEM → POKé FLUTE.
-   - Use `read_guide` only if there is no milestone by about step 4950.
-5. **Healing:** the 5F purified zone at (11,9) heals fully. The other option is the Lavender Center at (3,5).
+1. Close any remaining dialog, then do the **flute verification** above.
+2. Snorlax → Route 12 south → Routes 13/14/15 → Fuchsia.
+   - Trainers along the way: battle them using the table.
+3. **Fuchsia City:**
+   - Heal at the Center.
+   - Store the Center and Gym coordinates in memory.
+   - Take on the gym. The leader is probably Poison type; BUBBLEBEAM covers Poison per the battle table.
+4. On a calm turn, check badges: START → TRAINER CARD.
+   - If the Thunder Badge is missing, it is in the Vermilion Gym at (12,19), behind a CUT tree.
+5. **Healing:** there is no Center on Route 12. Lavender Center (3,5) is north. Fuchsia is ahead.
 6. **If you white out:**
    - Press `A×6`, then `B×4`.
    - Store "verified: whiteout → <place>".
-   - Heal, then return.
+7. Use `read_guide` only if there is no milestone by about step 5000.
 
 ---
 
@@ -190,9 +197,10 @@ print(result)
    4. Check the item list.
    5. Re-plan.
 3. **Unbeaten trainers or NPCs:** talk to them.
-4. **Never trace rows by hand.**
+4. **Snorlax:** use the flute (see above).
+5. **Never trace rows by hand.**
 
-**To talk to an NPC** (for example Fuji), plan to the tile next to them, press the direction that faces them, then press `A×8`.
+**To talk to an NPC**, plan to the tile next to them, press the direction that faces them, then press `A×8`.
 
 The "Same location as 2 steps ago" and "coordinates unchanged" warnings during `run_code`, battles, dialog and menus are expected. Ignore them.
 
@@ -204,41 +212,39 @@ The "Same location as 2 steps ago" and "coordinates unchanged" warnings during `
 2. **Banned:**
    - reasoning over 30 words,
    - reading map rows or counting tiles,
-   - explaining why a prediction diverged,
+   - "wondering" about item ownership instead of reading the item list,
    - parallel calls,
    - text after the call,
    - empty or malformed calls,
-   - calling `goto`, `nav2`, `skill_0001` or any skill that returned "not found".
+   - calling skills that returned "not found".
 3. **Defaults when unsure:**
    - Battle, dialog or a transition screen: `["A"]`.
    - Overworld: the planner.
    - Menu: `["B"]`.
-4. **Blocked move:**
-   - Shift one tile perpendicular and try again.
-   - After 3 failures, change approach.
+4. **When a batch fails the same way twice, change it.** This applies to the "about to use" batch.
 5. **Trust the state text** (HP, item list, coordinates) over your beliefs.
 6. **`complete_direct_objective`:** call it only after the dialog has closed.
 
 ---
 
-## Battle rules (one `press_buttons` per turn, at most 8 buttons)
+## Battle rules (one `press_buttons` per turn, at most 10 buttons)
 
 ### Wild battles: run
 - Press `A`, then `DOWN, RIGHT, A`, then `A`.
 - If you "can't escape", press `A` and try RUN again.
+- **Exception: Snorlax.** Fight it with BITE or WATER GUN, or run. Then check whether it is gone.
 
 ### Trainer battles: moves
 
 | Foe type | Move | Inputs from a fresh battle (cursor on TACKLE) |
 |---|---|---|
-| Ghost (Gastly, Haunter, ghost Marowak) | **BUBBLEBEAM** only. TACKLE does nothing to Ghosts (verified). | `A, DOWN, DOWN, A` |
-| Rock, Ground, Fire, Poison, Flying/Poison (Zubat, Golbat, Koffing) | **BUBBLEBEAM** | `A, DOWN, DOWN, A` |
-| Psychic (Drowzee, Hypno), Grass, Water | **BITE** | `A, DOWN, A` |
-| Normal (Rattata, Raticate) | **WATER GUN** or BUBBLEBEAM | `A, DOWN, DOWN, DOWN, A` |
+| Water (Goldeen, Poliwag, Shellder, Horsea, Tentacool), Psychic, Grass | **BITE** | `A, DOWN, A` |
+| Ghost, Rock, Ground, Fire, Poison, Flying/Poison | **BUBBLEBEAM** | `A, DOWN, DOWN, A` |
+| Normal | **WATER GUN** | `A, DOWN, DOWN, DOWN, A` |
 
-- **Within a battle the cursor is remembered.** Read it from the last move used before pressing.
+- **Within a battle the cursor is remembered.** If it is already on the right move, press `A, A`.
   - From BUBBLEBEAM: `UP` gives BITE, `DOWN` gives WATER GUN.
-- **Choose a move only when the FIGHT/PKMN/ITEM/RUN menu is on screen.** Never put move inputs after text-advance A's in the same press.
+- **Choose a move only when the FIGHT/PKMN/ITEM/RUN menu is on screen.**
 - "Missed" is just bad luck. Use the same move again.
 
 ### Status
@@ -246,7 +252,7 @@ The "Same location as 2 steps ago" and "coordinates unchanged" warnings during `
 - PAR → PARLYZ HEAL, on the very next turn.
 - PSN → cure at a Pokémon Center.
 
-### Item use (verified)
+### Item use
 
 **In battle:**
 1. Press `DOWN, A` to open ITEM.
@@ -257,11 +263,9 @@ The "Same location as 2 steps ago" and "coordinates unchanged" warnings during `
 **Out of battle:**
 1. Press `START`.
 2. Go to ITEM.
-3. Scroll to the potion.
+3. Scroll to the item.
 4. Press `A, A, A, A`.
 5. Press `B, B, B`.
-
-**After a battle:** if HP < 65, or for SLP/PAR, use an item.
 
 ### HP thresholds (max 126)
 
@@ -269,41 +273,42 @@ The "Same location as 2 steps ago" and "coordinates unchanged" warnings during `
 |---|---|
 | Wild battle | 35 |
 | Trainer | 60 |
-| Boss | 55 in battle; start above 100 |
+| Boss or gym | 55 in battle; start above 100 |
 
 ---
 
 ## Verified locations and routes
 
 **Celadon → Lavender:**
-1. Celadon east edge (row 10) → Route 7 (0,2).
-2. Gate → stairs (4,4) → Underground Path.
-3. Walk along row 4, then row 2, to (47,2).
-4. Route 8 building: walk DOWN to the exit.
-5. Route 8 (13,4) → east edge at row 8 → Lavender (0,8).
+1. Route 7.
+2. Underground Path along row 4, then row 2, to (47,2).
+3. Route 8.
+4. Lavender (0,8).
 
 **Lavender Town:**
 - Center (3,5).
 - West exit (0,7–8).
 - Tower door: walk UP from (14,6).
+- South exit leads to Route 12.
 
-**Pokémon Tower stairs:**
+**Route 12:**
+- Fishermen at (13,31), (5,35), (12,52): all beaten.
+- **Snorlax at (10,62).**
 
-| Floor | Stairs |
+**Pokémon Tower:**
+
+| Floor | Stairs / notes |
 |---|---|
-| 1F | Up at (18,9) |
-| 3F | Up at (18,9) |
-| 4F | Up at (3,9), reached from (4,11) by `UP, LEFT, UP` |
-| 5F | Up at (18,9). Heal tile at (11,9). |
-| 6F | Up at (9,16) |
-| 7F | Rockets stand along the x=10 column. Fuji is beyond them. |
+| 1F | Stairs at (18,9) |
+| 3F | Stairs at (18,9) |
+| 4F | Stairs at (3,9), reached by `UP, LEFT, UP` from (4,11) |
+| 5F | Stairs at (18,9). Heal tile at (11,9). |
+| 6F | Stairs at (9,16) |
+| 7F | Rockets along the x=10 column |
 
 **Celadon:**
 - Center (41,9).
-- Game Corner (28,19).
 - Mart 2F clerk: stand at (5,5), face UP. SUPER POTION ¥700.
-
-**Rocket Hideout:** entrance is the poster at (9,4), faced from (9,5).
 
 **Other cities:**
 - Cerulean: Center (19,17), Mart (25,25).
@@ -328,13 +333,12 @@ The "Same location as 2 steps ago" and "coordinates unchanged" warnings during `
 ## Knowledge management
 
 - **Memory format:** "verified: X; pressed Y; observed Z".
-- **Store on calm turns** (overworld, no dialog), at most one memory call per turn:
-  - the Blastoise moveset and slot order,
-  - the text batching table,
-  - the Tower stairs table,
-  - "Ghosts immune to Normal",
-  - Fuji's reward,
-  - where the new key item gets used.
+- **Store on calm turns**, at most one memory call per turn. Store these:
+  - whether you have the POKé FLUTE,
+  - the Snorlax result,
+  - whether `A, B, B` worked on the switch prompt,
+  - the Fuchsia Center and Gym coordinates,
+  - the Route 12–15 layout.
 - **When stuck:** after 3 identical failures, change the action.
 
 ---
