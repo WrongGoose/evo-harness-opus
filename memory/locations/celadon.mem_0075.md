@@ -1,3 +1,0 @@
-# Celadon Gym exit -> Pokecenter -> Game Corner walking route (verified)
-
-Gym exit: the CUT tree at gym (5,7) regrows, so CUT it again (START > POKeMON > Paras > CUT), then go DOWN column 5 to the exit. Celadon City from about (12,28): go down over the ledge to row 33/34, then east to (35,33) facing UP at the tree (35,32) and CUT it. Next go up to row 28 and west to (25,28), since column 47 north is blocked by a tree. Then up column 25 to row 23, east along row 23 to (36,23), up column 36 to row 10, east to x41, and UP into the Pokecenter door (41,9). Pokecenter to Game Corner: from (41,10) go west to x36, down column 36 to row 20, west along row 20 to x28, then UP into the Game Corner door (28,19).

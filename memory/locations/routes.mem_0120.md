@@ -1,3 +1,0 @@
-# Pallet -> Route 21 surf route toward Cinnabar (verified ~step 6580)
-
-In Pallet Town, nav_to (8,15) and face LEFT toward the water at x5-7, rows 14-17. Use START -> POKeMON -> BLASTOISE -> SURF. Watch the cursor: the START menu once opened the POKeDEX by mistake. Then surf DOWN to enter Route 21 at (7,1). Move to x=8, which avoids the land at x7 around rows 24-25, and go straight DOWN along x=8. Wild Tentacool appear on the way; run from them with DOWN,RIGHT,A. A Swimmer trainer is at about (8,71) with STARYU and then WARTORTLE. STRENGTH works against water types. Continue south to Cinnabar Island.

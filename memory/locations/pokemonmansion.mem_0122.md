@@ -1,3 +1,0 @@
-# Mansion 1F gate coordinates + toggle pairs (observed ~step 6760-6800)
-
-Gates seen on 1F: G1 (14,3)/(15,3); G2 (16,7)/(17,7); G3 (24,13); G4 (20,17)/(21,17). The switch is at (2,6): stand there, face UP, press A, answer YES. Each switch press flips ALL gates. Observed while G3 (24,13) was open: G2 and G4 were closed. G4 blocks the direct route south to the B1F warp at (21,23). To reach (21,23) you need G4 OPEN. Planned route: (2,6) -> top corridor (12,2) -> (18,4) -> (25,3) -> (26,10) -> (22,14) -> down through G4 (21,17) -> (21,23). If G4 is closed at (22,14), do NOT bounce back and forth. Either toggle once and recheck, or leave through the south exits (4..7,27) and re-enter by the east door (26,27) to reach the other side.

@@ -1,3 +1,0 @@
-# Rock Tunnel 1F south exit -> Route 10 south -> Lavender Town (verified)
-
-verified: From the Rock Tunnel 1F trainer spot (22,27), the planner path goes LEFT to about (19,27), then DOWN x6 and LEFT x4 to the exit at (15,33). This puts you on Route 10 south at (8,54). On Route 10 south, use the east column x=17 down to about (17,58) to stay out of trainer sight lines. Then go DOWN x7 and LEFT x5 to (12,65), avoiding the nerd's leftward sight. Pass through the gap at x=11 and go to the south edge, which enters Lavender Town at (9,1). Lavender Center door is at (3,5). Use RUN on wild Zubat or Geodude when HP is low.
