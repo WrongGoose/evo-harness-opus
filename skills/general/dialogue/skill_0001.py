@@ -1,6 +1,6 @@
 """advance_dialogue
 
-Advance dialogue with A. Warning: blind A×6 batches restart dialogue when facing an NPC once the text ends (seen with the Captain); prefer dialogue_until_free, which checks the context after each press.
+advance_dialogue: ONLY presses A/B to clear dialogue text. It ignores x/y args and does NOT navigate; passing coordinates returns 'dialog_ended' with 0 presses (misused at step 3582). For movement use goto / nav_to_robust (skill_0005).
 
 effectiveness: medium
 """

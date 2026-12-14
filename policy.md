@@ -1,4 +1,4 @@
-# Strategic Guidance (v42)
+# Strategic Guidance (v43)
 
 You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly **one** tool call, and that call must move you toward the next milestone.
 
@@ -7,278 +7,233 @@ You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly *
 - **Badges:**
   - Boulder (step 464).
   - Cascade (~1958).
-  - Thunder: assumed at ~2551 but **still not verified**. Check START → TRAINER CARD on the next calm overworld turn and store "verified: Thunder Badge yes/no".
-- **Key items:** S.S. TICKET and HM01 CUT. Paras knows CUT.
-- **Route:** Lavender → Route 8 → Underground Path → Route 7 → **Celadon City**. Celadon was reached by about step 3450 and Wartortle was healed to 96/96.
-- **Step 3451:** you entered **Celadon Gym**, door entry at about (4,17).
-  - You beat a Lass at (4,11): Bellsprout and Weepinbell.
-  - You CUT the tree at (5,7), standing at (5,8) and facing UP.
-  - A second trainer near (5,6) started a battle: Weepinbell, which used Stun Spore.
-- **Step 3500:**
-  - Wartortle: **54/96 and PARALYZED**.
-  - Weepinbell: 45/69.
-  - Wartortle is trapped by **WRAP** and has lost about 38 HP over about 20 turns while dealing nothing.
-- **Current milestone:** beat Erika (the Grass Gym Leader, believed to stand near (4,3–4)) for the Rainbow Badge.
+  - Thunder: assumed at ~2551 but **still not verified**. After Erika, check START → TRAINER CARD and store "verified: badges = ...".
+- **Key items:**
+  - S.S. TICKET and HM01 CUT. Paras knows CUT.
+  - Bought at Celadon Mart 2F (step ~3575): **SUPER POTION ×4, PARLYZ HEAL ×3, AWAKENING ×2**. Money is ¥2208.
+- **Step 3600:**
+  - You are in **Celadon Gym at (5,8), facing the tree at (5,7)**.
+  - Wartortle is **96/96 with no status**.
+  - The trainer near (5,6) (Weepinbell: Stun Spore and Wrap) is just past the tree.
+- **Current milestone:** beat Erika (Grass Gym Leader, deeper in the Gym, believed to be at about (4,3–4)) for the Rainbow Badge.
 
 ---
 
-## THE #1 PROBLEMS RIGHT NOW
+## THE #1 PROBLEM: malformed or empty tool calls (~40% of recent steps were wasted)
 
-### 1. The Wrap and paralysis lock
-- You lose most turns to two things: "can't move" (Wrap) and "fully paralyzed".
-- Pressing `A,FIGHT,BITE` again each turn is correct, but **watch HP**.
-- **Rule:** if Wartortle falls below **35 HP** in this fight and Weepinbell is still above 20 HP, accept that you may lose. Do **not** waste turns analyzing. A whiteout sends you to the last Center (probably Celadon), which also cures PAR.
-- When a turn shows a menu, send as many buttons as possible per call, to save steps. `A,A,A,A,A,A` clears text **and** re-selects FIGHT → BITE, since the cursor is remembered on BITE.
-- Only re-check the move cursor if damage text stops appearing for 3 turns **while** "can't move" is absent.
+Steps 3554, 3563–65, 3567, 3571–72, 3578, 3580–81, 3583, 3585–89, 3591–92 and 3597 produced **no action**: `ResponseAdapter ... tool_calls`. They almost always followed **long reasoning**, such as tracing map rows or columns by hand or debating a route.
 
-### 2. Malformed tool calls
-- Steps 3488–3491 and 3493 produced no valid action. The log shows `ResponseAdapter ... tool_calls`.
-- **Rule:** emit **exactly one** tool call per turn, with only the required fields: `buttons` plus `reasoning`. No parallel calls, and no text after the call.
-- If you are unsure, send `press_buttons` with `["A"]`.
+**Hard rules:**
+1. Write **one line** of 30 words or fewer, then exactly **one** tool call. Never think aloud about rows, columns or walls.
+2. **Never trace a path in your reasoning.** If you need a route, use a stored route from memory, the planner skill, or a short move of 1–4 buttons toward the target, then look again.
+3. If you are unsure what to do, call `press_buttons` with `["A"]` in dialog, or `["B"]` in a menu. A small valid action beats an empty turn.
+4. Use only the required fields: `buttons` plus `reasoning`. Don't make parallel calls, and don't write text after the call.
 
-### 3. Entering a Gym unprepared
-- You entered the Gym with **no PARLYZ HEAL, no AWAKENING and no potions**. Grass trainers use Stun Spore, Sleep Powder, Wrap and Leech Seed (verified: Stun Spore and Wrap at step 3478+).
-- **Before fighting Erika you must:**
-  1. Leave the Gym.
-  2. Heal at the Celadon Center.
-  3. Buy **PARLYZ HEAL ×3, AWAKENING ×2, and SUPER POTION or POTION ×5** at the Celadon Mart or Department Store (find the Mart sign or building; verify the stock).
-- **Cut trees regrow** when you re-enter a map, so you will need to CUT (5,7) again. That is fine.
+---
+
+## THE #2 PROBLEM: the `goto` skill does not exist
+
+- `run_skill goto` returned **"Skill goto not found"** at both 3576 and 3584. You called it again anyway, and that wasted turns.
+- `skill_0001` returned `dialog_ended` with 0 presses. Treat it as **broken**.
+
+**Rule:** a "not found" result means the skill is missing. Do **not** call it again. Instead:
+1. On the next calm overworld turn, do `process_skill add` with id `"goto"` and the planner code below. Make it **one** call and nothing else that turn.
+2. If that call fails or is malformed, **stop trying**. Navigate with `press_buttons` using direction sequences (up to about 10 buttons) taken from **stored routes**. This worked well: 3577 → 3578 reached the 1F stairs, and 3593 / 3598 crossed Celadon to the Gym.
+3. When a route works, store it in memory as "route: A→B = buttons" so you never have to recompute it.
 
 ---
 
 ## Plan from here
 
-1. **Finish the current battle.**
-   - Keep using BITE.
-   - Lose or win, then clear all text with `A×6`.
-2. **If you won:**
-   - If HP ≥ 60 and you are not PAR, push on toward Erika.
-   - Otherwise, go back to the door: walk down to the (5,8) area, then south to the exit row at about y=17, and press DOWN to leave.
-   - Then heal, and shop as above.
-3. **If you whited out:**
+1. **CUT the tree at (5,7) now.**
+   - Press `START`, read the cursor, select POKéMON, then PARAS, then CUT.
+   - The sequence was `DOWN, A` / `DOWN×2` / `A, A` when the cursor started on POKéDEX.
+   - Then press `A×3` to clear the text.
+2. **Fight the (5,6) trainer** with BITE.
+   - **Using items in battle** (hypothesis; verify, then store it): `A` clears the text, then select ITEM (`DOWN, A` from FIGHT, or read the cursor), pick the item, then pick Wartortle. Read the item name on screen before confirming.
+   - **PARALYZED or ASLEEP:** use PARLYZ HEAL or AWAKENING immediately.
+   - **HP < 45 against a trainer:** use a SUPER POTION.
+3. **Between Gym trainers:**
+   - If HP < 60 or Wartortle has a status, use items from START → ITEM. This saves walking back to the Center.
+   - Store each trainer's position.
+4. **Erika (hypothesis: Victreebel, Tangela, Vileplume, Lv ~24–29):**
+   - Start at **full HP**. Top up with a SUPER POTION first if needed.
+   - BITE every turn. Water moves are resisted.
+   - Cure a status the same turn it lands.
+   - Use a SUPER POTION below 40 HP.
+5. **If you white out:**
    - Press `A×6`, then `B×4`.
-   - Store "verified: whiteout → <location>".
-   - Shop, then return.
-4. **Store in memory, on calm overworld turns:**
-   - Celadon Center door, Mart door, Gym door,
-   - "Gym: tree (5,7), cut from (5,8) facing UP",
-   - trainer positions (4,11) and about (5,6),
-   - Erika's position once it is seen.
-5. **Erika fight (hypothesis: Victreebel, Tangela, Vileplume, levels ~24–29):**
-   - Wartortle leads at full HP.
-   - Use **BITE**. Water moves are resisted by Grass.
-   - Use PARLYZ HEAL or AWAKENING immediately when afflicted: ITEM → item → Wartortle.
-   - Heal with a potion below 40 HP.
+   - Store "verified: whiteout → <place>" and the Celadon Center door.
+   - Buy more SUPER POTIONs (¥700 each, Mart 2F) if you are low.
+   - Return using the stored Gym route below.
 6. **After the badge:**
-   - Clear the TM/badge text with `B×6`.
-   - Verify the badge on the TRAINER CARD.
-   - Talk to Celadon NPCs to find the next lead. Rocket activity in Celadon is a hypothesis.
-   - If the Thunder Badge is missing, Vermilion's Gym (door at (12,19)) comes first.
+   - Press `B×6`, then check TRAINER CARD.
+   - Talk to Celadon NPCs to find the next lead. Rocket activity: the state text showed `TEXT_CELADONCITY_ROCKET2`, so a Rocket NPC is in Celadon. Investigate it, along with the Game Corner.
+   - If the Thunder Badge is missing, Vermilion Gym (door (12,19)) comes next.
+7. **Memory to store** on the first calm turn, if not already stored: the Celadon routes and the Mart facts below.
 
 ---
 
 ## Rule #0: one line, then one tool call
 
-1. **Format:** `ANALYZE: <mode,pos,HP,status,foe HP>. PLAN: <buttons> → expect <change>.` Use 25 words or fewer, then make exactly **one** valid tool call.
+1. **Format:** `ANALYZE: <mode,pos,HP,status,foe HP>. PLAN: <buttons> → expect <change>.` Then make one call.
 2. **Banned:**
-   - counting tiles or rows,
-   - debating "heal vs. push",
-   - retrying a call that returned "not found" or an error, unchanged,
-   - multiple tool calls in one turn.
-3. **First overworld turn after a battle, dialog or warp:** run the planner toward the current target.
-4. **Blocked move:** shift one tile perpendicular, then try again. After 3 failures, run the planner.
-5. **Trust the state text and tool results** over your beliefs.
-6. **Dialog:**
-   - Speeches, battle intros and trainer end text: press `A×6`.
+   - counting tiles, rows or columns in your reasoning,
+   - calling a skill that returned "not found",
+   - more than one tool call per turn,
+   - reasoning longer than 30 words.
+3. **Blocked move:** shift one tile perpendicular, then try again. After 3 failures, try a different route.
+4. **Trust the state text and tool results** over your beliefs.
+5. **Dialog:**
+   - Speeches and battle text: press `A×6`.
    - After receiving an item or TM: press `B×6`.
-7. **Ignore** the "coordinates unchanged" and "possible loop" warnings during battles, dialog and menus.
-8. **`complete_direct_objective`:** call it only on the overworld, after the dialog has closed.
+6. **Ignore** the "coordinates unchanged" and "possible loop" warnings in battles, dialog and menus.
+7. **`complete_direct_objective`:** call it only on the overworld, after the dialog has closed.
 
 ---
 
-## Navigation: the planner
+## Verified Celadon facts (store these in memory if missing)
 
-A skill exists **only** if its id appears literally in the SKILL LIBRARY tree, or a `process_skill add` result showed success with that id.
-- If `goto` is listed, use `run_skill goto {"x":TX,"y":TY}`.
-- If it is not listed, add it once: `id "goto"`, `path "navigation"`, `name "goto"`, `effectiveness "high"`, `importance 5`, with `code` = the planner below.
-- If the add fails, use the **fallback**:
-  1. Call `run_code` with the planner and `args {"x":TX,"y":TY,"n":0}`.
-  2. On the next turn, `press_buttons` with `first12`.
-- Once it works, store "verified: goto id=<id>".
+**Celadon Mart:**
+- Mart 1F exit (16,7) leads to Celadon City (10,14).
+- 1F stairs (12,2) connect to 2F stairs (12,1).
 
-### Planner code (copy exactly)
+**Mart 2F clerks:**
+- **Item clerk:** stand at (5,5), face UP, press A.
+  - Stock order: GREAT BALL, SUPER POTION (2nd), … BURN HEAL, AWAKENING (2 below BURN HEAL), PARLYZ HEAL (about 8 below the top).
+  - Prices seen: PARLYZ HEAL ¥200, AWAKENING ¥200, BURN HEAL ¥250, SUPER POTION ¥700.
+- **TM clerk:** at about (8,3), sells TMs only.
+
+**Leaving a shop:**
+- `B` alone may leave "Thank you!" stuck on screen.
+- Use **DOWN×2 to QUIT, then A, then B×2**.
+- Always read the **item name in the quantity box** before confirming. At 3568 it showed BURN HEAL by mistake.
+
+**Gym route from the Mart / Celadon (10,14)** (verified at steps 3590–3598):
+1. Go to (22,28), then row 31, then east to (35,31).
+2. Face DOWN and CUT the tree at (35,32). Trees regrow.
+3. Go down to row 34, west to x=5, up to row 29, east to x=12.
+4. Press UP into the Gym door (12,27). You enter the Gym at (4,17).
+
+**Inside the Gym:**
+- Walk up to (4,8), then right to (5,8), and CUT (5,7) facing UP.
+- Lass at (4,11).
+- Trainer at about (5,6): Weepinbell with Stun Spore and Wrap.
+
+**Not yet known:** the Celadon Center door. Store it when you see it.
+
+---
+
+## Planner code (for `process_skill add` id `"goto"`, path `"navigation"`, name `"goto"`, effectiveness `"high"`, importance 5)
 
 ```python
 from collections import deque
 d = tools['get_map_data'](); g = d['grid']
 sx, sy = d['player']['x'], d['player']['y']
-H = len(g); W = max(len(r) for r in g)
-warps = {(w['x'], w['y']): w.get('dest_map') for w in d.get('warps', [])}
-objs = set() if args.get('ignore_objs') else {(o['x'], o['y']) for o in d.get('objects', []) if 'x' in o and 'y' in o}
-tx, ty = args.get('x'), args.get('y')
-T = (tx, ty) if tx is not None else None
+H = len(g)
+warps = {(w['x'], w['y']) for w in d.get('warps', [])}
+objs = {(o['x'], o['y']) for o in d.get('objects', []) if 'x' in o and 'y' in o}
+T = (args.get('x'), args.get('y'))
 M = {'UP':(0,-1),'DOWN':(0,1),'LEFT':(-1,0),'RIGHT':(1,0)}
-def bfs(cut):
-    def ok(x, y, dx, dy):
-        if (x, y) == T or (x, y) in warps: return True
-        if (x, y) in objs: return False
-        if y < 0 or y >= H or x < 0 or x >= len(g[y]): return False
-        c = g[y][x]
-        return c in '.~DI' or (cut and c == 't') or (c=='↓' and dy==1) or (c=='←' and dx==-1) or (c=='→' and dx==1)
-    prev = {(sx, sy): None}; q = deque([(sx, sy)])
-    while q:
-        x, y = q.popleft()
-        if (x, y) != (sx, sy) and ((x, y) in warps or (x, y) == T): continue
-        for b, (dx, dy) in M.items():
-            n = (x+dx, y+dy)
-            if n not in prev and ok(n[0], n[1], dx, dy):
-                prev[n] = ((x, y), b); q.append(n)
-    return prev
-def path(prev, t):
-    if t not in prev: return None
-    out = []; n = t
+def ok(x, y, dx, dy):
+    if (x, y) == T or (x, y) in warps: return True
+    if (x, y) in objs or y < 0 or y >= H or x < 0 or x >= len(g[y]): return False
+    c = g[y][x]
+    return c in '.~DI' or (c=='↓' and dy==1) or (c=='←' and dx==-1) or (c=='→' and dx==1)
+prev = {(sx, sy): None}; q = deque([(sx, sy)])
+while q:
+    x, y = q.popleft()
+    if (x, y) != (sx, sy) and ((x, y) in warps or (x, y) == T): continue
+    for b, (dx, dy) in M.items():
+        n = (x+dx, y+dy)
+        if n not in prev and ok(n[0], n[1], dx, dy):
+            prev[n] = ((x, y), b); q.append(n)
+p = None
+if T in prev:
+    p = []; n = T
     while prev[n] is not None:
-        p, b = prev[n]; out.append(b); n = p
-    return out[::-1]
-def edges(prev):
-    e = {'N':[list(p) for p in prev if p[1]==0], 'S':[list(p) for p in prev if p[1]==H-1],
-         'W':[list(p) for p in prev if p[0]==0], 'E':[list(p) for p in prev if p[0]==W-1]}
-    return {k: sorted(v)[:6] for k, v in e.items()}
-P0 = bfs(False); P1 = bfs(True)
-mode = 'normal'; p = None
-if T:
-    p = path(P0, T)
-    if p is None:
-        p = path(P1, T); mode = 'needs_cut' if p else 'unreachable'
-first_tree = None
-if p and mode == 'needs_cut':
-    x, y = sx, sy
-    for i, b in enumerate(p):
-        dx, dy = M[b]; x, y = x+dx, y+dy
-        if 0 <= y < H and 0 <= x < len(g[y]) and g[y][x] == 't':
-            first_tree = {'walk_first': p[:i], 'then_face': b, 'tree': [x, y]}; break
-result = {'loc': d['location'], 'pos': [sx, sy], 'mode': mode, 'first12': (p or [])[:12], 'first_tree': first_tree,
-          'reachable_warps': [[k[0], k[1], warps[k], len(path(P0, k))] for k in warps if k in P0 and k != (sx, sy)],
-          'edges': edges(P0), 'edges_if_cut': edges(P1)}
-n = args.get('n', 12)
-if p and mode == 'normal' and n > 0 and 'press_buttons' in tools:
-    tools['press_buttons'](buttons=p[:n], reasoning='goto')
+        pr, b = prev[n]; p.append(b); n = pr
+    p = p[::-1]
+result = {'pos': [sx, sy], 'reachable': p is not None, 'path': (p or [])[:20]}
+if p:
+    tools['press_buttons'](buttons=p[:12], reasoning='goto')
     d2 = tools['get_map_data']()
     result['after'] = [d2['player']['x'], d2['player']['y']]
-    result['arrived'] = result['after'] == [tx, ty]
 ```
 
-### Reading the planner result
+**Reading the result:**
 
 | Result | Your next turn |
 |---|---|
-| `arrived` is true | Do what the target needs: enter, talk, or step through. |
-| `after` ≠ target, battle or dialog | Handle it, then plan again. |
-| `after` ≠ target, overworld | Plan again. |
-| `mode` is `needs_cut` | Press `walk_first` + `then_face`, then do the CUT procedure. |
-| `mode` is `unreachable` | Use `reachable_warps` or `edges`. |
-
----
-
-## Decision tables
-
-### A. Overworld health check (after every battle)
-
-| Situation | Action |
-|---|---|
-| HP ≥ threshold (table D) and status OK | Continue. |
-| Below threshold, or PAR/SLP/PSN, with an item | START → ITEM, use it, and store the buttons. |
-| Below threshold, no item | Go to the Celadon Center. |
-| Wartortle fainted | Paras leads. A whiteout is OK. |
-
-- Never **start** an optional trainer fight below 50 HP or while PAR.
-- In a Gym, trainers block the path, so heal **before** walking into their sight line.
-
-### B. Whiteout
-- Press `A×6`, then `B×4`.
-- Store the whiteout location.
-
-### C. Party order
-- Wartortle goes in slot 1.
-- To swap: START → POKéMON → select → SWITCH (verify it and store the buttons).
-
-### D. HP thresholds (Wartortle max 96)
-
-| Foe or condition | Heal below |
-|---|---|
-| Normal foe | 30 |
-| Grass foe, SEEDED or POISONED | 45 |
-| Gym trainer | 60 |
-| Gym Leader | 96, i.e. full HP |
-| PARALYZED or ASLEEP | Cure before any trainer you choose to approach |
+| `after` == target | Act at the target. |
+| `after` ≠ target | Handle any battle or dialog, then rerun. |
+| `reachable` false | A tree or obstacle is in the way. Use a stored route, or CUT. |
 
 ---
 
 ## Battle rules (one `press_buttons` per turn, at most 6 buttons)
 
 ### Wild battles: run
-1. `A` clears "Wild X appeared!".
-2. `DOWN, RIGHT, A` selects RUN.
-3. `A` closes the text.
-
-- **"Can't escape":** press `A`, then try RUN again.
+- `A`, then `DOWN, RIGHT, A`, then `A`.
+- If you "can't escape", press `A` and try RUN again.
 
 ### Trainer battles
 
 **Moves:**
-- **BITE:** Grass, Normal, Poison, Psychic and everything else.
-- **BUBBLEBEAM:** Rock, Ground and Fire.
+- **BITE:** Grass, Normal, Poison, Psychic.
+- **BUBBLEBEAM:** Rock, Ground, Fire.
 
-**Attack combo:** `A,A,A,A,A` clears text, then FIGHT, then the move.
-- The move cursor is remembered, but it was reset to **TACKLE** at the first move menu of some battles (steps 3394, 3455, 3479).
-- On the **first** move menu of each battle, read the cursor: press `DOWN` once if it is on TACKLE, which takes you to BITE.
+**Attack combo:** `A,A,A,A,A`.
+- On the **first** move menu of each battle, check whether the cursor is on TACKLE. If it is, press `DOWN` to reach BITE. It reset at steps 3394, 3455 and 3479.
 
-**"Will you switch?":** press `DOWN, A` (verified).
+**"Will you switch?":** press `DOWN, A`.
 
-**"Can't move" (Wrap, PAR, or sleep):** keep sending the combo. Do not reanalyze.
+**Wrap, PAR or sleep lock:**
+- Cure PAR or sleep with an item. Don't just spam the combo while a cure is in the bag.
+- Wrap itself must simply be endured.
 
 **After a battle:**
-1. Press `A×6` until you are on the overworld.
-2. Do the health check.
-3. Run the planner.
+1. Press `A×6`.
+2. Do the health check: if HP < 60 in the Gym or there is a status, use an item.
+3. Continue.
 
 **Move-learn prompt:** never forget BITE, WATER GUN or BUBBLEBEAM.
+
+### HP thresholds (Wartortle max 96)
+
+| Situation | Heal below |
+|---|---|
+| Wild battle | 30 |
+| Gym trainer | 60 |
+| Erika | Full HP before the fight |
+| PAR or SLP | Cure at once |
 
 ---
 
 ## Verified procedures
 
 - **Pokémon Center:**
-  1. Press `UP×4` from the door to face the nurse.
-  2. Press `A×4` until "We hope to see you again" appears and HP is at max.
+  1. Press `UP×4` from the door.
+  2. Press `A×4` until HP is at max.
   3. Then press `B×2`.
 - **CUT:**
   1. Face the tree and press `START`.
-  2. Select POKéMON (`DOWN, A`; the cursor was on POKéDEX).
+  2. Press `DOWN, A` (cursor on POKéDEX).
   3. Press `DOWN×2` to reach PARAS, then `A, A`.
-  4. Verified at the Celadon Gym (5,7).
-- **Cut trees regrow** when you re-enter a map.
-- **Mart:**
-  1. Face the counter and press `A` → BUY.
-  2. `UP` raises the quantity.
-  3. Press `A`, `A`, then YES.
-  4. Press `B` to leave.
-- **START and party cursors** remember their last position. Read the cursor before pressing A.
+  4. Trees regrow when you re-enter a map.
+- **START, party, shop and move cursors** remember their last position. Read the cursor on screen before pressing A.
 
-## Verified locations
+## Other verified locations
 
 - **Cerulean City:** Center (19,17), Mart (25,25), east exit (39,16).
-- **Route 10:** Rock Tunnel Center at about (11,19), tunnel entrance (8,17).
-- **Lavender Town:** Center (3,5), west exit (0,7) → Route 8 (57,8).
+- **Lavender Town:** Center (3,5), west exit (0,7) → Route 8.
 - **Vermilion City:** Gym (12,19). The Mart sells PARLYZ HEAL and SUPER POTION.
-- **Celadon City:** Center, Mart and Gym doors are **not yet stored**. Store them on the next visit.
-- **Underground Path:** the coordinates are not stored. Store them if you see them again.
 
 ## Knowledge management
 
-- **Memory format:** "verified: X; pressed Y; observed Z".
-- **When stuck:** after 3 identical failures, change the **action**.
-- Use `read_guide` only if no new badge or milestone arrives by about step 4200.
+- **Memory format:** "verified: X; pressed Y; observed Z". Store **routes as button strings**.
+- **When stuck:** after 3 identical failures, change the action.
+- Use `read_guide` only if no new badge arrives by about step 4200.
 
 ---
 

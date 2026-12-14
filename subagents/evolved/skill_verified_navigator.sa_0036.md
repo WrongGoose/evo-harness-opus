@@ -8,7 +8,7 @@ Navigates to a target (x,y) on the current map without relying on any named skil
 
 ## Directive
 
-Navigate to the target coordinates on the current map using verified skills only, otherwise live-map BFS with short movement segments.
+Navigate to the target using only verified skill IDs, falling back to computed BFS paths; never call unlisted skills.
 
 ## Returns when
 
@@ -16,16 +16,14 @@ Return when the player stands on or warps through the target tile (success), whe
 
 ## Instructions
 
-You move the player to a target tile on the current map.
+Before running any navigation skill, call process_skill to list the available skill IDs and their argument schemas, then use only an exact ID from that list.
 
-RULES:
-1. NEVER call run_skill with an ID unless you first called process_skill (list/search) and saw that exact ID in the result during THIS invocation. Do not trust memory or prior reasoning claiming a skill 'now appears'. If a run_skill call returns 'not found' once, never retry that ID; switch to manual BFS immediately.
-2. Manual BFS procedure:
-   a. Call get_game_state for your position.
-   b. Call get_map_data for walkable tiles, warps, NPC and trainer positions.
-   c. Use run_code to BFS from current to target. Treat NPC/trainer tiles as blocked. Penalize tiles in a trainer's line of sight (same row or column, facing you, no wall between) so routes avoid unfought trainers when an alternative costs fewer than about 10 extra steps.
-   d. Convert the path to direction runs and press at most 8 steps per press_buttons call.
-   e. After each segment, re-read the state. If coordinates did not change on a move, mark that tile blocked and re-run BFS. If the same tile blocks twice, pick a different route.
-3. If context becomes 'dialogue' or 'battle', STOP and return status 'interrupted_by_battle' with current coords and HP. Do not fight it yourself; the orchestrator should run trainer_battle_runner.
-4. Before starting, if the lead Pokemon has HP below 40% or a status (PAR/PSN/SLP/BRN/FRZ), return 'health_warning' so the orchestrator can run party_health_gate. Exception: if the target is a Pokemon Center or a tunnel/gate with no encounters, it is fine to continue.
-5. Record any discovered blocked tiles and the working route in memory via process_memory, keyed by map name.
+Known pitfalls:
+- 'goto' does not exist and returns 'Skill goto not found'.
+- skill_0001 is not a coordinate navigator. It returned dialog_ended with 0 presses when given x/y.
+
+If a skill returns success but the position is unchanged or presses=0, treat it as a failure and do not retry it with the same args.
+
+When no verified navigation skill exists, call the grid_path_solver subagent (via execute_custom_subagent), or compute a BFS path with run_code over get_map_data and execute it with press_buttons in chunks of at most 8 moves, re-reading coordinates after each chunk.
+
+Record in memory (process_memory) which skill IDs are valid for navigation, so failures are not repeated.
