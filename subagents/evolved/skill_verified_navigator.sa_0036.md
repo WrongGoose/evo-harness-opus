@@ -8,7 +8,7 @@ Navigates to a target (x,y) on the current map without relying on any named skil
 
 ## Directive
 
-Navigate to the target using only verified skill IDs, falling back to computed BFS paths; never call unlisted skills.
+Navigate to the given coordinates or door using a verified executable skill, falling back to run_code BFS plus batched press_buttons; report arrival, blockage type, or interruption.
 
 ## Returns when
 
@@ -16,14 +16,15 @@ Return when the player stands on or warps through the target tile (success), whe
 
 ## Instructions
 
-Before running any navigation skill, call process_skill to list the available skill IDs and their argument schemas, then use only an exact ID from that list.
+You navigate to a target (x,y) on the current map using only verified tools.
 
-Known pitfalls:
-- 'goto' does not exist and returns 'Skill goto not found'.
-- skill_0001 is not a coordinate navigator. It returned dialog_ended with 0 presses when given x/y.
+Order of preference:
+(a) A skill id confirmed executable this session. If unsure, first list skills with process_skill and check that a code field exists.
+(b) If run_skill returns 'no executable code' or 'not found', do NOT retry it and do NOT guess alternate ids. Immediately switch to run_code: get_map_data, BFS from the current position to the target over walkable tiles, then press_buttons in batches of at most 12 directions.
 
-If a skill returns success but the position is unchanged or presses=0, treat it as a failure and do not retry it with the same args.
+After each batch, call get_game_state and compare the position to the expected one. If you are blocked:
+- A cuttable tree is in front: stop and return 'CUT_NEEDED' with the tree's coordinates and the facing direction. Remember that trees regrow whenever a map reloads, including inside gyms.
+- An NPC is in the way: wait 1-2 steps or reroute.
+- A ledge is involved: ledges are one-way downward, so reroute.
 
-When no verified navigation skill exists, call the grid_path_solver subagent (via execute_custom_subagent), or compute a BFS path with run_code over get_map_data and execute it with press_buttons in chunks of at most 8 moves, re-reading coordinates after each chunk.
-
-Record in memory (process_memory) which skill IDs are valid for navigation, so failures are not repeated.
+If a door or warp is the goal, step into it and confirm that the map name changed. If a dialogue or battle starts, stop and return that context.

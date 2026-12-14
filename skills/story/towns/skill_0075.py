@@ -1,6 +1,6 @@
 """pokecenter_nurse_heal_A_only
 
-Heal at the nurse by facing her and pressing A repeatedly until 'hope to see you again' appears and HP is at max. Verified at the Lavender Center: arrive at (3,7), go UP x4 to (3,3), then A x4 repeated.
+Nurse heal pressing A only (no B, which can cancel the YES prompt). In Celadon the agent mixed A/B and needed 5+ steps; use A-only presses until the context returns to overworld.
 
 effectiveness: high
 """

@@ -1,4 +1,4 @@
-# Strategic Guidance (v44)
+# Strategic Guidance (v45)
 
 You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly **one** tool call, and that call must move you toward the next milestone.
 
@@ -7,93 +7,50 @@ You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly *
 - **Badges:**
   - Boulder (step 464).
   - Cascade (~1958).
-  - Thunder: assumed at ~2551 but **still not verified**. After Erika, check START → TRAINER CARD and store "verified: badges = ...".
+  - Thunder: assumed at ~2551 but **never verified**.
+  - **Rainbow: Erika beaten at step ~3750.** She gave TM21. Verify the badge on the TRAINER CARD.
 - **Team:**
-  - **Wartortle evolved into BLASTOISE** at step 3660. Max HP is now **114**. It still knows BITE and BUBBLEBEAM, and TACKLE is in slot 1.
+  - **BLASTOISE**, max HP **116**. Moves: TACKLE (slot 1), BITE, BUBBLEBEAM, plus one more.
   - Paras knows CUT.
-- **Key items:** S.S. TICKET, HM01 CUT, TM01.
-- **Healing items:** started with 4 SUPER POTIONs and used 2 in the Erika fight. Also PARLYZ HEAL ×3 and AWAKENING ×2.
-- **Step 3700:**
-  - **In battle with ERIKA** at Celadon Gym, standing at (4,4).
-  - Victreebel has fainted. Tangela is at 23/69. Blastoise is at 63/114.
-  - Her third Pokémon is probably Vileplume (hypothesis).
-- **Current milestone:** finish Erika and get the Rainbow Badge.
+- **Key items:** S.S. TICKET, HM01 CUT, TM01, TM21.
+- **Healing items:** about 2 SUPER POTIONs left (check the bag), PARLYZ HEAL ×3, AWAKENING ×2.
+- **Step 3800:**
+  - **In a trainer battle with a Team Rocket grunt** in the Celadon **Game Corner**. You are standing at (9,6), next to the poster at (9,4).
+  - The grunt's Raticate has fainted and he is sending out Zubat. Blastoise is at 110/116.
+- **Current milestone:** beat the Rocket grunt, then investigate the poster at (9,4).
+  - Hypothesis: the poster opens a hidden stairway to a Rocket Hideout.
+  - Test it: face the poster (UP from (9,5)), press A, and watch the map and warps for change.
 
 ---
 
-## What worked in steps 3651–3700 (keep doing it)
+## What worked in steps 3751–3800 (keep doing it)
 
-- **Zero malformed or empty turns.** This came from the one-line `ANALYZE/PLAN` format below. Keep it. Long reasoning is what caused the ~40% wasted turns earlier.
-- **The in-battle item use is now verified.** Store it in memory if you have not already:
-  1. Clear the text, then press `DOWN, A` on the battle menu to open ITEM.
-  2. Bag order: TM01, S.S.TICKET, HM01, then SUPER POTION, and so on.
-  3. Press `A` on the item, then `A` on Blastoise.
-  4. HP rose by 50 (26 → 76, then 14 → 64).
-  5. **The bag cursor remembers its position.** The second time, it was already on SUPER POTION.
-- **After using an item, the battle-menu cursor stays on ITEM.** Press `UP` to reach FIGHT before pressing `A`. This is verified.
-- **Declining a switch:** at "Will you switch?", `DOWN, A` (NO) works.
+- **One-line `ANALYZE/PLAN` turns** produced valid actions almost every time.
+- **Long manual direction sequences** worked well. For example:
+  - Gym → (22,33) in one call.
+  - (36,23) → Pokémon Center in one call.
+  - Pokémon Center → Game Corner in one call.
+  - Use up to **16 directions per call** when the route is known.
+- **CUT** worked in the Gym and in the city, using the stored procedure.
+- **Battle:** `DOWN` to BITE on the first move menu, then later `A` (the cursor is remembered). This killed Raticate quickly.
 
 ## What wasted steps (fix these)
 
-1. **Erika's speech took 10 turns of single `A` presses** (steps 3662–3671). For any NPC or Leader speech, press **`A×6` every turn**. Extra A presses are harmless; once the battle starts they just clear text.
-2. **Sleep was not cured** (steps 3685–3688). Blastoise slept through a Razor Leaf and dropped from 76 to 14.
-   - **Rule:** if your status shows SLP, the next action is **AWAKENING**. If it shows PAR, the next action is **PARLYZ HEAL**.
-   - Exception: if HP is also below 45, use SUPER POTION first.
-3. **Razor Leaf hits hard** (92 → 26 in one turn, probably a critical hit). Heal at **HP < 55** during Leader fights, not at 40.
+1. **9 malformed or empty turns** (steps 3753–55, 3776–77, 3788, 3790–91). Every one of them happened while you were **counting tiles to plan a route in your head**.
+   - **Never plan routes in your reasoning.** Use the run_code planner below, or a stored route.
+2. **The `goto` skill still has no code.** The `process_skill update` call at step 3765 returned "success", but the code was not saved.
+   - Do not call `goto`, `nav2` or `skill_0001` again. They return "no executable code" or "not found".
+   - Use the **run_code planner** instead. It is read-only and always works.
+3. **The nurse dialog took 6 turns** (steps 3781–3786). The fix is in the Pokémon Center procedure below.
+4. **A detour to (47,28)** was blocked by a tree, which cost a step. Use the stored routes below.
 
 ---
 
-## Plan from here
+## Navigation: two-turn planner (USE THIS for any unknown route of 3+ tiles)
 
-1. **Finish Erika.**
-   - Attack: from FIGHT, press `A`, then check that the move cursor is on BITE, then press `A, A, A`.
-   - HP < 55: use SUPER POTION (`DOWN, A`, `A`, `A`).
-   - If SUPER POTIONs run out at low HP, keep attacking with BITE. Do not waste turns.
-   - Sleep or paralysis: cure it immediately, as above.
-2. **After the win:**
-   - She gives a TM. Press `B×6` to clear the text.
-   - Then store "verified: Rainbow Badge step N" in memory.
-   - Check START → TRAINER CARD to confirm badges.
-   - Add a `complete_direct_objective` only on the overworld, after the dialog has closed.
-3. **Heal:** use the Celadon Pokémon Center. Its door is not yet known, so find it and store it. Restock SUPER POTIONs at Mart 2F (¥700). Check your money first.
-4. **Next lead (hypothesis):**
-   - A Team Rocket NPC is in Celadon (`TEXT_CELADONCITY_ROCKET2`). Investigate it and the Game Corner.
-   - Talk to Celadon NPCs for leads. Lavender Town is connected via Route 8.
-   - If the Thunder Badge is missing, go to Vermilion Gym (door (12,19)).
-5. **If you white out:**
-   - Press `A×6`, then `B×4`.
-   - Store "verified: whiteout → <place>".
-   - Restock, then return using the stored Gym route.
+**Turn 1:** call `run_code` with the code below, with `args={"x":X,"y":Y}`. It prints the button path and presses nothing.
 
----
-
-## Rule #0: one line, then one tool call
-
-1. **Format:** `ANALYZE: <mode,pos,HP,status,foe HP>. PLAN: <buttons> → expect <change>.` Then make exactly one call.
-2. **Banned:**
-   - reasoning over 30 words,
-   - counting tiles, rows or columns,
-   - parallel calls,
-   - text after the call,
-   - calling a skill that returned "not found".
-3. **If unsure:** press `["A"]` in dialog or `["B"]` in a menu. A small valid action beats an empty turn.
-4. **Blocked move:** shift one tile perpendicular and try again. After 3 failures, use a different route.
-5. **Trust the state text** (HP, status, item list, coordinates) over your beliefs.
-6. **Dialog:**
-   - Speeches and battle text: `A×6`.
-   - After receiving an item or TM: `B×6`.
-7. **Ignore** the "coordinates unchanged" and "possible loop" warnings during battles, dialog and menus.
-
----
-
-## Navigation
-
-- **The `goto` skill does not exist.** `skill_0001` is broken.
-- On a calm overworld turn, you may do a single `process_skill add` with id `"goto"` using the planner code below. If it fails, stop trying.
-- **Without a skill:** use `press_buttons` direction sequences (up to about 10) taken from **stored routes**. This worked reliably, for example "LEFT, UP, UP, UP, A" to reach Erika.
-- When a route works, store it as "route: A→B = buttons".
-
-### Planner code (id `"goto"`, path `"navigation"`, name `"goto"`, effectiveness `"high"`, importance 5)
+**Turn 2:** call `press_buttons` with the first 16 buttons of `path`. Copy them exactly. Do not recount.
 
 ```python
 from collections import deque
@@ -123,20 +80,68 @@ if T in prev:
     while prev[n] is not None:
         pr, b = prev[n]; p.append(b); n = pr
     p = p[::-1]
-result = {'pos': [sx, sy], 'reachable': p is not None, 'path': (p or [])[:20]}
-if p:
-    tools['press_buttons'](buttons=p[:12], reasoning='goto')
-    d2 = tools['get_map_data']()
-    result['after'] = [d2['player']['x'], d2['player']['y']]
+result = {'pos': [sx, sy], 'reachable': p is not None, 'path': p}
+print(result)
 ```
 
 **Reading the result:**
 
 | Result | Next turn |
 |---|---|
-| `after` == target | Act at the target. |
-| `after` ≠ target | Handle any battle or dialog, then rerun. |
-| `reachable` false | A tree or obstacle is in the way. CUT it or use a stored route. |
+| `reachable` true | Press the first 16 buttons of `path`. If the path is longer, run the planner again afterwards. |
+| `reachable` false | A tree (`t`) or NPC is blocking the way. Plan to the tile next to the tree, then CUT. Or plan to a nearby tile. |
+| You stop early | A trainer or dialog interrupted you. Handle it (`A×6`), then run the planner again. |
+
+**Optional (calm turn only, at most once):** save this code as a **new** skill.
+1. Call `process_skill` with `action:"add"`, `id:"bfs_path"`, and the `code` field.
+2. On the next turn, call `process_skill read bfs_path` and confirm the `code` field exists.
+3. If it is missing, give up on skills and keep using run_code.
+
+---
+
+## Plan from here
+
+1. **Finish the Rocket grunt.**
+   - At "Will you switch?", press `DOWN, A`.
+   - Then FIGHT → BITE. BITE is fine on Zubat. BUBBLEBEAM is fine on Ekans/Koffing only if BITE is weak.
+   - After the win, press `A×6`.
+2. **Investigate the poster.** Stand at (9,5), press `UP`, then `A`.
+   - Expect a "switch" message and a new warp or stairs to appear.
+   - Store the result as "verified: ...".
+3. **Before going deep into any hideout:**
+   - If SUPER POTIONs < 3, restock at Mart 2F (¥700). Check money on the START menu first.
+   - Carry at least 4 SUPER POTIONs and 2 PARLYZ HEALs.
+4. **Hideout tactics (hypothesis: a multi-floor dungeon full of Rockets):**
+   - Heal with an item whenever HP < 60.
+   - Leave and use the Pokémon Center if potions run out.
+   - Store each floor's stairs coordinates in memory as you find them.
+   - Pick up any `O` item balls by facing them and pressing A. Confirm the bag changed.
+   - Talk to everyone. Key items (keys, scopes) are likely here.
+5. **Badge check:** on a calm turn, use START → TRAINER CARD and store "verified: badges = ...". If the Thunder Badge is missing, go to Vermilion Gym (door (12,19)).
+6. **If you white out:**
+   - Press `A×6`, then `B×4`.
+   - Store "verified: whiteout → <place>".
+   - Restock, then return using the stored routes.
+
+---
+
+## Rule #0: one line, then one tool call
+
+1. **Format:** `ANALYZE: <mode,pos,HP,status,foe HP>. PLAN: <buttons> → expect <change>.` Then make exactly one call.
+2. **Banned:**
+   - reasoning over 30 words,
+   - **counting tiles, rows or columns** (use the planner instead),
+   - parallel calls,
+   - text after the call,
+   - calling `goto`, `nav2` or any skill that returned "not found" or "no executable code".
+3. **If unsure:** press `["A"]` in dialog or `["B"]` in a menu. A small valid action beats an empty turn.
+4. **Blocked move:** shift one tile perpendicular and try again. After 3 failures, run the planner.
+5. **Trust the state text** (HP, status, item list, coordinates) over your beliefs.
+6. **Dialog:**
+   - Speeches and battle text: `A×6`.
+   - After receiving an item or TM: `B×6`.
+7. **Ignore** the "coordinates unchanged" and "possible loop" warnings during battles, dialog and menus.
+8. **`complete_direct_objective`:** call it only after the dialog has closed.
 
 ---
 
@@ -149,11 +154,11 @@ if p:
 ### Trainer battles
 
 **Moves:**
-- **BITE:** Grass, Normal, Poison, Psychic.
+- **BITE:** Grass, Normal, Poison, Psychic, Ghost.
 - **BUBBLEBEAM:** Rock, Ground, Fire.
 
 **Move cursor:**
-- On the **first** move menu of each battle, the cursor often resets to TACKLE. Press `DOWN` to reach BITE. Read the screen first.
+- On the first move menu of each battle, the cursor resets to TACKLE. Press `DOWN` to reach BITE.
 - After using an ITEM, press `UP` to get back to FIGHT.
 
 **"Will you switch?":** press `DOWN, A`.
@@ -161,7 +166,12 @@ if p:
 **Status:**
 - SLP → AWAKENING.
 - PAR → PARLYZ HEAL. Cure on the very next turn.
-- Wrap must be endured.
+- Exception: if HP is also below 45, use SUPER POTION first.
+
+**In-battle item use (verified):**
+1. From the battle menu, press `DOWN, A` to open ITEM.
+2. Scroll to the item. The bag cursor remembers its position.
+3. Press `A` on the item, then `A` on Blastoise. A SUPER POTION restores +50 HP.
 
 **After a battle:**
 1. Press `A×6`.
@@ -170,60 +180,57 @@ if p:
 
 **Evolution:** press `A` only. Never press B.
 
-**Move-learn prompt:** never forget BITE, WATER GUN or BUBBLEBEAM. Forgetting TACKLE is fine.
+**Move-learn prompt:** never forget BITE or BUBBLEBEAM. Forgetting TACKLE is fine.
 
-### HP thresholds (Blastoise max 114)
+### HP thresholds (Blastoise max 116)
 
 | Situation | Heal below |
 |---|---|
 | Wild battle | 35 |
-| Gym trainer | 65 |
-| Leader | 55 in battle; start at full |
+| Rocket or Gym trainer | 60 |
+| Leader or boss | 55 in battle; start at full |
 | SLP or PAR | Cure at once |
 
 ---
 
 ## Verified Celadon facts (store these in memory if missing)
 
+**Doors:**
+- **Pokémon Center door (41,9).** You enter at (3,7) and exit to (41,10).
+- **Game Corner door (28,19).** Enter with UP from (28,20); you arrive at (15,17).
+- **Rocket guard and poster:** around (9,4)–(9,6) in the Game Corner.
+
+**Routes (proven button plans):**
+
+| From → to | Route |
+|---|---|
+| Pokémon Center (41,10) → Game Corner | West to x=36, down column 36 to row 20, west to x=28, UP. |
+| Gym door (12,28) → Pokémon Center | Down over the ledge to row 34, east to (35,33), CUT the tree at (35,32) facing UP, up to row 28, west to (25,28), up to row 23, east to (36,23), up column 36 to row 10, east to x=41, UP. **Do not go east to x=47:** a tree blocks it. |
+| Celadon (10,14) → Gym door (12,27) | (22,28) → row 31 → (35,31), CUT (35,32) facing DOWN, down to row 34, west to x=5, up to row 29, east to x=12, UP. |
+
 **Celadon Mart:**
-- Mart 1F exit (16,7) leads to Celadon City (10,14).
+- 1F exit (16,7) leads to Celadon City (10,14).
 - 1F stairs (12,2) connect to 2F stairs (12,1).
 
-**Mart 2F clerks:**
-- **Item clerk:** stand at (5,5), face UP, press A.
-  - Stock: GREAT BALL, SUPER POTION (2nd), … BURN HEAL, AWAKENING (2 below BURN HEAL), PARLYZ HEAL (about 8th).
-  - Prices: SUPER POTION ¥700, PARLYZ HEAL ¥200, AWAKENING ¥200.
-- **TM clerk:** at about (8,3), sells TMs only.
+**Mart 2F item clerk:**
+- Stand at (5,5), face UP, press A.
+- Prices: SUPER POTION ¥700 (2nd in the list), PARLYZ HEAL ¥200, AWAKENING ¥200.
+- To leave the shop: `DOWN×2` to QUIT, then `A`, then `B×2`.
 
-**Leaving a shop:**
-- Use **DOWN×2 to QUIT, then A, then B×2**.
-- Read the item name in the quantity box before confirming.
-
-**Gym route from Celadon (10,14):**
-1. Go to (22,28), then row 31, then east to (35,31).
-2. CUT the tree at (35,32) facing DOWN. Trees regrow.
-3. Go down to row 34, west to x=5, up to row 29, east to x=12.
-4. Press UP into the Gym door (12,27). You enter the Gym at (4,17).
-
-**Inside the Gym:**
-- Walk up to (4,8), then right to (5,8).
-- CUT (5,7) facing UP.
-- Trainers: Lass (4,11) and Cooltrainer (5,6). Both are beaten now.
-- From (5,6), press `LEFT, UP, UP, UP, A` to talk to Erika at (4,3) from (4,4).
-
-**Not yet known:** the Celadon Pokémon Center door. Store it when you see it.
+**Trees regrow** when the map reloads. Expect to CUT again.
 
 ## Verified procedures
 
 **Pokémon Center:**
 1. Press `UP×4` from the door.
-2. Press `A×4` until HP is at max.
-3. Press `B×2`.
+2. In **one call**, press `A×8`.
+3. Next call, press `B×4`.
+4. Then press `DOWN×5` to exit.
 
 **CUT:**
 1. Face the tree and press `START`.
 2. Press `DOWN, A` (cursor starts on POKéDEX).
-3. Press `DOWN×2` to reach PARAS, then `A, A`.
+3. Press `DOWN×2` to reach PARAS, then `A, A`. Read the cursor first; it may already be on PARAS.
 4. Press `A×3` to clear the text.
 
 **Cursors:** START, party, bag, shop and move cursors remember their last position. Read the screen before pressing A.
@@ -237,9 +244,9 @@ if p:
 ## Knowledge management
 
 - **Memory format:** "verified: X; pressed Y; observed Z". Store routes as button strings.
-- **What to store:** store a fact right after a milestone, while things are calm. Right now that means: the evolution, the in-battle item procedure, and the Erika result.
+- **What to store now, on calm turns:** the Rainbow Badge, the Celadon Pokémon Center and Game Corner doors and routes, the poster result, and each hideout floor's stairs.
 - **When stuck:** after 3 identical failures, change the action.
-- Use `read_guide` only if there is no new badge or story milestone by about step 4300.
+- Use `read_guide` only if there is no new story milestone by about step 4500.
 
 ---
 

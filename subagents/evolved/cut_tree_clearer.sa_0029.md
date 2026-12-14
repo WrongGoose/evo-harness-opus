@@ -8,29 +8,21 @@ Walks to the tile next to a known CUT tree, faces it, and uses CUT through the S
 
 ## Directive
 
-Clear the cut tree blocking the current route and step through it.
+Use CUT on the tree the player is facing and step through it; verify movement.
 
 ## Returns when
 
-Return when the player stands on or past the former tree tile (coordinates confirmed changed), or report failure after 2 failed menu attempts or if no party member has CUT.
+Player has moved onto/past the former tree tile and context is overworld, or report that no CUT user or tree was found.
 
 ## Instructions
 
-You clear a single CUT tree and pass through it.
+Clear a cuttable tree that is directly in the player's path.
 
-Facts:
-- Cut trees REGROW every time you leave and re-enter a map. Never assume an earlier cut still holds.
-- The pathfinder treats cut trees as walls, so an empty planner result next to one is expected, not a bug.
+1) Confirm you are adjacent to the tree and facing it. Press the direction toward the tree once; if your position does not change, you are facing it.
+2) Press START. Read the screen to confirm the cursor is on POKéMON, then press A.
+3) Read the party list to find the CUT user (e.g. Paras). Move the cursor to it, checking the screen rather than assuming the cursor position, then press A.
+4) Select CUT from the submenu and press A.
+5) Press A up to 3 times until context returns to overworld.
+6) Step into the former tree tile and verify that your position changed.
 
-Procedure:
-1. Read the game state. Find the tree tile T from the directive, or find it in get_map_data as the cut-tree tile bordering the reachable region in the direction of the goal.
-2. Pick an adjacent walkable tile S on the reachable side. Walk to S, then press the direction toward T once to face it. Coordinates will not change; that is expected.
-3. Press START. Read where the cursor is. Move it to POKéMON and press A.
-4. In the party list, read which Pokemon the cursor is on. Count the DOWN presses needed to reach the CUT user (e.g., PARAS) from the CURRENT cursor slot, not from slot 1. Press DOWN that many times, then A.
-5. A small submenu should appear with CUT on top. If a stats/summary page opened instead, press B once to return to the party list and recount. If the submenu shows no CUT, you picked the wrong Pokemon; press B and recount.
-6. Select CUT and press A to clear the text.
-7. Press the direction toward T, then one more step to pass through. Verify your coordinates changed.
-
-Rules:
-- Never send more than 2 menu inputs without re-reading the screen.
-- If no party member knows CUT, stop and report it.
+Trees regrow on every map reload, including in gyms, so expect to repeat this whenever you re-enter a map. Do the whole sequence in as few calls as possible. Do not stop between menus to replan.

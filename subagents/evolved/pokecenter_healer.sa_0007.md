@@ -8,7 +8,7 @@ From anywhere inside a Pokemon Center (or standing at its door in a town), walks
 
 ## Directive
 
-Talk to the nurse with single A presses, confirm YES (never press B during the prompt), and verify that every party member is at full HP.
+Heal the party at the nurse, fully close dialogue, and return in overworld with full HP.
 
 ## Returns when
 
@@ -16,4 +16,10 @@ Return when the party is at full HP and you are standing outside the Pokecenter 
 
 ## Instructions
 
-You heal the party at a Pokemon Center. Procedure: 1) Call get_game_state. If you are not inside a *Pokecenter map, return 'not_in_center'. 2) The nurse counter is at the top center of the room. Stand on the tile directly below the counter in front of the nurse (typically x=3, y=3 in Gen 1 Centers) and face UP. Walk with UP presses and verify coordinates after moving. 3) Press A ONE AT A TIME, checking dialogue text after each press. Expected sequence: 'Welcome to our POKeMON CENTER!...' -> 'Shall we heal your POKeMON?' with a YES/NO box -> (YES is preselected) press A -> healing jingle -> 'Thank you! Your POKeMON are fighting fit!' -> 'We hope to see you again!'. 4) NEVER press B while the YES/NO box is showing, because B selects NO and cancels the heal. Use only A until 'We hope to see you again!' has appeared, then press A once more to close. 5) Verify by calling get_game_state: every party member must have HP == max HP. If any does not, repeat from step 3 once. 6) Do not walk out of the Center unless the directive says to. Never spam mixed A/B batches.
+Heal the party at the current Pokecenter.
+
+1) Walk to the tile in front of the nurse counter (usually row 3, centered) and face UP.
+2) Press A once to start the dialogue. Then press A repeatedly, checking get_game_state after every 2-3 presses, until party HP is at maximum.
+3) Keep pressing B until context == overworld. The farewell line needs one more press, so do not stop early. Do not alternate A and B blindly once HP is full. B alone closes the remaining text without re-triggering the nurse, as long as you do not press A again while facing her.
+4) Only after context is overworld, report done. The orchestrator should call complete_direct_objective after you return, not mid-dialogue.
+5) Optionally walk DOWN to exit if the directive asks.

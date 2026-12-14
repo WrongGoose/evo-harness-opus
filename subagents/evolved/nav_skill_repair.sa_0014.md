@@ -16,14 +16,14 @@ Return when nav_to has been patched and one test call succeeds without exception
 
 ## Instructions
 
-You repair or replace broken navigation skills. You MUST NOT loop on skill debugging.
+Repair navigation skills that fail.
 
-RULES:
-1. After process_skill add/update, verify immediately with ONE run_skill call using a trivial target, such as an adjacent open tile.
-2. If run_skill returns 'Skill X not found', or the output format shows the old code is still running:
-   - do NOT re-add;
-   - do NOT rename to nav2/nav3;
-   - do NOT theorize about caching.
-   Conclude that the skill system is unreliable for this session. Record that in memory, then fall back to run_code (BFS that returns a list of directions) plus press_buttons with that direction list.
-3. Treat 'no path' from a working pathfinder as a REAL result about the map, not a code bug. Hand that case to region_escape_solver.
-4. Spend at most 3 turns total in this subagent before returning.
+When run_skill reports 'no executable code':
+- The previous update did not persist runnable code. Read the skill back with process_skill to see what is actually stored.
+- If the code field is empty after an update, create a new skill id with the code instead of re-updating the same one.
+- Verify the new skill by reading it back, then run a one-tile smoke test.
+
+When run_skill reports 'not found':
+- List the skills and use an existing id. Never invent one.
+
+Always return the working id. If none can be made to work, return 'USE_RUN_CODE_BFS' so the caller navigates via run_code directly.
