@@ -1,0 +1,3 @@
+# Rock Tunnel B1F<->1F warp links + 1F west hikers (observed)
+
+VERIFIED Rock Tunnel warp chain from the north entrance. Route 10 door (8,17) leads to 1F (15,3). On 1F, use the planner to warp (37,3), which leads to B1F (33,25). On B1F, use the planner to warp (27,3), path length ~70 going via (24,30),(17,25),(21,17),(32,14),(29,8). A Super Nerd sits near (26,30). Warp (27,3) leads to 1F west (5,3), with a hiker at (7,5) facing down. On 1F west, use the planner to warp (17,11), which leads back to B1F (likely the (23,11) region). Other B1F warps: (23,11) and (3,3). Goal: continue toward the south exit to Lavender.

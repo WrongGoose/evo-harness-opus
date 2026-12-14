@@ -1,8 +1,8 @@
 """nav_to_robust
 
-Robust nav_to. If the target is reported unreachable, immediately run reachable_edges_report instead of reasoning about map layout. Check reachable warps: houses with back doors often connect regions (e.g. Cerulean trashed house).
+nav_to_robust: WARNING, may treat warp pads as walkable and teleport in Silph Co / Rocket Hideout (seen: 5F → 7F). Prefer nav_to_avoid_warps_report_blockers indoors when warp pads are present.
 
-effectiveness: medium
+effectiveness: low
 """
 import collections
 tx=int(args['x']); ty=int(args['y'])

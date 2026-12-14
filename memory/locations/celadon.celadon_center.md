@@ -1,3 +1,0 @@
-# verified: Celadon Pokecenter heal + route from Lavender
-
-verified: Lavender west exit (0,7) -> Route 8 (57,8). Route 8 Underground Path entrance building at (13,3); inside walk to stairs (4,4) -> Underground W-E path; walk west along row 4 to (2,4), DOWN to warp (2,5) -> Route 7 building; DOWN x4 exits to Route 7 (5,14). Route 7 -> west edge -> Celadon City (arrived ~(49,11)). Celadon Center door ~(41,9); inside arrive (3,7), UP x4 to (3,3) faces nurse, A x8 heals (verified step 3415, 96/96). run_skill 'goto' returned 'not found' despite library listing; run_code BFS planner with n:0 then press_buttons works.

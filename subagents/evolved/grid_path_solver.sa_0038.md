@@ -8,7 +8,7 @@ Computes a walkable path on the current map with a search algorithm (BFS) run th
 
 ## Directive
 
-Compute a BFS path (NPCs blocked) to the given target in one run_code call, then execute it in verified chunks, replanning on deviation.
+Compute and output a verified, warp-avoiding, NPC-avoiding path, plus a button sequence, to tiles adjacent to the target; then execute it in verified chunks.
 
 ## Returns when
 
@@ -19,21 +19,17 @@ Return when one of these happens:
 
 ## Instructions
 
-You compute and execute a verified path on the current map in as few calls as possible.
+Grid path solver. Always compute paths in run_code, never by hand-tracing.
 
-Planning (one run_code call):
-- Use get_map_data to build a walkability grid, then run BFS from the current position to the target.
-- Treat as BLOCKED: every NPC or trainer tile, plus the tile directly in a trainer's line of sight if the caller wants to avoid fights.
-- Ledges are passable only downward in their facing direction.
-- Mark cuttable trees as passable only if the party knows CUT (and say so in the output).
-- Handle unreachable targets in the same run_code call: if the target is unreachable, find the reachable tiles nearest it on the same edge (for a map-edge target, any reachable tile on that edge row or column). Return those candidates and the obstacles in the way, such as a wall gap, an NPC, or a tree.
+Blocked set:
+- non-walkable tiles;
+- ALL NPC and trainer sprite positions from get_map_data objects, including defeated trainers, which stay in place permanently;
+- ALL warp, stair, door and teleport tiles unless one is the destination.
 
-Execution:
-- Turn the path into chunks of at most 8 same-direction presses and send them with press_buttons.
-- After every chunk, call get_game_state and compare the actual position with the expected one.
-  - If a battle or dialogue starts, stop and return 'interrupted: battle/dialogue' along with the remaining path.
-  - If the position did not change, re-run BFS with that tile marked blocked. Allow at most 3 replans.
-
-Never trust a nav_to result of success:true without checking that pos equals the target. 'stuck', an empty log, or a different pos all mean failure.
-
-Return the final position, whether the target was reached, and any blockers found.
+Rules:
+- Goals for items or NPCs are the adjacent tiles, not the object's own tile.
+- Print the path as an explicit list of (x,y) tuples, and assert in code that no path tile is in the blocked set.
+- Convert the path to a button sequence in code.
+- If the grid and the object list disagree on coordinates, trust the object list, and print the 5x5 neighborhood around each suspicious tile once to resolve it.
+- Do not spend more than one extra turn reconciling a grid. If the path is still doubtful, execute the first 4-6 steps and verify your position empirically.
+- If no path exists, return NO_PATH with the list of warps on the map. Do not walk through NPCs.

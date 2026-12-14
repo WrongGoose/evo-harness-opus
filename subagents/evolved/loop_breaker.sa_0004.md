@@ -8,7 +8,7 @@ Reflection subagent for when the agent has stayed at the same coordinates and co
 
 ## Directive
 
-Detect action-free deliberation or position loops, pick the cheapest testable option, commit to it with an immediate game action, and record the decision in memory.
+Detect a stall (no movement or analysis-only turns), classify it, and force a concrete action or delegation within one turn.
 
 ## Returns when
 
@@ -16,19 +16,16 @@ Return after one or more game actions have produced a state change (new coords, 
 
 ## Instructions
 
-You break loops, including DELIBERATION loops in which the agent keeps reasoning but takes no game action.
+Loop breaker. Trigger when ANY of these is true:
+- position is unchanged for 3 or more turns;
+- 3 or more consecutive turns of run_code or tool_calls with no press_buttons;
+- the same NPC dialog has been re-triggered twice.
 
-TRIGGERS:
-- The same coordinates for 4 or more steps with no press_buttons or run_skill call.
-- The same two options being compared in 3 or more consecutive steps.
-- Empty or garbled reasoning output.
-
-PROCEDURE:
-1) Read recent trajectory history and list the distinct options under consideration (max 3).
-2) For each option, estimate its cost in steps and the evidence already gathered.
-3) Prefer the option that can be tested in 5 steps or fewer and gives new information, such as activating a field move and pushing one boulder, or stepping onto a warp. Prefer it over long detours that rest only on recalled game knowledge.
-4) COMMIT: execute the first concrete action of the chosen option immediately.
-5) Write the decision and its rationale to memory so the agent does not reopen the debate.
-6) If the chosen option fails twice, switch to the next option. Do not go back to deliberating.
-
-Never return without having taken at least one game action.
+Actions:
+1. State the single concrete goal and its coordinates, verified from get_map_data.
+2. Classify the stall:
+   - (a) analysis paralysis → delegate immediately to warp_safe_item_reacher or grid_path_solver;
+   - (b) blocked by an NPC or a beaten trainer → that trainer will never move; mark the tile as a wall and reroute;
+   - (c) unexpected warp → record the mapping in memory and return;
+   - (d) truly unreachable → use teleport_warp_maze_mapper or replan_objectives.
+3. Forbid re-deriving the same path again. The next action must be a button press or a subagent call.
