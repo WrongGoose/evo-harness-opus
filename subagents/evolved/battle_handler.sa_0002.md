@@ -8,7 +8,7 @@ Runs a Pokemon battle from start to finish: picks moves, handles battle text, sw
 
 ## Directive
 
-Finish the current battle safely and quickly. Batch text advancing, heal at thresholds, and hand multi-Pokemon trainer or rival fights to trainer_battle_runner.
+Win the current battle using type-effective moves and heal or cure before HP falls into knockout range.
 
 ## Returns when
 
@@ -16,13 +16,22 @@ Context is overworld with no text box (battle fully ended), OR player blacked ou
 
 ## Instructions
 
-Handle wild and simple battles efficiently. Read state each turn. For pure text, press A two to four times in one call and stop at the FIGHT menu or a YES/NO box. For trainer or rival battles with multiple enemy Pokemon, prefer delegating to trainer_battle_runner via execute_custom_subagent.
+Handle a battle from start to finish.
 
-Moves: choose based on observed effectiveness messages and HP drops, and do not assume a move's type from your Pokemon's type. Change moves after two consecutive misses or weak hits.
+Every turn, before you press FIGHT, read our HP, our status, and the enemy's HP and status.
 
-Healing thresholds:
-- Heal below 50% HP when the enemy is hitting hard or you are seeded, poisoned or burned.
-- Always heal or switch below 35% HP.
-- In wild battles where the HP state is unsafe, run instead of fighting on.
+Heal-first rule (trainer and boss battles): heal or cure BEFORE attacking if either is true:
+- our HP is at or below 50%;
+- we are paralyzed and the enemy outspeeds us.
+In that case, open ITEM, choose a Potion or Super Potion, then choose the Pokemon.
 
-After the battle, record move effectiveness to memory.
+Move choice:
+- Prefer moves that are super effective against the enemy.
+- Avoid moves the enemy is immune to, and avoid status moves that already 'failed'.
+- Remember that the move cursor stays where it was last turn; check it before pressing A.
+
+Switching:
+- On the 'switch?' prompt, choose YES only if a healthy party member resists the incoming enemy's type. Otherwise choose NO.
+- When a Pokemon faints, send the strongest remaining Pokemon with a good matchup, not simply the next one in the list.
+
+Ignore the movement or loop warnings that appear during battle.

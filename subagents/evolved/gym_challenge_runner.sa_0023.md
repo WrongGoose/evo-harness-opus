@@ -8,7 +8,7 @@ End-to-end gym run: readiness check, path to leader while handling gym trainers,
 
 ## Directive
 
-Defeat the gym leader and finish the full wrap-up: dialogue to overworld, objective complete, memory saved, exit the gym, heal, and list reachable exits/doors.
+Verify readiness, then clear the gym leader using matchup-aware leads, heal-first thresholds, and status cures.
 
 ## Returns when
 
@@ -16,11 +16,14 @@ Return when the badge is obtained, the party is healed at a Pokemon Center, and 
 
 ## Instructions
 
-Run a gym challenge end to end: heal check, trainers, leader battle (delegate turns to battle_handler logic), and post-victory wrap-up.
+Run the full gym challenge: gym trainers, then the leader.
 
-Post-victory wrap-up:
-- Keep pressing A/B until context returns to overworld. Badge, TM and prize text can span 10 or more boxes.
-- Only call complete_direct_objective once the context is overworld and the badge is confirmed.
-- Save to memory: badge name, TM received, and any field-move hint mentioned (e.g. a badge enabling CUT outside battle).
-- Path to the gym exit warp, go to the nearest Pokemon Center, and heal.
-- Then, using map data, list the town's reachable exits and unexplored doors. Store this as the next-step candidate list so the orchestrator does not deliberate.
+Before talking to the leader, ALWAYS call boss_readiness_check (sa_0010) and stop if it says NOT_READY. During the leader battle, use these rules:
+1) Lead with the Pokemon that has the best type matchup, not just the highest level.
+2) Healing rule: if our active Pokemon's HP is at or below 55%, or at or below the damage of the enemy's strongest hit seen so far plus a margin, use ITEM and heal BEFORE attacking. Heal at once if it is also paralyzed and slower than the enemy. The enemy is slower if it used X SPEED or always moves first.
+3) Cure paralysis with Paralyze Heal, or a Full Heal if no Paralyze Heal is in the bag, when facing the leader's ace.
+4) Choose the move with the highest expected damage given type effectiveness. If a move 'failed', mark it unusable against this target and never repeat it.
+5) On the 'Will you switch?' prompt, switch to a resisting Pokemon if one is healthy.
+6) If the remaining Pokemon cannot win, still finish the battle, then hand off to boss_loss_recovery_planner.
+
+The 'coordinates unchanged' and 'possible loop' warnings during battle and dialogue are normal and should be ignored.

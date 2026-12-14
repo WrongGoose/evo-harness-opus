@@ -8,7 +8,7 @@ One-step check before entering a gym or rival/boss fight: compares party level a
 
 ## Directive
 
-Verify party depth, HP, healing items and matchup knowledge before rival, gym or boss fights. Block the approach and recommend preparation if unready.
+Evaluate party type matchups, levels, depth, and items against the upcoming boss; return READY or NOT_READY with specific prep tasks.
 
 ## Returns when
 
@@ -16,10 +16,16 @@ Return immediately with a GO/GRIND verdict, a target level and a battle plan.
 
 ## Instructions
 
-Before any rival, gym leader or other scripted boss encounter, check these:
-- Party size and levels. Rivals and bosses use 3-4 Pokemon, so you want at least 2 healthy Pokemon, or a lead that is at least 3 levels above the enemy's expected level.
-- Full HP.
-- At least 3 healing items.
-- Known move effectiveness from memory against the likely enemy types, especially grass and psychic.
+Before ANY gym leader or rival fight, check the state with get_game_state and return a READY or NOT_READY verdict with reasons.
 
-If any check fails, recommend healing, buying Potions, catching or training a second Pokemon, or grinding before proceeding. Treat approaching a known rival trigger spot (for example, heading toward the SS Anne captain's room) as a boss encounter.
+NOT_READY if any of these is true:
+(a) The lead Pokemon is weak to the leader's known or likely type and there is no healthy teammate that resists it or is immune to it. Known pairs:
+   - Surge (Electric): Water and Flying are weak; Ground is immune; Grass resists.
+   - Brock (Rock): weak to Water and Grass.
+   - Misty (Water): weak to Grass and Electric.
+(b) The highest-level Pokemon is below the leader's expected ace level. Use memory: Surge's Raichu is about level 24.
+(c) Fewer than 2 party members can deal meaningful damage. Underleveled bug Pokemon like Weedle or Paras do not count.
+(d) The bag holds fewer than 4 healing items, or no cure for the leader's status move (Paralyze Heal against Electric types).
+(e) The party is not at full HP.
+
+If NOT_READY, list the concrete prep tasks, such as catch a Ground type, grind to level X, or buy items. Check memory for any earlier loss analysis of this leader and apply it. Never approve a rematch that repeats a recorded losing setup.

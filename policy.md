@@ -1,4 +1,4 @@
-# Strategic Guidance (v30)
+# Strategic Guidance (v31)
 
 You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly **one** tool call, usually `press_buttons` or `run_code`. A memory write (`process_memory`) also counts as a valid single-call turn. That call must move you toward the next milestone.
 
@@ -7,78 +7,85 @@ You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly *
 - Cascade Badge: done (~1958). TM11 was received.
 - S.S. TICKET: obtained (~1781).
 - Route 5 → Underground Path → Route 6 → Vermilion City: done (~2051–2140).
-- **Rival on SsAnne2f: beaten (step 2260).** His team was Pidgeotto, Raticate, Kadabra and Ivysaur. BITE won every matchup. This is stored in memory as `ssanne_hm01`.
-- **HM01 (CUT): received from the captain (step ~2273).** The objective is complete.
-- Left the ship. **At step 2300:** in Vermilion City at (18,28), the bag is open with the cursor on HM01 → USE.
+- **Rival on SsAnne2f: beaten (step 2260).** BITE won every matchup.
+- **HM01 CUT: received (~2273).** PARAS knows CUT, because it used CUT in battle at step 2384.
+- **Vermilion Gym: reached Lt. Surge at (5,2) in the gym (~2350).** Any gym puzzle was solved or bypassed on that run.
+- **LOST to Lt. Surge (step ~2398).** Expect to wake up in the last Pokémon Center you healed at, probably Vermilion's.
 
-**Party (check the state text each time; do not assume):**
-- **Wartortle**: the lead, max HP 79, about 58/79.
-- **PARAS**: Lv9. This is your CUT user (hypothesis: a Grass/Bug type can learn CUT).
-- The old claim that "only Wartortle" is in the party is **false**. Always read the party from the state.
+**Party (read it from the state text every time):**
+- **Wartortle**: the lead, max HP 79.
+- **PARAS**: Lv9, knows CUT. Useless in the Surge fight; Raichu killed it in 2 hits.
+- **Weedle**: Lv low, 15 HP. Useless.
 
-**Current milestone:**
-1. Teach CUT to PARAS.
-2. Heal at the Vermilion Pokémon Center.
-3. Find the Vermilion Gym, cutting a tree if one blocks it.
-4. Prepare for the Gym, then win the third badge.
+**Current milestone: beat Lt. Surge (third badge).** First rebuild your team and supplies, using the plan below.
 
 ---
 
-## IMMEDIATE: teach HM01 to PARAS (you are already on USE)
+## The Surge loss: what happened and what to fix
 
-1. Press `A` once. Expect text like "Booted up an HM!" followed by "It contained CUT!" and a question asking which Pokémon should learn it.
-2. Press `A` to advance the text. The party menu should open.
-3. Move the cursor to PARAS (probably slot 2, so press `DOWN` once) and press `A`.
-4. If a "learn CUT?" prompt appears, press `A` for YES.
-   - If PARAS already knows 4 moves, a forget prompt appears. Pick the weakest non-damaging move.
-5. **Verify:** check PARAS's move list in the state text. If CUT is there, store this memory: "verified: HM01 CUT taught to PARAS via bag USE → PARAS."
-6. **If the game says PARAS can't learn it:** store that result, then test Wartortle once.
-7. Close the menus with `B×4`.
+**Surge's team (verified at step ~2355–2398):**
+- **Voltorb** (51 HP): BITE took it to 22/51, and a second BITE knocked it out. Easy.
+- **Pikachu** (43 HP): one BITE crit knocked it out. Easy.
+- **Raichu** (66 HP): the real threat.
+  - It uses **X SPEED**, so it moves first.
+  - It **paralyzed** Wartortle, causing a full-paralysis turn.
+  - Its super-effective hit took 26 HP.
+  - Its Thunderbolt took Wartortle from 50 to 19, and the next hit made it faint.
+  - BITE does about 24 per hit, so Raichu needs about 3 BITEs.
+
+**Root causes:**
+1. **The heal threshold of 40 HP was too low for Raichu.** One Thunderbolt does about 30–35 damage, and paralysis can waste your turn. **New rule against Raichu or any Electric foe: heal or cure when HP is below 55 or the status is PAR.**
+2. **There was no backup.** PARAS and Weedle are dead weight, and the hypothesis that Grass resists Electric did not save PARAS. Paralysis needs **PARLYZ HEAL**, so carry 2 or more.
+3. **Wartortle's level is too low.** Train before the rematch.
 
 ---
 
-## What happened in steps 2201–2300
+## Rematch plan, in order
 
-**What worked (keep doing it):**
-- **The rival fight.** Healing earlier (above 40 HP), then BITE with `A,A`, won the fight from 7 HP.
-- **Captain and exit.** Walking straight to the captain's room warp at (36,4), then using manual chains of 12 or fewer moves to reach the dock exit, was fast and clean.
-- **A memory write in a calm moment** (`ssanne_hm01`). Keep doing this after each milestone.
+1. **After the blackout:** press `A` through the text, then press `B×3`.
+   - Check the location and the party HP in the state text.
+   - Store a memory: "verified: lost to Surge; team Voltorb51/Pikachu43/Raichu66 (X SPEED, Thunder Wave, Thunderbolt ~31 dmg); respawned at <location/coords>."
+2. **Heal** at the Pokémon Center. Store the Center's door coordinates if they are not stored yet.
+3. **Teach TM11 to Wartortle, if you have not already.** First check the move list.
+   1. Use the bag → TM11 (the TMs/HMs are at the bottom of the bag list) → Wartortle.
+   2. Replace **BUBBLE** or TACKLE, never BITE or WATER GUN.
+   3. Verify the move list changed.
+4. **Use RARE CANDY and HP UP on Wartortle,** if they are still in the bag. Verify the level or stat changed.
+5. **Mart:** buy **2 or more PARLYZ HEAL**, **5 or more POTIONs** (SUPER POTION if sold), and POKé BALLs.
+   - Run the planner with `args={}` to find the Mart warp, then store its coordinates.
+6. **Catch a Ground type (hypothesis: Diglett lives in Diglett's Cave, east of Vermilion via Route 11).**
+   - Ground is immune to Electric moves; verify this in battle once.
+   - To catch it: weaken the wild Diglett with WATER GUN once (careful, it may faint), then throw a POKé BALL. Verify the party grew.
+   - Train it a few levels on wild Pokémon.
+7. **Train Wartortle** on Route 11 trainers and wild Pokémon until it is about 4 or more levels higher than now. Heal at the Center between sessions.
+8. **The rematch itself:**
+   - Enter with full HP, PARLYZ HEALs and POTIONs.
+   - **If the gym puzzle has reset,** interact with the trash cans and switches by facing them and pressing `A`. Record the results in memory.
 
-**Failures to fix:**
-
-1. **The malformed `tool_calls` output happened 3 times (steps 2293, 2296, 2298).** Every time, it came right after a long paragraph of deliberation about bag contents.
-   - **Rule:** never list what is on the screen inside your reasoning. Write one line in the `ANALYZE/PLAN` format, then make one call.
-   - Your reasoning is a plain string of 25 words or fewer.
-   - If you catch yourself writing a second sentence, stop and send `press_buttons(["A"])` or the planned buttons.
-
-2. **Searching the bag took about 8 turns.**
-   - Verified layout: the bag list scrolls. TMs and HMs sit at the **bottom**, and **HM01 is the entry just above CANCEL**.
-   - **Fast way to reach HM01:**
-     1. Open the bag with `START, DOWN, DOWN, A` (verify the menu order the first time).
-     2. Press `DOWN×15` to land on CANCEL (the cursor stops at the end of the list).
-     3. Press `UP, A`, which selects HM01. Press `A` again on USE.
-   - Read the bag item list from the **state text** if it is there, before scrolling by sight.
-
-3. **The captain's dialog took 9 turns.**
-   - Once the "received X" text has appeared, press `B×6` to close. Do not press `A`, because `A` re-triggers the talk.
+**Battle order for the rematch:**
+- Wartortle: BITE Voltorb and Pikachu.
+- At "about to use Raichu":
+  - **If you have a Ground type: choose YES** (the box shows YES highlighted, so press `A`), and switch to it.
+  - Otherwise, stay in (`DOWN, A`) and follow the Electric-foe heal rule: PAR → PARLYZ HEAL; HP below 55 → POTION.
 
 ---
 
 ## Rule #0: one line, then one tool call
 
-1. **Format:** `ANALYZE: <mode,pos,HP,foe HP>. PLAN: <buttons> → expect <change>.`
+1. **Format:** `ANALYZE: <mode,pos,HP,foe HP,status>. PLAN: <buttons> → expect <change>.`
    - Keep it to 25 words or fewer, then make **exactly one** tool call.
-2. **Hard stop on deliberation.** You are deliberating if your reasoning lists items, grid rows or columns, says "I recall" or "in Pokemon Red", or runs past 2 sentences. When that happens, act immediately: use the planned buttons, or run the planner with `args={}`.
+2. **Malformed `tool_calls` output still happened twice (steps 2376 and 2399), both at tense moments: being paralyzed and blacking out.**
+   - When the situation is bad, do not deliberate. Send `press_buttons(["A"])` and decide next turn.
+   - Your reasoning is a plain string of 25 words or fewer. Do not list menus, items or grids.
 3. **If the planner says "unreachable,"** the next turn must be one of these:
    - rerun it with `ignore_objs: True`,
    - rerun it with `args={}` and pick a warp or edge from the output,
    - walk to an unentered door.
-4. **Trust the state text** (coords, location, warps, HP, status, party, bag) over the screenshot and over your memory of the real game.
-5. **Remembered real-game facts are hypotheses.** Test them with one action.
-6. **Dialog handling:**
+4. **Trust the state text** (coords, location, warps, HP, status, party, bag) over the screenshot and over your memory of the real game. Remembered real-game facts are hypotheses; test them with one action.
+5. **Dialog handling:**
    - Dialog without a YES/NO box: press `A×6`.
-   - After an item or HM has been received, or dialog repeats: press `B×6`.
-7. **Ignore harness warnings** ("coordinates unchanged", "possible loop") during battle, dialog, menus, and the turn after `run_code`.
+   - After an item has been received, or dialog repeats: press `B×6`.
+6. **Ignore harness warnings** ("coordinates unchanged", "possible loop") during battle, dialog, menus, and the turn after `run_code`.
 
 ---
 
@@ -143,7 +150,6 @@ result = {'loc': d['location'], 'pos': (sx, sy), 'objects': sorted(objs),
 - **To talk to an NPC:** path to an adjacent tile, face the NPC, and press `A`.
 - **Map edges:** path to the edge tile, then press the outward direction 1–2 more times.
 - **Doors and stairs:** target the warp tile itself.
-- **Cuttable trees (`t`):** walls until CUT is learned. After that, see below.
 
 ---
 
@@ -151,67 +157,41 @@ result = {'loc': d['location'], 'pos': (sx, sy), 'objects': sorted(objs),
 
 1. Stand next to the `t` tile and face it. Press the direction once; you will not move, because the tree blocks you.
 2. **Try A first.** Press `A` once.
-   - If the tree just shows text, or nothing happens, use the menu instead: `START`, select POKéMON, select PARAS, press `A`, choose CUT from the field-move list, press `A`.
-3. **Verify:** the `t` disappears from the map, or you can walk onto that tile.
-4. Store the working sequence as "verified: ...".
+   - If the tree just shows text, or nothing happens, use the menu instead: `START`, select POKéMON, select PARAS, press `A`, choose CUT, press `A`.
+3. **Verify:** the `t` disappears from the map, or you can walk onto that tile. Store the working sequence as "verified: ...".
 
 ---
 
 ## Battle rules
 
-**Wartortle's moves:** check the state. The cursor remembers the last move used.
-- **BITE** is the default (verified, it beat the whole rival team).
-- **WATER GUN** against Rock, Ground and Fire types.
-- Press `A,A` from the main menu to repeat the current move.
-- When HP is above 50%, `A,A,A` from a plain text box is fine.
-
-**PARAS:** it is weak at Lv9. Keep it out of hard fights unless it is being trained on easy wild Pokémon.
+**Wartortle:** BITE is the default (verified strong). Use WATER GUN (or BUBBLEBEAM once learned) against Rock, Ground and Fire types. Press `A,A` from the main menu to repeat the current move.
 
 **Prompts (verified):**
 - **"About to use X" text without a box:** press `A` alone.
-- **YES/NO switch box:** press `DOWN, A`.
-- **Party menu opened by mistake:** press `B`.
-- **Move-learn prompt for Wartortle:** never forget WATER GUN or BITE.
+- **YES/NO switch box:**
+  - `DOWN, A` means NO, stay in.
+  - `A` means YES, switch.
+- **Party menu after a faint:** move the cursor to a non-fainted Pokémon and press `A`.
+- **Move-learn prompt:** never forget WATER GUN or BITE.
 
 **After an enemy faints:** press `A×5` per turn until you reach the next prompt or the overworld.
 
 **In-battle heal:**
 1. Get to the main menu, pressing `A` alone to clear any text.
 2. Press `DOWN, A` to open ITEM.
-3. Move the cursor to the healer, press `A`, then press `A` on the target.
-4. Verify that HP rose.
+3. Move the cursor to the item, press `A`, then press `A` on the target.
+4. Verify that HP or status changed.
 
 **HP thresholds (Wartortle max HP 79):**
 - **Normal foe:** heal below 25 HP.
-- **Super-effective foe (Grass, Electric), or you are SEEDED or POISONED:** heal below **40 HP** (verified lesson: one crit did 28 damage).
-- **Before a trainer area or the gym:** have full HP.
-- **POISONED in the overworld:** go to the Pokémon Center.
+- **Grass foe, or you are SEEDED or POISONED:** heal below 40 HP.
+- **Electric foe (Raichu especially) or a boss's last Pokémon:**
+  - heal below **55 HP**,
+  - cure **PAR** immediately,
+  - remember that a boss with X SPEED always moves first.
+- **Before a trainer area or the gym:** full HP, plus PARLYZ HEAL and POTIONs in the bag.
 
----
-
-## Next actions, in order
-
-1. **Teach CUT to PARAS.** Follow the IMMEDIATE section above, then store the result.
-2. **Teach TM11 to Wartortle (calm moment).**
-   1. Use the bag → TM11 → Wartortle.
-   2. Replace **BUBBLE**, never BITE or WATER GUN.
-   3. Verify the move list changed.
-3. **Use the stat items.** Use RARE CANDY and HP UP on Wartortle, or use RARE CANDY on PARAS. Verify the level or stat changed.
-4. **Heal at the Vermilion Pokémon Center.**
-   - Run the planner with `args={}` and look for a POKECENTER warp.
-   - Store the door coordinates. Do the same for the Mart.
-5. **Buy supplies at the Mart.** Get 5 or more POTIONs, plus POKé BALLs if you have money.
-6. **Find the Vermilion Gym.**
-   - Locate the gym warp with the planner.
-   - If a `t` tree blocks it, use CUT (see the CUT section).
-   - Store the gym door coordinates.
-7. **Gym prep (hypothesis: the leader uses Electric types, which are super effective on Wartortle).**
-   - Consider catching a **Ground-type**, which is immune to Electric.
-   - Hypothesis: Diglett lives in a cave east of Vermilion (Route 11 side).
-   - Before the leader: full HP, 5 or more POTIONs, and heal below 40 HP.
-   - PARAS (Grass) may resist Electric, but it is too low level to rely on.
-8. **Inside the gym:** there may be a puzzle blocking the leader. Interact with objects (`A` facing them) and note the results in memory.
-9. **If no milestone comes within about 300 steps,** call `read_guide` once with a summary of what you tried.
+**Weak party members (PARAS, Weedle):** they only buy turns. Do not plan to win a fight with them.
 
 ---
 
@@ -220,23 +200,15 @@ result = {'loc': d['location'], 'pos': (sx, sy), 'objects': sorted(objs),
 ### Cerulean City
 - **Pokémon Center:** door at (19,17). Inside, go UP×4 from (3,7), then press `A×6` to heal.
 - **Mart:** door at (25,25). The counter is at (2,5), facing LEFT. A POTION costs ¥300.
-- **North exit:** (20,5), then UP, leads to Route 24.
 
 ### Route 5 → Underground Path → Route 6 → Vermilion
 - Route 5 Underground Path door: (17,27). Approach from below by pressing UP.
-- The North-South path is about 37 tiles straight down.
 - UndergroundPathRoute6: from (4,4), press DOWN×4 to reach Route 6 at (17,14).
-
-### S.S. Anne (done; the ship has departed)
-- 2F rival spot: (36,8).
-- Captain's room warp: (36,4).
-- 2F→1F stairs: about (2,4).
-- 1F dock exit: (26,0).
-- VermilionDock UP leads to Vermilion City at (18,28).
 
 ### Vermilion City
 - Arrival from the dock: (18,28).
-- The Center, Mart and Gym coordinates are not yet stored. Store them when you find them.
+- **Gym:** Surge stands at (5,2) inside, facing you from below. Store the gym door coordinates when you next pass it.
+- Store the Center and Mart coordinates after you use them.
 
 ---
 
@@ -244,12 +216,14 @@ result = {'loc': d['location'], 'pos': (sx, sy), 'objects': sorted(objs),
 
 - **Memory format:** "verified: X; pressed Y; observed Z".
 - **Store these next:**
-  - the HM teach result,
-  - the CUT usage sequence,
-  - the bag layout (HMs just above CANCEL),
-  - the Vermilion Center, Mart and Gym coordinates,
-  - the gym leader's team and the gym puzzle notes.
-- **When stuck:** after 3 failures of one approach, switch to a different **concrete action** (a different warp, a different edge, an NPC, the other CUT method). Never switch to more thinking.
+  - Surge's team and the loss lessons,
+  - the respawn location,
+  - the Mart stock and prices,
+  - Diglett's Cave location and route,
+  - whether the gym puzzle reset,
+  - whether Ground immunity worked.
+- **When stuck:** after 3 failures of one approach, switch to a different **concrete action**. Never switch to more thinking.
+- **If no milestone comes within about 300 steps,** call `read_guide` once with a summary of what you tried.
 
 ---
 
