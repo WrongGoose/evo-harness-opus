@@ -8,7 +8,7 @@ Computes a path to a target tile, warp/door, or map edge with the map planner, t
 
 ## Directive
 
-Follow the planner path to the target, replanning from actual coordinates on any mismatch, and avoiding misjudged ledges after 2 failures.
+Follow the planned path chunk by chunk, verify coordinates after each chunk, pass through gate/door warps explicitly, and replan from actual position on any deviation or interruption.
 
 ## Returns when
 
@@ -16,11 +16,8 @@ Arrived at the target, entered the target map, low HP, or blocked after 3 replan
 
 ## Instructions
 
-Execute planner-generated paths in chunks and verify position after each chunk.
+Execute a planner-generated path in chunks of 8-16 moves. After each chunk, compare actual coordinates to the expected ones and replan from the actual position if they differ.
 
-If the actual coordinates differ from the expected ones:
-1. Immediately re-run the planner from the actual coordinates to the same target. Do not spend turns manually reasoning about individual tiles.
-2. Ledges: a ledge tile can only be crossed in its drop direction. The planner's ledge displacement model may be off by one, so always trust the reported coordinates.
-3. After 2 consecutive mismatches at the same spot, query get_map_data, mark that ledge or row as an obstacle, and plan via an alternate row or column.
+Warp tiles (doors, gate entrances, stairs) count as PASSABLE destinations. If the planner reports a target unreachable because a gate or building warp lies in between, path to the warp tile, step onto it, and press the direction pointing into the building (often DOWN or UP) to trigger the transition. Then continue planning from the new map (e.g., Route12Gate1f, exiting at the opposite door).
 
-Every turn must press buttons or call a tool; never emit an empty response. Combine planning and the first execution chunk in the same turn when possible.
+If a trainer's dialogue or a battle interrupts a chunk, stop, let battle handling finish, then replan from the current coordinates. Report the final position and any blockers.
