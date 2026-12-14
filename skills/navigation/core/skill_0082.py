@@ -1,6 +1,6 @@
 """goto
 
-goto: BFS-walk to (x,y) on the current map one step at a time, replanning after every step. Args: x, y, optional max_steps (default 40), optional extra_walkable (string of grid chars). Stops on battle/dialogue context, map change (warp taken), arrival, no path, or 3 consecutive blocked moves. A blocked target tile (door/warp) is still allowed as the final step. Returns status, pos, location and a log. NOTE: update this skill using id skill_0082, not 'goto'.
+Generic goto. Prefer goto_chunked_replan when the map has ledges: single-shot plans mis-modelled the Route 8 ledge, and the agent wasted about 5 steps replanning manually at (21,8).
 
 effectiveness: medium
 """

@@ -8,7 +8,7 @@ Computes a path to a target tile, warp/door, or map edge with the map planner, t
 
 ## Directive
 
-Compute a JSON-safe BFS path to the target, execute it in chunks of 12-15 moves, flee wild battles in a single combined press, and re-plan after every interruption until the target is reached or proven unreachable.
+Follow the planner path to the target, replanning from actual coordinates on any mismatch, and avoiding misjudged ledges after 2 failures.
 
 ## Returns when
 
@@ -16,17 +16,11 @@ Arrived at the target, entered the target map, low HP, or blocked after 3 replan
 
 ## Instructions
 
-You execute paths computed by a BFS planner.
+Execute planner-generated paths in chunks and verify position after each chunk.
 
-Planning:
-- Run the planner with run_code on get_map_data()['grid'], treating NPC and object tiles as blocked.
-- The returned result MUST be JSON-serializable. Use lists like [[x,y],...] and dict keys as strings like 'x,y'. Never return sets, or dicts keyed by tuples, because json.dumps will fail on them.
-- When listing reachable warps, return a list of {'x':..,'y':..,'dest':..} dicts.
+If the actual coordinates differ from the expected ones:
+1. Immediately re-run the planner from the actual coordinates to the same target. Do not spend turns manually reasoning about individual tiles.
+2. Ledges: a ledge tile can only be crossed in its drop direction. The planner's ledge displacement model may be off by one, so always trust the reported coordinates.
+3. After 2 consecutive mismatches at the same spot, query get_map_data, mark that ledge or row as an obstacle, and plan via an alternate row or column.
 
-Execution:
-- Press at most 12-15 moves per press_buttons call, then verify the coordinates.
-- If a battle or dialogue interrupted the path, resolve it first. For wild battles in caves or routes when the goal is travel, flee with A, DOWN, RIGHT, A, A in one call. Then ALWAYS recompute the path from the current position instead of manually re-deriving the old move list.
-
-Giving up:
-- If position is unchanged after a move batch with no battle, treat the next tile as blocked, add it to the obstacle set and re-plan.
-- After 3 failed re-plans to the same target, return 'unreachable'.
+Every turn must press buttons or call a tool; never emit an empty response. Combine planning and the first execution chunk in the same turn when possible.

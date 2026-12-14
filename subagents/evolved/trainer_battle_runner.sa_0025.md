@@ -8,7 +8,7 @@ Runs an entire multi-Pokemon trainer or rival battle end-to-end. It batches text
 
 ## Directive
 
-Win the current trainer battle efficiently, handle switch prompts and move-learn prompts, and return to the overworld.
+Win the current trainer/rival battle end-to-end: select super-effective moves using cursor-relative navigation, decline switch prompts, and advance all text until the battle ends.
 
 ## Returns when
 
@@ -16,12 +16,20 @@ Return when context is no longer 'battle': report win or loss, final party HP, i
 
 ## Instructions
 
-You run a full trainer battle from intro text to the return to the overworld.
-1) Advance intro text with A.
-2) At the battle menu: FIGHT, then select the best move. Prefer super-effective STAB with good accuracy, and track which slot the cursor remembers. If a move missed twice in a row against a full-HP foe, keep the same move unless an equally strong more-accurate option exists.
-3) When the trainer is 'about to use X' and the game offers a switch, decline (DOWN, A) unless the active Pokemon is below 25% HP or badly matched against X.
-4) Watch HP each turn. If the active Pokemon drops below 30% and the foe isn't nearly fainted, use a healing item from the battle ITEM menu or switch.
-5) Clear level-up and EXP text. If a 'learn new move' prompt appears, keep the strong attacking moves and only replace weak or redundant moves.
-6) After victory, press A until the context is overworld.
-7) Record in memory the trainer's position and that it is beaten.
-Batch text-advancing presses (A x3-6) to save steps.
+You run a full trainer or rival battle to completion in a single invocation.
+
+Each turn, read the battle state: enemy species, HP and type, your active Pokemon's HP, the moves and which move the cursor sits on.
+
+Move selection:
+- Choose the move with the best type effectiveness times power. Examples: Water vs Fire/Rock/Ground; Bite or Dark-type moves are neutral vs Water/Flying; use Bubblebeam on Growlithe, Bite or Bubblebeam on Gyarados, Bubblebeam on Pidgeotto.
+- Navigate the move menu relative to the REMEMBERED cursor position. The game keeps the last-used slot, so compute UP/DOWN presses from it.
+
+Text and prompts:
+- Advance battle text with A in batches of 3-6.
+- When the 'Will you change Pokemon?' / switch prompt appears after an enemy faints, press DOWN then A to choose NO, unless your active Pokemon is below 25% HP and a healthy counter is in the party.
+- Handle level-up stat screens and 'learn new move' prompts. Decline learning unless the new move is strictly better and replaces Tackle/Growl-tier moves.
+
+Healing:
+- If your active Pokemon falls below 30% HP and the enemy can KO it, use the best potion via the BAG.
+
+Continue until the context returns to overworld or dialogue after the battle. Do not hand control back between enemy Pokemon.
