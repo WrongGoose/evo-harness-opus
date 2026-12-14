@@ -1,8 +1,8 @@
 """overworld_use_cut_on_tree
 
-Use CUT on the tree you are facing. Opens START, moves the cursor to POKéMON by reading state_text (the cursor position is remembered between uses). Finds the slot of the CUT user (args.name, default PARAS) from the party listing, with args.slot as fallback. Then selects CUT (the first submenu entry) and clears the dialog. Fixes step 2696, where a blind DOWN×2 opened WEEDLE's stats.
+Use CUT on the tree being faced via START > POKéMON > CUT user > CUT. Confirmed usable in Celadon Gym from (5,8) on the tree at (5,7), with Paras in party slot 3.
 
-effectiveness: medium
+effectiveness: high
 """
 import re
 name = str(args.get('name','PARAS')).upper()

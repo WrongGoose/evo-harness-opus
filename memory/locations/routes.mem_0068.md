@@ -1,0 +1,3 @@
+# Lavender west exit -> Route 8 + trainers (observed)
+
+Lavender west exit -> Route 8, heading west toward the Underground Path entrance (target ~(13,3), unverified). From (42,2), walking LEFT along row 2 reaches (30,2). Going DOWN at x=28 triggers trainers. SUPER NERD (Koffing) was beaten at about (28,4). LASS was beaten at about (28,6); her team is Pidgey, Rattata, Nidoran M, Meowth, Pikachu (Pikachu uses Thunder Wave and paralyzed Wartortle). Wartortle BITE 2-shots each. West of (28,6) is reportedly blocked; a possible detour goes down to rows 10-12 via a gap near x=22, then back up through x 9-16. Heal option: Lavender Pokecenter is east and close; Celadon is past the Underground Path.

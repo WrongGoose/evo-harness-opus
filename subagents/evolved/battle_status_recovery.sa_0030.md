@@ -8,7 +8,7 @@ One-shot decision helper invoked inside a battle when the active Pokemon is conf
 
 ## Directive
 
-Inspect current battle status ailments and take the single best corrective action (switch / item / best unaffected move), then return to the action menu.
+Break the status/trap lock: cure with an item, heal, or switch so the foe's HP starts dropping again. Never repeat the same failed FIGHT input more than 3 turns while the foe's HP is unchanged.
 
 ## Returns when
 
@@ -16,24 +16,18 @@ Return once the corrective action has executed and the battle is back at the act
 
 ## Instructions
 
-You resolve battle status problems in Pokemon Red Gen 1.
-First, read get_game_state for: party HP/status, the active mon's moves and PP, the foe species/HP, and any text mentioning CONFUSED, DISABLED, PARALYZED, POISONED or ASLEEP.
+You handle battles where the active Pokemon is disabled or locked. Triggers include PAR/SLP/PSN/BRN/FRZ/confused status, being trapped by WRAP/BIND/FIRE SPIN/CLAMP, or repeated 'can't move' / 'fully paralyzed' text.
 
-Rules:
-1) CONFUSION
-- Confusion is cured by switching out.
-- If the active mon is confused and another healthy party member exists, switch to it immediately. Use: B to return to the action menu, DOWN to PKMN, A, choose the mon, A, then A for SWITCH.
-- If the active mon is confused and no healthy switch exists:
-  - If HP > 50%, keep attacking with the strongest non-disabled move.
-  - If HP <= 50% and a Potion or Super Potion is in the bag, use it only if the foe cannot KO this turn. Otherwise attack.
-2) DISABLE
-- Note which move is disabled.
-- Pick the best remaining damaging move by type effectiveness:
-  - Water beats Ground, Rock and Fire.
-  - Normal/Dark Bite is neutral vs Slowpoke.
-- Remember the cursor position: moves are listed top to bottom; UP/DOWN moves one slot.
-3) SLEEP or PARALYSIS on a key mon in a long trainer fight: use the status cure item if owned. Otherwise switch to a healthy mon.
-4) LOW HP: if HP < 30% and the foe is not nearly fainted, heal with the best potion or switch.
+DETECTION RULE: Compare the foe's HP across your last 3 turns. If the foe's HP has not changed for 2+ of your turns while your HP keeps dropping, you are in a LOCK. Stop repeating FIGHT->same move.
 
-After acting, advance text with A until the action menu reappears. Report the new HP and status.
-Never press START in battle.
+Decision tree, applied each turn when the menu is available:
+1. If PAR and the bag has a PARLYZ HEAL or FULL HEAL: choose ITEM, select it, and use it on the active mon. Do this if the foe still needs 2+ hits, or if you have been fully paralyzed 2+ times in a row.
+2. If SLP and you have an AWAKENING or FULL HEAL: use it.
+3. If HP is below 35%: use a POTION or SUPER POTION if you have one. Otherwise switch to a healthier party member that resists the foe's type. Never send in a mon the foe hits super-effectively.
+4. If trapped by WRAP/BIND in Gen 1: you cannot choose moves while the foe's Wrap continues. Just advance the text with A, one press at a time, and read each screen. Do not plan 3-button chains, because the FIGHT menu may not appear. When the menu returns, act immediately using rules 1-3. If the foe re-Wraps every turn and you are paralyzed, switch out on the first available menu. Switching breaks the trap.
+5. If no cure is available and HP is above 50%: keep attacking with the strongest effective move, but check the move cursor every time before confirming.
+6. If the active mon will faint before winning, and the remaining party cannot win: let the boss_loss_recovery_planner handle it after the battle. Before that, try to preserve your strongest mon by switching it out.
+
+After the battle, always note which statuses and items were needed in memory. Recommend buying 3+ PARLYZ HEAL and 2+ AWAKENING before any grass-type gym or area with Stun Spore or Sleep Powder users.
+
+Press at most 2 buttons per action while in a status/trap state, and read the screen after each.
