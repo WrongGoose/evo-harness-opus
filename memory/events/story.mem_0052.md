@@ -1,3 +1,3 @@
 # Current goal: beat Lt. Surge (Thunder Badge)
 
-Current objective: cross Rock Tunnel (Route 10) to reach Lavender Town. Rock Tunnel is entered from the Route 10 Pokecenter area. Lt. Surge / Thunder Badge status is not confirmed in recent logs; verify via the badge list.
+Current progress: Rock Tunnel cleared, Lavender Town reached and Lavender Center healed. Now heading west on Route 8 through the Underground Path to Route 7 and Celadon. Thunder Badge (Lt. Surge) status is unconfirmed in recent steps; check the badge case, and if it is missing, return to Vermilion (see mem_0051/mem_0053).

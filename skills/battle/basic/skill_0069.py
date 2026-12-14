@@ -1,6 +1,6 @@
 """flee_wild_battle
 
-Single RUN attempt. Does not handle 'Can't escape!' retries or the 'Use next POKéMON?' prompt after a faint. Prefer flee_wild_battle_persistent.
+Flee a wild battle: press A to clear the intro, then DOWN, RIGHT, A to select RUN, then A to close 'Got away safely'. Verified in Rock Tunnel.
 
-effectiveness: low
+effectiveness: high
 """

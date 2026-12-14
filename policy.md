@@ -1,28 +1,33 @@
-# Strategic Guidance (v39)
+# Strategic Guidance (v40)
 
-You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly **one** tool call, usually `press_buttons` or `run_code`. That call must move you toward the next milestone.
+You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly **one** tool call. That call must move you toward the next milestone.
 
 ## Progress so far
 
 - **Badges:** Boulder (step 464) and Cascade (~1958).
+- **Thunder Badge:** assumed won at ~2551 but **not verified**. At the next Center, open START → TRAINER CARD (if the menu has a "RED" entry, it is probably the card). Store "verified: Thunder Badge yes/no".
 - **Key items:** S.S. TICKET (~1781) and HM01 CUT (~2273).
-- **Thunder Badge:** assumed won at ~2551 but **not verified**. Next time you open START anyway, check TRAINER CARD and store "verified: Thunder Badge yes/no".
+- **Rock Tunnel is cleared.** You exited at 1F (15,33) at step 3277.
+- **Lavender Town was reached at step 3281.** You healed there, and `lavender_center` is stored in memory.
+- **Lavender west exit:** from (0,6), LEFT is blocked. From **(0,7)**, LEFT leads to **Route 8 at (57,8)**.
+- **Step 3300:** you are on Route 8 at (50,13), with Wartortle at 93/93. You are heading for the Underground Path entrance near **(13,3)**. That target is a hypothesis: check it against `reachable_warps`.
 
-**Steps 3151–3200 went well:**
-- You beat the B1F Hiker (Geodude, Geodude, Graveler) at (6,11) with BUBBLEBEAM. Each one fell to a single hit.
-- You took B1F warp (3,3) and arrived on **1F east at (37,17)**.
-- The planner found a path from (37,17) to **(15,33), the south exit. It is reachable.**
-- A JR.TRAINER♀ interrupted you at (36,21) with Bellsprout and Clefairy. You won with BITE.
-- At step 3200 Wartortle is at **62/91**. Its max HP is now 91.
+**Current milestone:** Route 8 → Underground Path → Route 7 → **Celadon City**.
 
-**Waste seen in 3151–3200:**
-- **Step 3171 was a long, deliberating malformed tool call** right after the planner ran ("I'll step around the Hiker..."). The turn after `run_code` is ALWAYS `press_buttons` with `first12`, and nothing else.
-- **Battle end took 3 turns.** `B×4` did not close the end/money text, so `A×3` was needed twice. Use `A×6` at trainer end text instead (see Battle rules).
-- **The switch prompt took 3 turns** (3188–3190) because `A, B` was tried first. At "Will you switch?" press `DOWN, A` immediately.
-- **Attack turns were split** into "clear text" and "select move" turns. Use the combined attack combo below.
-- **Arrival memory was skipped again.** `rock_tunnel_ladders` is still probably not stored. Store it right after this battle (see Knowledge management).
+**Why:** Saffron's gates block the direct road, and the Pokémon Tower in Lavender probably needs an item found later. Both are hypotheses. If an NPC says otherwise, believe the NPC.
 
-**Current milestone:** 1F east → (15,33) south exit → Route 10 south → Lavender Town.
+### What went well in 3251–3300
+- You won the Oddish and Pidgey trainer fight on 1F.
+- Running from Zubat worked again (6 out of 6 times so far).
+- Planner paths and short manual presses got you through Route 10 south in 3 turns.
+- The nurse procedure worked first try, and you stored the Center memory right away.
+- Pushing on to the exit at 23 HP was the right call. Table A now allows it.
+
+### Waste seen in 3251–3300 (6 malformed turns)
+- **Step 3271:** malformed call when running the planner right after a battle. You then wrote a paragraph at step 3272. Copying the long planner code is what keeps breaking. **Fix: save it once as a skill (see "One-time setup") and use `run_skill`.**
+- **Steps 3284–3285:** two malformed calls right after entering the Lavender Center. On arriving through a door, the next turn is simply `press_buttons`.
+- **Steps 3294–3295:** two turns spent debating "screenshot vs. state" at a blocked edge. When a move is blocked, the fixed answer is **shift one row or column (`DOWN` or `UP`), then press the outward direction again**. Do not analyse.
+- **You skipped buying POTIONs in Lavender.** Do not walk back for them. Buy them in Celadon. Until then you have no field healing, so obey table A strictly.
 
 ---
 
@@ -30,159 +35,37 @@ You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly *
 
 1. **Format:** `ANALYZE: <mode,pos,HP,foe HP>. PLAN: <buttons> → expect <change>.`
    - Use **25 words or fewer**, then make **exactly one** real tool call.
-   - Long reasoning **is** what produces malformed `tool_calls`. This happened again at step 3171.
-   - If you notice yourself weighing options, stop. Look up the answer in the **Decision tables** and act.
+   - Every malformed call so far followed long reasoning or a long code copy.
+   - If you notice yourself weighing options, look up the **Decision tables** and act.
 2. **Banned on the overworld:**
-   - counting tiles, reading map rows, or planning routes "around" NPCs,
+   - counting tiles or reading map rows,
    - checking trainer sight lines,
-   - re-deriving an old path,
+   - comparing the screenshot to the state,
    - guessing where a warp leads,
-   - debating "heal vs. push" (table A decides it).
-   - The planner answers reachability and routing. It already avoids NPCs.
-3. **Fixed post-battle rule.** The first overworld turn after any battle or dialog is `run_code` with the planner, using `args={"x":TX,"y":TY}`.
-   - TX,TY is the current target from "Next steps". It is **(15,33)** now.
-   - Your reasoning is literally: `ANALYZE: overworld <pos>, HP <hp>. PLAN: rerun planner to (TX,TY).`
-4. **The turn after any `run_code` is always `press_buttons`.**
-   - Copy `first12` exactly, with no commentary beyond the one line.
-5. **No two `run_code` calls in a row.**
-6. **Copy the planner code exactly; never modify it.**
-7. **Trust the state text** (party HP and status, item list, position) over the screenshot.
-8. **Dialog handling:**
+   - debating "heal vs. push".
+   - The planner skill answers routing. Table A answers health.
+3. **First overworld turn after any battle, dialog or warp arrival:** `run_skill goto` with `{"x":TX,"y":TY}`. TX,TY is the current target from "Next steps".
+4. **Blocked move:** shift one tile sideways (perpendicular), then try the outward move again. After 3 failures, rerun `goto`.
+5. **Trust the state text** (HP, status, items, position) over the screenshot.
+6. **Dialog handling:**
    - Speeches, battle intros and trainer end text: press `A×6`.
-   - After an item: press `B×6`.
-   - **Nurse:** follow the Pokémon Center procedure.
-9. **Harness warnings:** ignore "coordinates unchanged" and "possible loop" during battle, dialog, menus, and the turn after `run_code`.
-10. **`complete_direct_objective`:** call it only from the overworld after the dialog has closed.
+   - After receiving an item: press `B×6`.
+   - Nurse: follow the Center procedure below.
+7. **Harness warnings:** ignore "coordinates unchanged" and "possible loop" during battle, dialog, menus, and the turn after a planner call.
+8. **`complete_direct_objective`:** call it only from the overworld after the dialog has closed. You did this correctly at step 3281.
 
 ---
 
-## Decision tables (look them up; don't deliberate)
+## One-time setup: the `goto` skill (do this NOW, in one turn)
 
-### A. Overworld health check (every time a battle ends)
-
-Read Wartortle's HP and status from the state text, and check the item list for POTION.
-
-| Situation | Action, with no debate |
-|---|---|
-| HP ≥ threshold (table D) and status is OK | Continue to the target. |
-| Below threshold, or PAR or PSN, and a POTION or the right cure is in the bag | Use it from START → ITEM this turn. Store the verified buttons. |
-| **On 1F east** (the exit section) and HP ≥ 25 | **Push on to (15,33)** and run from all wild battles. Lavender is past the exit; reversing the chain is longer. |
-| HP < 25 or PAR, with no item | Reverse the chain to the Rock Tunnel Center. |
-| Wartortle fainted | Paras leads; run from everything and walk to a Center. A whiteout is acceptable. |
-
-- Never fight a Hiker while PARALYZED or below 50 HP.
-
-### B. Whiteout ("RED blacked out!")
-
-1. Press `A×6`, then `B×4`. Check the location.
-2. Store "verified: whiteout → <location>, money <x>".
-3. Re-cross the tunnel via the warp chain, with Wartortle leading.
-
-### C. Party order
-
-- Wartortle must be in **slot 1** whenever it has HP. Weedle can't escape.
-- If Wartortle fainted, Paras leads over Weedle.
-- To swap: START → POKéMON → select → SWITCH. This is a hypothesis; verify it and store the buttons.
-
-### D. HP thresholds (Wartortle max HP 91)
-
-| Foe or condition | Heal below |
-|---|---|
-| Normal foe | 30 |
-| Grass foe, or you are SEEDED or POISONED | 40 |
-| Hiker or Rock-type trainer | 50 |
-| Electric foe, or a boss's last Pokémon | 55 |
-| PARALYZED | Heal or cure **before** the next trainer, whatever your HP |
-
----
-
-## Pokémon Center procedure (verified at steps 3053–3061)
-
-1. **Enter and reach the nurse:** you arrive at the door tile. Walk up until you face the nurse; at the Rock Tunnel Center that is `UP×4` from (3,7).
-2. **Talk:** press `A×4` and read the state.
-3. **Repeat until healed:** keep pressing `A×4` until the text says "We hope to see you again" **and** the party HP is at max.
-4. **Leave:** only then press `B×2` and walk out.
-5. **Why:** pressing B early cancels the heal.
-
----
-
-## Battle rules (each turn is one `press_buttons` with ≤6 buttons)
-
-### Wild battles in caves: run
-
-- **Turn 1:** `A` to clear "Wild X appeared!".
-- **Turn 2:** `DOWN, RIGHT, A` selects RUN.
-- **Turn 3:** `A` closes the text.
-- **Verified:** this worked 5 out of 5 times.
-- **"Can't escape!":** press `A`, then `A` again (the cursor stays on RUN).
-- **"Use next POKéMON?":** `DOWN, A` means NO.
-
-### Trainer battles
-
-**Which move:**
-- **BUBBLEBEAM** on Geodude, Graveler, Onix, Cubone and Fire types. It one-shot all three Hiker Pokémon at step 3158–3164.
-- **BITE** on everything else, including Grass types like Bellsprout (water is resisted) and Clefairy.
-- The move cursor **is remembered within a battle** (verified at 3164). Read it once with `A` on FIGHT at the start of each battle.
-
-**Attack combo (use it to save turns):**
-- If the foe is still up and you want the **same move as last turn**, press `A,A,A,A` in one turn. This clears the leftover text, then FIGHT, then the move.
-- Test it once and store "verified: A×4 repeats attack" or "failed".
-- **Don't** use the combo when the foe is about to faint. Extra A presses could hit YES on "Will you switch?".
-
-**"Will you switch?" / "about to use X":** press `DOWN, A` (NO) **as the first and only action**. Don't try `A, B`.
-
-**Sleep (SING and similar):** press `A×3` per turn until "woke up", then use the attack combo.
-
-**Hikers' Geodude and Graveler can SELFDESTRUCT:** use BUBBLEBEAM on turn 1, and only with Wartortle ≥ 50 HP.
-
-**Disabled move:** pick another attack with UP/DOWN, then press `A`.
-
-**Pacing after a battle:**
-1. When the foe faints, press `A×5`.
-2. At the trainer end or money text, press **`A×6`** (`B×4` failed to close it at step 3167).
-3. Do the health check (table A).
-4. Apply Rule #0.3.
-
-**Move-learn prompt:** never forget BITE, WATER GUN or BUBBLEBEAM.
-
----
-
-## Verified mechanics
-
-**Cut trees regrow:** every `t` tile is back each time you re-enter a map.
-
-**Cerulean City is split by a CUT tree at (19,28).**
-
-**Route 10 north/south split:** water blocks Route 10 at rows 46–47, so Rock Tunnel is required.
-
-**START menu and party-list cursors** remember their last position. Press `START` alone first and read the cursor.
-
-**CUT, done safely over 3 turns:**
-1. Face the `t` tile, then press `START`.
-2. Go to POKéMON, press `A`, and read which Pokémon is highlighted.
-3. Move to PARAS, then press `A` (CUT), `A`, `A`.
-
-**Mart:**
-- Face the counter and press `A` → BUY.
-- `UP` raises the quantity.
-- Press `A`, `A`, then YES. Press `B` to leave.
-
-**Dark cave:** the planner works there.
-
-**Planner limits:** it ignores trainer sight lines, so trainer interruptions are expected. Fight, then rerun the planner.
-
-**Skills:** don't edit them.
-
----
-
-## Navigation planner (works in caves; copy exactly)
-
-### Step A: run the planner with `run_code`
-
-Possible `args`:
-- `{"x":X,"y":Y}` is the default.
-- Add `"ignore_objs":True` to treat NPCs as walkable.
-- `{}` lists reachable warps and edges. Use it only on a new floor with no known target.
+Make one `process_skill` call with action `add`, using:
+- `id: "goto"`
+- `path: "navigation"`
+- `name: "goto"`
+- `description: "BFS planner; presses up to n moves; returns result"`
+- `effectiveness: "high"`
+- `importance: 5`
+- `code:` the code below, copied exactly.
 
 ```python
 from collections import deque
@@ -233,99 +116,180 @@ if p and mode == 'needs_cut':
         dx, dy = M[b]; x, y = x+dx, y+dy
         if 0 <= y < H and 0 <= x < len(g[y]) and g[y][x] == 't':
             first_tree = {'walk_first': p[:i], 'then_face': b, 'tree': [x, y]}; break
-trees = [[x,y] for y in range(H) for x in range(len(g[y])) if g[y][x]=='t']
-result = {'loc': d['location'], 'pos': [sx, sy], 'mode': mode, 'path': p, 'first12': (p or [])[:12],
-          'first_tree': first_tree, 'trees': trees[:10],
+result = {'loc': d['location'], 'pos': [sx, sy], 'mode': mode, 'first12': (p or [])[:12], 'first_tree': first_tree,
           'reachable_warps': [[k[0], k[1], warps[k], len(path(P0, k))] for k in warps if k in P0 and k != (sx, sy)],
           'edges': edges(P0), 'edges_if_cut': edges(P1)}
+n = args.get('n', 12)
+if p and mode == 'normal' and n > 0:
+    tools['press_buttons'](buttons=p[:n], reasoning='goto')
+    d2 = tools['get_map_data']()
+    result['after'] = [d2['player']['x'], d2['player']['y']]
+    result['arrived'] = result['after'] == [tx, ty]
 ```
 
-### Step B: act on the result (fixed table)
+### Using `goto`
 
-| Planner says | Your next turn |
+- **Call:** `run_skill goto {"x":TX,"y":TY}`. It plans **and** walks up to 12 tiles in one turn.
+- **Read the result next turn:**
+
+| Result | Your next turn |
 |---|---|
-| `mode` is `normal` | Press `first12` exactly. |
-| `mode` is `needs_cut` | Press `walk_first`, then `then_face`, then run the CUT procedure. |
-| `mode` is `unreachable` | Press toward the closest entry in `reachable_warps`, then rerun the planner targeting that warp. |
-| `edges` is empty but `edges_if_cut` is not | Target the `edges_if_cut` tile. |
-| No target was given (`{}`) | Pick the nearest **unused** warp, store memory, then run the targeted planner. |
+| `arrived` is true | Do what the target needs: enter, step through, or talk. |
+| `after` ≠ target and the context is a battle or dialog | Handle the battle or dialog, then call `goto` again. |
+| `after` ≠ target and you are on the overworld | Call `goto` again. |
+| `mode` is `needs_cut` | Press `walk_first` + `then_face`, then follow the CUT procedure. |
+| `mode` is `unreachable` | Call `goto` targeting the nearest `reachable_warps` entry, or an `edges` tile. |
+| Map edge reached | Press the outward direction 1–2 times. |
 
-**Movement rules:**
-- **Interrupted?** Apply Rule #0.3 and rerun the planner. Never resume an old list.
-- **Map edges:** path to the edge tile, then press the outward direction 1–2 more times.
-- **Doors, stairs and ladders:** target the warp tile itself.
+- **`{"n":0}`** plans without moving. Use it on a new map to list warps.
+- **If the skill errors twice,** stop using it. Fall back to `run_code` with the same code, without the last 5 lines, then press `first12`. Store "verified: goto skill works/fails".
+- **Never edit the skill after it works.**
 
 ---
 
-## Rock Tunnel warp chain (verified, in travel order)
+## Decision tables (look them up; don't deliberate)
 
-| # | Floor | Warp | Leads to |
-|---|---|---|---|
-| 1 | Route 10 | Door (8,17) | 1F (15,3). From (5,18), press `RIGHT×3, UP`. |
-| 2 | 1F | (37,3) | B1F (33,25) |
-| 3 | B1F | (27,3) | 1F west (5,3) |
-| 4 | 1F west | (17,11) | B1F, west section (Hiker at (6,10) is beaten) |
-| 5 | B1F west | (3,3) | **1F east (37,17)** |
-| 6 | 1F east | **(15,33)** | Route 10 south. **The planner path exists. Go now.** |
+### A. Overworld health check (after every battle)
 
-- **Beaten trainers:** B1F Hiker (30,10), B1F Hiker near (6,10), and 1F east JR.TRAINER♀ near (36,21).
-- **Re-entry after a heal:** follow rows 1→6.
+| Situation | Action |
+|---|---|
+| HP ≥ threshold (table D) and status OK | Continue to the target. |
+| Below threshold, PAR or PSN, and a POTION or cure is in the bag | Use it now: START → ITEM. Store the verified buttons. |
+| A Center or exit is within ~20 tiles and HP ≥ 20 | Push on and run from every wild battle. This worked at step 3272. |
+| Below threshold with no item | Walk to the nearest Center. Right now that is **Lavender** (Route 8 east, door (3,5)). Avoid uncleared trainers. |
+| Wartortle fainted | Paras leads. Run from everything and walk to a Center. A whiteout is acceptable. |
+
+- Never start an optional trainer fight below 50 HP.
+
+### B. Whiteout ("RED blacked out!")
+- Press `A×6`, then `B×4`.
+- Store "verified: whiteout → <location>, money <x>".
+
+### C. Party order
+- Wartortle goes in slot 1 whenever it has HP. Weedle can't escape.
+- To swap: START → POKéMON → select → SWITCH. This is a hypothesis; verify it and store the buttons.
+
+### D. HP thresholds (Wartortle max HP 93)
+
+| Foe or condition | Heal below |
+|---|---|
+| Normal foe | 30 |
+| Grass foe (SLEEP POWDER, as at step 3252), or you are SEEDED or POISONED | 45 |
+| Hiker or Rock trainer | 50 |
+| Electric foe, a boss's last Pokémon, or a Gym | 60 |
+| PARALYZED | Cure before the next trainer |
+
+---
+
+## Pokémon Center procedure (verified twice)
+
+1. Arrive at the door tile, then press `UP×4` to face the nurse.
+2. Press `A×4` repeatedly until the text says "We hope to see you again" **and** the party HP is at max.
+3. Only then press `B×2` and walk out. Pressing B early cancels the heal.
+
+---
+
+## Battle rules (one `press_buttons` per turn, at most 6 buttons)
+
+### Wild battles: always run
+1. `A` clears "Wild X appeared!".
+2. `DOWN, RIGHT, A` selects RUN.
+3. `A` closes the text.
+- **"Can't escape!":** press `A`, then `A` again.
+- **"Use next POKéMON?":** press `DOWN, A`.
+
+### Trainer battles
+
+**Moves:**
+- **BUBBLEBEAM:** Rock, Ground and Fire types (Geodude, Graveler, Onix, Growlithe, Vulpix).
+- **BITE:** everything else, including Grass types (Oddish, Bellsprout), Normal types, Clefairy and Pidgey.
+- The move cursor is remembered within a battle.
+
+**Attack combo:** when the foe is not about to faint, press `A,A,A,A` to clear the text, then FIGHT, then the same move. Store the test result once.
+
+**"Will you switch?":** press `DOWN, A` as the only action. This worked at step 3266.
+
+**Sleep:** press `A×3` per turn until "woke up", then use the attack combo.
+
+**After a battle:**
+1. When the foe faints, press `A×5`.
+2. At the trainer end or money text, press `A×6`, twice if needed.
+3. Do the health check (table A).
+4. Call `goto`.
+
+**Move-learn prompt:** never forget BITE, WATER GUN or BUBBLEBEAM.
+
+**Route 8 trainers:** expect Gamblers, Lasses and Super Nerds. Fighting them at full HP is good EXP, but apply the thresholds.
+
+---
+
+## Verified mechanics
+
+- **Cut trees regrow** whenever you re-enter a map. Cerulean's CUT tree is at (19,28), and Route 9's is at (5,8).
+- **CUT procedure:**
+  1. Face the tree and press `START`.
+  2. Select POKéMON, press `A`, then read which Pokémon is highlighted.
+  3. Move to PARAS and press `A`, `A`, `A`.
+- **START and party-list cursors** remember their last position. Press `START` alone first and read the cursor.
+- **Mart:**
+  1. Face the counter and press `A` → BUY.
+  2. `UP` raises the quantity.
+  3. Press `A`, `A`, then YES.
+  4. Press `B` to leave.
+- **Trainers interrupt planner paths.** This is expected: fight, then call `goto` again.
 
 ---
 
 ## Verified locations
 
-### Cerulean City
-- **Center:** door at (19,17).
-- **Mart:** door at (25,25). The counter is at (2,5), facing LEFT.
-- **East exit:** (39,16), which takes you to Route 9 at (1,9).
-
-### Route 9
-- **CUT tree at (5,8):** it regrows.
-- **Trainers:** they can poison you.
-
-### Route 10 (north part)
-- **Rock Tunnel Center:** door at about (11,19). The nurse is at (3,3) inside, and exiting puts you at (11,20).
-- **Tunnel entrance:** the door at (8,17).
-
-### Vermilion City
-- **Center:** about (11,3).
-- **Gym door:** (12,19).
-- **Mart:** sells PARLYZ HEAL and SUPER POTION.
+- **Cerulean City:**
+  - Center: door at (19,17).
+  - Mart: door at (25,25).
+  - East exit: (39,16), which leads to Route 9.
+- **Route 10:**
+  - Rock Tunnel Center: door at about (11,19).
+  - Tunnel entrance: door at (8,17).
+  - South exit from the tunnel: (15,33) on 1F, which leads to Route 10 at (8,54). From there you can walk south to Lavender.
+- **Lavender Town:**
+  - Center: door at (3,5). Inside you arrive at (3,7), and the nurse is reached with `UP×4`.
+  - West exit: **(0,7) → LEFT** leads to Route 8 at (57,8).
+- **Vermilion City:**
+  - Gym: door at (12,19).
+  - Mart: sells PARLYZ HEAL and SUPER POTION.
 
 ---
 
 ## Next steps
 
-1. **Close the JR.TRAINER♀ end text with `A×6`.**
-2. **Store `rock_tunnel_ladders`** (the chain table above) with one `process_memory` turn. It is long overdue.
-3. **Run the planner to (15,33),** press `first12`, and repeat after each interruption. Run from all wild battles.
-4. **Exit to Route 10 south.** Run the planner `{}` there and head to the south edge or Lavender (going south is the hypothesis).
-5. **Lavender Town:**
-   - Heal first and store the Center coordinates.
-   - Buy POTION ×5 and PARLYZ HEAL ×1–2.
-   - Buy REPEL if sold; test it and store the result.
-6. **Lavender:** talk to NPCs and find the next objective. The Pokémon Tower or the road west to Celadon are hypotheses.
+1. **This turn:** add the `goto` skill (one-time setup).
+2. **Then:** `goto {"x":13,"y":3}`, repeating after each interruption.
+   - If `mode` is `unreachable`, use `goto {"n":0}` and pick the westernmost reachable warp or W edge.
+3. **Underground Path:**
+   - Enter the entrance building and target its stairs or warp. Store the coordinates.
+   - Inside the tunnel, `goto {"n":0}` lists the exits. Take the far one, which should come out on Route 7.
+4. **Route 7 → west edge → Celadon City.** Then call `complete_direct_objective` if the objective matches.
+5. **In Celadon:**
+   - Heal and store the Center coordinates.
+   - Check TRAINER CARD for the Thunder Badge and store the result.
+   - Find the Mart or Department Store and buy POTION/SUPER POTION ×5, PARLYZ HEAL ×2, AWAKENING ×1, and REPEL if sold.
+6. **Find the next objective:** talk to Celadon NPCs. The Gym (likely Grass, so use BITE) and Team Rocket activity are hypotheses.
+   - If the Thunder Badge is missing, Vermilion's Gym is the target before any other Gym.
 
 ---
 
 ## Knowledge management
 
 - **Memory format:** "verified: X; pressed Y; observed Z".
-- **Store now (overdue):**
-  - `rock_tunnel_ladders`, with the full chain table,
-  - "verified: nurse needs A until 'hope to see you again'; B early cancels",
-  - "verified: trainer end text closes with A, not B",
-  - "verified: the move cursor persists within a battle".
-- **Store next:**
-  - the A×4 attack-combo test result,
-  - the whiteout destination and money,
-  - the party-swap buttons,
-  - the field POTION buttons,
+- **Store when convenient** (one `process_memory` turn while on the overworld, never right after a warp):
+  - "verified: Lavender west exit is (0,7) LEFT → Route 8 (57,8); (0,6) is blocked",
+  - "verified: trainer end text closes with A×6",
+  - `rock_tunnel_ladders` (if not already stored): Route 10 (8,17) → 1F (37,3) → B1F (27,3) → 1F west (17,11) → B1F west (3,3) → 1F east → (15,33) exit,
+  - Underground Path entrance and exit coordinates,
+  - Celadon Center and Mart,
   - Thunder Badge yes or no,
-  - Lavender Center coordinates.
+  - the `goto` skill result.
 - **When stuck:** after 3 failures, switch to a different **concrete action**, never more thinking.
-- **If no new milestone (Lavender Town) by about step 3450,** call `read_guide` once.
+- **If Celadon is not reached by about step 3550,** call `read_guide` once.
 
 ---
 

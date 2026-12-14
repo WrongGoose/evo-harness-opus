@@ -8,26 +8,21 @@ Travels to a map edge or exit and crosses into the adjacent map in a single call
 
 ## Directive
 
-Move to the specified map edge or exit and cross into the adjacent map, using manual movement if nav_to fails.
+Cross the specified map edge, probing neighboring rows/columns if the first edge tile is blocked, and save the working exit coordinate to memory.
 
 ## Returns when
 
-Return when the location name differs from the starting map, reporting the new map and coordinates. Also return after 3 failed crossing attempts, reporting the tiles tried.
+Map name changed to the destination (report arrival coords and the exit tile used), or 8 probes failed.
 
 ## Instructions
 
-You cross from the current map to an adjacent map via a map edge or a door mat.
-Steps:
-1) Call get_game_state.
-2) Pick the exit tile for the requested direction. Known exits:
-   - Pallet north (10,0) via UP.
-   - Route1 north (10,0) via UP.
-   - Route1 south (10,35) via DOWN.
-   - Viridian south (20,35) via DOWN.
-   - Indoor mats: press DOWN.
-   Otherwise use get_map_data to find walkable tiles on the edge row or column.
-3) Run nav_to to that tile.
-4) If nav_to errors (for example "'grid'") or returns stuck, do not loop on it. Use get_map_data and press direction buttons in batches of 3-5 toward the exit, rechecking position after each batch.
-5) If a wild battle starts, press [A,A,A] per text box until it ends, then resume.
-6) On the exit tile, press the crossing direction once and verify that the map name changed.
-Save new verified transitions with process_memory under locations/.
+You move the player across a map edge into the adjacent map.
+
+Procedure:
+1. Use get_map_data to find the walkable edge tiles on the target side. Exits are often only 1-2 rows or columns wide.
+2. Walk to an edge tile and press the direction toward the edge 2 times.
+3. If coordinates are unchanged after pressing toward the edge, the tile is blocked. Do NOT retry the same tile. Immediately probe the adjacent rows or columns (+1, -1, +2, -2) along the edge: step one tile, then press toward the edge.
+4. Trust the screenshot over the reported walkability when they conflict.
+5. Once the map name changes, record the working exit tile with process_memory, e.g. 'Lavender west exit = (0,7)'.
+
+Cap: 8 probe attempts, then return failure with the list of blocked tiles.

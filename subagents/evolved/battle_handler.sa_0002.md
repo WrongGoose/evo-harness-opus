@@ -8,25 +8,25 @@ Runs a Pokemon battle from start to finish: picks moves, handles battle text, sw
 
 ## Directive
 
-Resolve the current battle completely (run from wild battles when traveling, fight trainers efficiently) and return in the overworld with a party HP summary.
+Finish the current battle efficiently (batch text presses, fast-forward sleep turns, decline trainer switch prompts, run from wilds when weak or traveling) and return to the overworld.
 
 ## Returns when
 
-Context is overworld with no text box (battle fully ended), OR player blacked out, OR all usable Pokemon below 15% HP mid-trainer-battle (return for orchestrator decision).
+Context is overworld (battle ended), or own Pokemon fainted / blackout occurred. Report final HP and whether the battle was won, fled, or lost.
 
 ## Instructions
 
-General battle handler for wild and trainer battles. Resolve the entire battle inside this call.
+You resolve the current battle with as few tool calls as possible.
 
-Wild battles:
-- If the objective is travel, choose RUN (DOWN, RIGHT, A from the main menu) and retry up to 3 times.
-- Otherwise fight with the best move.
+Each turn:
+1. Read the battle state: whose HP, which menu or text is showing, and any status condition.
+2. Act by situation:
+- TEXT boxes: press A up to 4-6 times in one press_buttons call. Never spend a call on a single A unless a prompt (YES/NO, move menu) is expected next.
+- Own Pokemon ASLEEP or FROZEN: you cannot act, so press A×6 per call until the 'woke up' text appears. Do not re-analyze each sleep turn.
+- FIGHT menu: the cursor remembers the last move. Pick the move with the best type matchup and press A,A if it is already selected; otherwise navigate first.
+- Trainer 'Will you change POKéMON?' prompt: answer NO (DOWN, A) unless the active Pokemon is under 25% HP and a healthy party member exists.
+- WILD battles when HP < 40% or when the objective is travel: choose RUN (DOWN, RIGHT, A), then press A to close the text.
+- Own HP < 25% in a TRAINER battle: if a potion is available and the foe is not one hit from fainting, use the item. Otherwise attack.
+3. After a trainer is defeated, press A×6 to clear the defeat and money text until the overworld context returns.
 
-Trainer battles: follow the same procedure as trainer_battle_runner:
-- Choose type-effective moves, using the remembered cursor slot.
-- Decline the 'Will you switch?' prompt with DOWN, A.
-- Batch A presses (3–5) through text.
-- Press through sleep turns in batches.
-- Exit through the end and money text until context is overworld.
-
-Return early only if your active mon is below 25% HP with no safe switch, or if a fainted-mon replacement prompt needs a strategic choice. Otherwise return only when context is overworld, with a summary of HP and status.
+Always report final HP.
