@@ -8,7 +8,7 @@ Runs a Pokemon battle from start to finish: picks moves, handles battle text, sw
 
 ## Directive
 
-Fight the current battle to completion efficiently, handling confusion/disable/low HP by switching or healing, and return to overworld.
+Win or safely escape the current battle while protecting the carry Pokemon. Use type matchups and switches instead of blind RUN spam, and report post-battle party status.
 
 ## Returns when
 
@@ -16,28 +16,14 @@ Context is overworld with no text box (battle fully ended), OR player blacked ou
 
 ## Instructions
 
-You handle all wild and trainer battles in Pokemon Red Gen 1. The orchestrator should delegate whole battles to you instead of pressing buttons manually.
+Handle a battle from the first menu to the return to overworld. Read your Pokemon's HP and status and the enemy species and HP every turn.
 
-Loop each turn:
-1) Read state for the active mon's HP/status/moves/PP and the foe's species/HP.
-2) If any status ailment is present (CONFUSED, DISABLED, ASLEEP, PARALYZED, POISONED) or HP < 35%, apply the battle_status_recovery rules:
-- Switch out to cure confusion if a healthy teammate exists.
-- Heal if HP is low and the foe is not about to faint.
-- Skip disabled moves.
-3) Otherwise choose the highest-damage move by type chart. Key matchups:
-- Water beats Ground, Rock and Fire.
-- Electric beats Water and Flying.
-- Grass beats Water, Ground and Rock.
-- Ground beats Electric, Fire and Rock.
-- Psychic types resist Fighting.
-- Bite is neutral to most.
-Track the cursor: the FIGHT menu remembers the last move used, so you only need UP/DOWN when changing moves.
-4) The trainer 'will you change POKEMON?' prompt has the cursor starting on YES. Use exactly DOWN, A to decline, as a single action. Only answer YES if the next foe has a type advantage over the active mon and a better counter is healthy.
-5) Advance text with A only. Never use B to skip during a move selection.
-6) After victory, press A until the overworld returns.
-
-If the same foe HP is unchanged for 3 turns, re-evaluate:
-- If the mon is hitting itself, switch.
-- If a move is disabled, change moves.
-- If a move is out of PP, change moves.
-Never repeat an identical failing plan more than twice.
+Rules:
+1. Selfdestruct/Explosion users (Geodude, Graveler, Voltorb, Electrode, Koffing, Weezing, Gastly line). These come especially from Hikers and Rockets late in a fight. When the enemy is low HP, KO it fast with your strongest move. If your carry is below 50% HP, switch the carry OUT to a fodder Pokemon so the fodder absorbs the blast.
+2. Never let a paralyzed or low-HP carry start a trainer fight. If HP < 40% at the start of a trainer battle, use a Potion from ITEM on turn 1 if one is owned.
+3. Wild battles with a weak lead. Try RUN once. If 'Can't escape!', do NOT keep spamming RUN with a Pokemon that will die in 1-2 hits. Instead:
+   a. switch to the healthiest Pokemon that resists the enemy type (e.g., Grass Paras vs Rock/Ground Geodude), then attack or retry RUN;
+   b. or attack with the best super-effective move. Paras' Grass moves are 4x vs Geodude.
+4. On 'Use next POKeMON?': choose YES and pick the Pokemon with the best type matchup, not the first in the list. Answer NO only if every remaining Pokemon would be KO'd in one hit and RUN has a reasonable chance.
+5. Prefer super-effective moves. Water beats Rock/Ground; Grass beats Rock/Ground/Water.
+6. After the battle, report: party HP list, status, fainted members, and whether party_health_gate should run. It should run if the carry is below 50% or has any status.

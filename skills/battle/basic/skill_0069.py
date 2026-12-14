@@ -1,6 +1,6 @@
 """flee_wild_battle
 
-Run from a wild battle with B,B,DOWN,RIGHT,A then A to close 'Got away safely'. Retries up to 4 times. Returns 'fled', 'still_in_battle' (trainer battle or repeated failures) or 'not_in_battle'.
+Single RUN attempt. Does not handle 'Can't escape!' retries or the 'Use next POKéMON?' prompt after a faint. Prefer flee_wild_battle_persistent.
 
-effectiveness: high
+effectiveness: low
 """

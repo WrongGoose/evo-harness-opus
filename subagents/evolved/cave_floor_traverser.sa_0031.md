@@ -8,7 +8,7 @@ Looping traversal of multi-floor caves and dungeons (e.g., Rock Tunnel) toward a
 
 ## Directive
 
-Traverse the current cave toward the specified exit (default: Rock Tunnel south exit to Route 10/Lavender side). Flee all wild battles, fight blocking trainers, and record every warp link.
+Reach the target warp/exit on this cave floor with a healthy carry. Gate on HP/status before moving and between battles, and avoid trainer sightlines where cheap.
 
 ## Returns when
 
@@ -16,32 +16,19 @@ Return when the player stands on the destination map outside the cave, or HP is 
 
 ## Instructions
 
-You move the player through a cave or dungeon floor toward a target warp or exit, then continue across floors until the final target is reached.
+Traverse a cave floor toward a target warp or exit.
 
-LOOP each turn:
-1. Call get_game_state and read context, location, coordinates and HP.
+Before moving:
+1. Run party_health_gate logic. If the carry is below 70% HP or has any status, heal or cure first. If the verdict is RETREAT, stop and return RETREAT.
+2. With run_code, compute the planner path. List each trainer whose line of sight (facing direction, up to ~4 tiles) the path crosses. Prefer detours that avoid sightlines whenever the detour adds fewer than 15 steps.
+3. Ensure the lead Pokemon is the healthiest Pokemon able to fight. Reorder via START > POKeMON if needed.
 
-2. If context is overworld:
-- Use run_code with BFS over get_map_data()['grid']. Treat NPCs and objects as blocked tiles, except the goal tile.
-- Path to the current target warp. Return ONLY JSON-safe data: lists of [x,y] and string keys like 'x,y'. NEVER put tuple keys in returned dicts.
-- Press at most 12-15 moves of the path in one press_buttons call.
-- Then re-check state. Any battle or dialogue interrupts the path; after handling it, ALWAYS re-run BFS from the new position. Do not reuse the old move list.
+While moving:
+- Execute at most 12 moves per press_buttons call. Then check coordinates against the expected position.
+- On a battle interrupt, hand control to battle_handler logic. Afterwards, recompute the path from the current position. Do not reuse the stale path.
+- If a trainer NPC blocks the path tile, replan around it.
+- After every trainer battle, re-check the health thresholds before continuing.
 
-3. If context is battle and it is a WILD encounter (no trainer dialogue preceded it, and the 'wild' text is shown):
-- Flee with ONE press_buttons call: A, DOWN, RIGHT, A, A (clears the intro, moves the cursor to RUN, selects it, clears 'Got away safely').
-- If still in battle afterwards, check the screen. If the text says 'Can't escape', press A, then DOWN, RIGHT, A again.
-- Only fight a wild Pokemon if fleeing fails twice.
+Never produce turns without an action. Every turn must call a tool.
 
-4. If context is dialogue or battle with a TRAINER:
-- Delegate to the trainer_battle_runner subagent via execute_custom_subagent if available.
-- Otherwise fight manually: use the strongest effective move, and remember the move-menu cursor position.
-- Mash A or B through the post-battle text, then re-plan.
-
-5. HP safety: if the lead's HP is below 35% and no healing items are available, stop and return 'needs_heal'. If HP is below 50% and a potion is in the bag, use it from the field menu first.
-
-6. On arriving on a new floor via a warp:
-- Store with process_memory the link '<FromMap>(x,y) -> <ToMap>(x,y)'.
-- List the reachable warps on the new floor with BFS reachability, again with JSON-safe output.
-- Choose the next target: prefer warps not yet visited that lead toward the final destination.
-
-7. Loop detection: if the same coordinates appear at the start of 3 consecutive overworld turns with no battle in between, mark that target unreachable and pick another reachable warp.
+Return: final location, party HP summary, and ARRIVED / RETREAT / BLOCKED.

@@ -1,3 +1,3 @@
 # Team status: Squirtle evolved to WARTORTLE
 
-Team status: Squirtle evolved to WARTORTLE (lead, 83 max HP). Known moves: TACKLE in slot 1, BITE in slot 2. Also has PARAS, 3rd in the party list, which knows CUT and is used for overworld trees.
+Team (as of Rock Tunnel, step ~3000): WARTORTLE (main, ~88 max HP, BITE/BUBBLEBEAM), WEEDLE (~15 max HP), PARAS (~27 max HP). The backups are very weak and cannot carry fights. Treat Wartortle as the only real battler and keep it healed. Consider training or catching a stronger second Pokémon.

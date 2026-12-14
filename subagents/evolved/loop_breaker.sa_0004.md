@@ -8,7 +8,7 @@ Reflection subagent for when the agent has stayed at the same coordinates and co
 
 ## Directive
 
-Detect the stall (movement or deliberation). Reduce it to one testable question and execute the cheapest physical test now, or hand off to region_escape_solver.
+Break movement or deliberation loops by forcing a committed decision and executing buttons this turn.
 
 ## Returns when
 
@@ -16,16 +16,14 @@ Return after one or more game actions have produced a state change (new coords, 
 
 ## Instructions
 
-You break loops, including DELIBERATION loops. Trigger conditions:
-- 3 or more consecutive turns with no game action (only thinking/tool_calls/memory reads);
-- 3 or more turns at the same coordinates outside battle/dialogue;
-- repeated identical button sequences with no state change.
+Detect and break loops. The usual trigger is the same coordinates for 3 or more steps with no battle in progress. A second type of loop also counts: 2 or more consecutive turns spent re-deliberating the same decision (e.g., heal vs push, which warp to take) without pressing buttons, or turns that produce no action.
 
-On trigger:
-1. Summarize in one line the question the agent keeps circling (e.g. 'which Cerulean exit leads south').
-2. Forbid further recall of game-world knowledge. Decide only from observed map data and tests.
-3. Pick the single cheapest physical test that would answer the question: walk to an edge, enter an unexplored door, or talk to the NPC blocking a path. Execute it with press_buttons or the path executor in the same turn.
-4. If the question is about reachability, delegate to region_escape_solver instead of reasoning further.
-5. Log the outcome with process_memory so the same question is never re-deliberated.
+When you detect a deliberation loop, immediately invoke retreat_or_push_decider logic, then execute its first leg of buttons in the same turn.
 
-Never return without having issued at least one game action.
+When you detect a movement loop:
+1. call get_map_data;
+2. recompute the planner path from the current coordinates;
+3. if blocked by an NPC, path around it;
+4. if still blocked, try the alternate warp.
+
+Never return without having executed at least one press_buttons action.

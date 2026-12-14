@@ -1,4 +1,4 @@
-# Strategic Guidance (v36)
+# Strategic Guidance (v37)
 
 You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly **one** tool call, usually `press_buttons` or `run_code`. That call must move you toward the next milestone.
 
@@ -7,39 +7,38 @@ You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly *
 - **Key items:** S.S. TICKET (~1781) and HM01 CUT (~2273).
 - **Thunder Badge:** assumed won at ~2551 but **not verified**.
   - Next time you open START anyway, check TRAINER CARD and store "verified: Thunder Badge yes/no".
-- **Steps 2800–2900:**
-  - You healed, then re-entered Rock Tunnel 1F at (15,3).
-  - You took the 1F ladder at (37,3), which leads to B1F at (33,25).
-  - You beat a PokeManiac on B1F near (26,31) (Geodude, Slowpoke).
-  - You ran from about 8 wild battles cleanly.
-- **Wartortle:** max HP is now **88**.
-- **Now (step 2900):** you are on Rock Tunnel B1F at (17,28), in a trainer battle.
-  - The trainer's first Pokémon was Machop; the current one is Oddish 55/55.
-  - Wartortle is at 79/88.
-  - Your target on this floor is the warp at **(27,3)**, which the planner listed as reachable.
+- **Steps 2950–3000 (what went wrong):**
+  - You beat a PokeManiac (Cubone) on B1F, but Wartortle was left at **22/88 and PARALYZED**.
+  - Wartortle was below the heal threshold, but you kept going anyway.
+  - A Hiker at B1F (30,11) sent out Geodude, which used **SELFDESTRUCT** and fainted Wartortle in one hit.
+  - You then took B1F (27,3), which leads to 1F **(5,3)**, a **west section**. Its only reachable warp is **(17,11)**, which goes to B1F.
+  - Weedle led and could not escape a wild Geodude ("Can't escape!" twice), and Weedle fainted.
+  - Paras (27/27) is the last Pokémon standing. A **whiteout is likely.**
+  - About 15 malformed `tool_calls` happened. Almost all came while you deliberated "heal or push on?" or hand-traced paths.
 
-**Current milestone:** Rock Tunnel (B1F → warp (27,3) → further floors) → south exit → Route 10 south → Lavender Town.
+**Current milestone:** survive or recover, then cross Rock Tunnel → south exit → Route 10 south → Lavender Town.
 
 ---
 
 ## Rule #0: one line, then one tool call (the most important rule)
 
 1. **Format:** `ANALYZE: <mode,pos,HP,foe HP>. PLAN: <buttons> → expect <change>.`
-   - Use 25 words or fewer, then make **exactly one** real tool call.
-   - Never write the call out as text inside your reasoning.
-2. **Malformed `tool_calls` are still happening.** They occurred at steps 2873, 2874, 2883 and 2888.
-   - **Every overworld case came right after a battle ended,** when you started re-tracing the old path by hand ("five lefts, one up, eight lefts…").
-   - **Banned on the overworld:** counting tiles, re-deriving or resuming an old path, reading map rows, and guessing where a warp leads.
-3. **Fixed post-battle rule.** The first overworld turn after **any** battle or dialog is always the same:
-   > `run_code` with the planner, using `args={"x":TX,"y":TY}` (the floor's current target, written in "Current milestone" or memory).
+   - Use **25 words or fewer**, then make **exactly one** real tool call.
+   - Long reasoning **is** what produces the malformed `tool_calls` ("ResponseAdapter object").
+   - If you notice yourself weighing options, stop. Look up the answer in the **Decision tables** below and act.
+2. **Banned on the overworld:**
+   - counting tiles or reading map rows,
+   - checking trainer sight lines,
+   - resuming or re-deriving an old path,
+   - guessing where a warp leads,
+   - debating "heal vs. push" (the HP table decides it).
+3. **Fixed post-battle rule.** The first overworld turn after any battle or dialog is always `run_code` with the planner, using `args={"x":TX,"y":TY}`.
+   - TX,TY is the current target from "Next steps" or memory.
    - Your reasoning for that turn is literally: `ANALYZE: overworld <pos>, HP <hp>. PLAN: rerun planner to (TX,TY).`
-   - Nothing more.
-4. **Turn after `run_code`:** it is always `press_buttons`. Copy the first ≤12 moves from the planner output exactly.
+4. **Turn after `run_code`:** always `press_buttons`. Copy the first ≤12 moves from the planner output exactly.
 5. **No three non-moving turns in a row on the overworld.** After two `run_code` or `process_memory` turns, the third turn must press buttons.
 6. **Copy the planner code exactly; never modify it.**
-   - At step 2853 an edited version crashed on tuple keys.
-   - The version below returns JSON-safe lists.
-7. **Trust the state text** over the screenshot. The screenshot lags, and the cave is dark on screen.
+7. **Trust the state text** (party HP and status, item list, position) over the screenshot.
 8. **Dialog handling:**
    - Speeches and battle intros: press `A×6`.
    - After an item, a nurse heal, or a repeating dialog: press `B×6`.
@@ -48,70 +47,96 @@ You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly *
 
 ---
 
+## Decision tables (look them up; don't deliberate)
+
+### A. Overworld health check (do it every time a battle ends)
+
+Read Wartortle's HP and status from the state text, and check the item list for POTION.
+
+| Situation | Action, with no debate |
+|---|---|
+| HP ≥ threshold (table D) and status is OK | Continue to the target. |
+| HP < threshold, or PARALYZED or POISONED, and a POTION or the right cure is in the bag | Use it from START → ITEM this turn. Store the verified buttons. |
+| HP < threshold or PAR, and no item | Target the nearest Pokémon Center **now**. Rock Tunnel Center is via the used ladders in reverse, out of (15,3). |
+| Wartortle fainted | Walk toward the Center with Paras leading and run from everything. **A whiteout is acceptable.** Don't spend turns planning around it. |
+
+- **Paralysis is never "fine".** It slows you down, makes you lose turns, and ruins escapes.
+- Never fight a Hiker while PARALYZED or below 50 HP.
+
+### B. Whiteout ("RED blacked out!")
+
+1. Press `A×6`, then `B×4`. Check the location in the state text; it should be the last Center you used (probably Rock Tunnel Center).
+2. Your party is fully healed, and you have lost half your money. Store "verified: whiteout → <location>, money <x>".
+3. Then re-enter Rock Tunnel and follow the known warp chain (Rock Tunnel section). Wartortle must lead.
+
+### C. Party order
+
+- Wartortle must be in **slot 1** whenever it has HP. Weedle can't escape fast enemies, and it dies.
+- If Wartortle fainted, Paras should lead over Weedle.
+- To swap, use START → POKéMON → select a Pokémon → SWITCH. This is a hypothesis; verify it and store the buttons.
+
+---
+
 ## Battle rules (each turn is one `press_buttons` with ≤5 buttons)
 
-### Wild battles in caves: run (verified about 8 times)
+### Wild battles in caves: run
 
-Running is the current flow:
 - **Turn 1:** `A` to clear "Wild X appeared!".
-  - At step 2855, `A,DOWN,RIGHT,A` did not run, because the intro text ate the inputs.
 - **Turn 2:** `DOWN, RIGHT, A` selects RUN.
-- **Turn 3:** `A` closes "Got away safely!".
-
-**Hypothesis to test once to save a turn:**
-- Turn 1: `A, A` (expect the menu showing FIGHT).
-- Turn 2: `DOWN, RIGHT, A, A` (expect the overworld).
-- If this works, store it as "verified" and use it from then on.
-
-**Exception:** fight instead of running if Wartortle is above 60 HP and you want XP, or to catch a useful Pokémon such as Geodude or Machop if you have POKé BALLs.
+- **Turn 3:** `A` closes the text.
+- **"Can't escape!"** (verified at step 2994):
+  - Press `A` to clear the text and the enemy's move.
+  - After that the cursor is **still on RUN**, so press just `A` to retry (verified at step 2997).
+  - Each retry is more likely to succeed. Keep retrying. Never FIGHT with Weedle.
+- **"Use next POKéMON?":** `DOWN, A` means NO, which tries to flee. If that fails, the game forces a send-out, so press `A` on Paras.
+- **Exception:** fight only if Wartortle is above 60 HP and not paralyzed.
 
 ### Trainer battles
 
 **Checking the move cursor:**
-- Use one `A` on FIGHT to open the move menu, and read where the cursor is.
-- At step 2879 it was on **TACKLE**, not BITE, and `DOWN` moved it to BITE.
-- The cursor remembers the last move used **only within a battle**, so check it at the first FIGHT of every battle.
+- Use one `A` on FIGHT, then read the cursor. It is reset at the start of each battle.
 
 **Which move:**
 - BITE is the default.
-- Use BUBBLEBEAM or WATER GUN for Rock, Ground and Fire types (Geodude, Onix, Cubone).
-- **Disabled move:** if text says a move is disabled, open FIGHT, move UP/DOWN to another attack, then press `A`. This worked against Slowpoke at step 2881.
+- **Use BUBBLEBEAM on Geodude, Onix, Cubone, Graveler and Fire types.** It one-shot Cubone at step 2952.
+
+**Hiker Geodude and Graveler can SELFDESTRUCT:**
+- Use BUBBLEBEAM on turn 1 to KO it before it acts.
+- Only engage with Wartortle ≥ 50 HP.
+
+**Disabled move:** if text says a move is disabled, pick a different attack with UP/DOWN, then press `A`.
 
 **Pacing:**
-- After an enemy faints, press `A×5`.
-- At the end-of-battle trainer text, press `B×4`.
-- Then apply Rule #0.3 (rerun the planner).
+- After the enemy faints, press `A×5`.
+- At the trainer end text, press `B×4`.
+- Then do the health check (table A), then Rule #0.3.
 
-### HP thresholds (Wartortle max HP 88)
+### D. HP thresholds (Wartortle max HP 88)
 
-- **Normal foe:** heal below 25 HP.
-- **Grass foe, or you are SEEDED or POISONED:** heal below 40 HP.
-- **Electric foe or a boss's last Pokémon:** heal below 55 HP.
-- **Confused:** heal below 35 HP.
-- Don't switch to Weedle or PARAS; they are too weak.
-
-**Using a POTION in battle (hypothesis):**
-- ITEM is right of FIGHT: `RIGHT, A` → POTION → `A` → Wartortle.
-- Store the verified buttons once you have tried it.
+| Foe or condition | Heal below |
+|---|---|
+| Normal foe | 30 |
+| Grass foe, or you are SEEDED or POISONED | 40 |
+| Hiker or Rock-type trainer | 50 |
+| Electric foe, or a boss's last Pokémon | 55 |
+| PARALYZED | Heal or cure **before** the next trainer, whatever your HP |
 
 ### Battle prompts
 
-- **"Will you switch?":** `DOWN, A` means NO (verified).
+- **"Will you switch?":** `DOWN, A` means NO.
 - **Move-learn prompt:** never forget BITE, WATER GUN or BUBBLEBEAM.
 
 ---
 
 ## Verified mechanics
 
-**Cut trees regrow:**
-- Expect every `t` tile to be back each time you re-enter a map.
+**Cut trees regrow:** expect every `t` tile to be back each time you re-enter a map.
 
 **Cerulean City is split by a CUT tree at (19,28).**
 
 **START menu and party-list cursors:**
 - Both remember their last position.
 - Press `START` alone first and read where the cursor is.
-- Party order: Wartortle (1), Weedle (2), PARAS (3).
 
 **CUT, done safely over 3 turns:**
 1. Face the `t` tile, then press `START`.
@@ -124,15 +149,15 @@ Running is the current flow:
 - On the quantity selector, `UP` increases the count.
 - Press `A`, `A`, then YES. Press `B` to leave.
 
-**Dark cave (verified):**
-- `get_map_data()` returns the full grid and warps in Rock Tunnel.
-- The planner works there and has been reliable on both floors.
+**Dark cave:** `get_map_data()` returns the full grid and warps, and the planner works there.
 
-**Skills:** don't edit them; edits don't take effect. Navigate with the `run_code` planner plus `press_buttons`.
+**Planner limits:** it ignores trainer sight lines. Trainers will interrupt you, which is expected; fight them and rerun the planner.
+
+**Skills:** don't edit them. Navigate with the `run_code` planner plus `press_buttons`.
 
 ---
 
-## Navigation planner (it works, including in caves; copy exactly)
+## Navigation planner (works in caves; copy exactly)
 
 ### Step A: run the planner with `run_code`
 
@@ -207,36 +232,39 @@ result = {'loc': d['location'], 'pos': [sx, sy], 'mode': mode, 'path': p, 'first
 | `edges` empty but `edges_if_cut` not | Target the `edges_if_cut` tile. |
 
 **Movement rules:**
-- **Interrupted by a battle or dialog?** Apply Rule #0.3 and **rerun** the planner. Never resume an old list.
+- **Interrupted?** Apply Rule #0.3 and rerun the planner. Never resume an old list.
 - **Map edges:** path to the edge tile, then press the outward direction 1–2 more times.
 - **Doors, stairs and ladders:** target the warp tile itself.
-- **Trainers:** they stop you on line of sight. Fight them; the XP and money are useful.
 
 ---
 
 ## Rock Tunnel procedure
 
-**Known warps (verified):**
+**Known warp chain (verified, in travel order):**
 
-| Floor | Warp | Leads to / status |
-|---|---|---|
-| 1F | (15,3) | North entrance, from Route 10 |
-| 1F | (37,3) | B1F at (33,25) (used) |
-| 1F | (15,33) | Listed as a Route 10 warp, i.e. the **south exit**. Not reachable directly from the north part of 1F. |
-| B1F | (27,3) | Current target, not yet used |
+| # | Floor | Warp | Leads to / status |
+|---|---|---|---|
+| 1 | Route 10 | Door (8,17) | 1F at (15,3) |
+| 2 | 1F | (37,3) | B1F at (33,25) (used) |
+| 3 | B1F | (27,3) | 1F at (5,3), the west section (used) |
+| 4 | 1F west | (17,11) | B1F. The only reachable warp here; the **next to take**. |
+| 5 | 1F | (15,33) | Route 10, the **south exit**. Expected in a later 1F section. |
 
-**On arriving at a new floor or position:**
+**Trainers on the route:**
+- **B1F:** the Hiker at (30,10) is beaten.
+- **1F west:** Hikers at (7,5), (5,16) and (17,15).
+
+**On arriving at a new floor:**
 1. Run the planner with `{}`.
-2. Next turn, use `process_memory` to add or update the entry `rock_tunnel_ladders`. Record "arrived <floor> at (x,y); reachable warps: …; used: …".
-3. Then press the path. That is two non-moving turns, which is allowed.
+2. Next turn, use `process_memory` to update `rock_tunnel_ladders`: "arrived <floor> at (x,y); reachable: …; used: …".
+3. Then press the path.
 
 **Choosing a warp:**
-- Always take a reachable warp you have **not** used yet.
-- On any 1F visit, if (15,33) or another Route 10 warp **other than** (15,3) appears in `reachable_warps`, go there immediately. That is the exit.
-- **Never target a warp the planner did not list as reachable.** Don't speculate about reachability; ask the planner.
+- Take a reachable warp you **have not used**.
+- If a Route 10 warp other than (15,3) is reachable on 1F, go there immediately.
+- Never target a warp the planner didn't list.
 
-**Healing:** if HP drops below 30 with no POTIONs, backtrack to the Rock Tunnel Center.
-- It is outside the north entrance, which is the reverse of the used ladders.
+**Re-entry after a heal or whiteout:** follow rows 1→4 of the warp chain. You can do it in about 6 planner calls; don't re-explore.
 
 ---
 
@@ -255,28 +283,29 @@ result = {'loc': d['location'], 'pos': [sx, sy], 'mode': mode, 'path': p, 'first
 - **Rock Tunnel Center:**
   - Entering puts you at (3,7). Press `UP×4` to reach the nurse, then `A×6`, `B×3`.
   - `DOWN×5` exits to Route 10 at (11,20).
-- **Tunnel entrance:** the door at (8,17). From (5,18), press `RIGHT×3, UP` (verified at step 2851).
-  - You arrive on 1F at (15,3).
-- **Route from the Center:** the planner goes via (6,25) and (5,18).
+- **Tunnel entrance:** the door at (8,17). From (5,18), press `RIGHT×3, UP`.
 
-### Route 5 / Underground Path / Route 6, and Vermilion City
-- **Route 5 Underground door:** (17,27). The Underground Path runs up column 5.
-- **Vermilion:**
-  - **Center:** about (11,3).
-  - **Gym door:** (12,19).
-  - **Mart:** sells PARLYZ HEAL and SUPER POTION.
+### Vermilion City
+- **Center:** about (11,3).
+- **Gym door:** (12,19).
+- **Mart:** sells PARLYZ HEAL and SUPER POTION.
 
 ---
 
 ## Next steps
 
-1. **Finish the B1F trainer (Oddish):** `A` on FIGHT, read the cursor, use BITE.
-   - Then press `A×5` and `B×4`.
-2. **Rerun the planner to (27,3)** (Rule #0.3), and press `first12`.
-   - Repeat after each interruption until you take the warp.
-3. **On the new floor:** run `{}`, store it in memory, and follow the warp-choice rules until the Route 10 south exit appears.
-4. **Route 10 south → Lavender Town:** heal and store the Center coordinates.
-   - Also buy POTIONs and 1–2 ANTIDOTEs.
+1. **Current battle (Paras vs. Geodude):**
+   - Keep choosing RUN: press `A` while the cursor is on RUN.
+   - If you black out, follow table B.
+2. **After healing (Center or whiteout):**
+   - Check the item list.
+   - If there are 0 POTIONs and money allows, consider the Cerulean Mart: 4–5 POTIONs and a PARLYZ HEAL if they are sold. This is optional; skip it if money is under about $1000.
+3. **Re-cross Rock Tunnel** via the warp chain, with Wartortle leading and full HP.
+   - Use BUBBLEBEAM on every Hiker's Geodude on turn 1.
+4. **At 1F west, take (17,11) → B1F.** Then run `{}`, store it in memory, and take unused warps until (15,33) appears.
+5. **Route 10 south → Lavender Town:**
+   - Heal, and store the Center coordinates.
+   - Buy POTIONs and ANTIDOTE or PARLYZ HEAL.
 
 ---
 
@@ -284,10 +313,11 @@ result = {'loc': d['location'], 'pos': [sx, sy], 'mode': mode, 'path': p, 'first
 
 - **Memory format:** "verified: X; pressed Y; observed Z".
 - **Store next:**
-  - `rock_tunnel_ladders` (every floor),
-  - the faster wild-run sequence, if verified,
+  - `rock_tunnel_ladders`,
+  - the whiteout destination and money,
+  - the party-swap buttons,
+  - the field POTION buttons,
   - Thunder Badge yes or no,
-  - field and battle POTION buttons,
   - Lavender Center coordinates.
 - **When stuck:** after 3 failures, switch to a different **concrete action**, never more thinking.
 - **If no milestone comes within about 300 steps,** call `read_guide` once.
