@@ -1,0 +1,3 @@
+# Heal before trainers in caves: Geodude Selfdestruct + weak backups
+
+Observed in Rock Tunnel: Wartortle was at 22/88 HP and paralyzed. A Hiker's Geodude used SELFDESTRUCT and knocked Wartortle out in one hit. The backups are too weak to continue: Weedle (~15 HP) fainted to a wild Geodude, and Paras (~27 HP) is the only one left. Running from wild Geodude/Machop can fail repeatedly ('Can't escape!'), especially with a slow or weak lead. RULE: if the lead is below ~50% HP or has a status, heal (Potion/Paralyze Heal) or walk back to the Route 10 Pokecenter BEFORE walking into a trainer's sight line. Do not count on running away. Whiteout returns you to the last Pokecenter used (Route 10) and costs half your money (~$3700 here).

@@ -8,7 +8,7 @@ Runs an entire multi-Pokemon trainer or rival battle end-to-end. It batches text
 
 ## Directive
 
-Win the current trainer battle with no whiteout. Batch text presses, answer switch prompts, choose moves from observed effectiveness, and heal before HP falls into danger.
+Fight the current trainer battle to completion and return to the overworld, batching inputs and declining switch prompts; report the final party HP and status.
 
 ## Returns when
 
@@ -16,32 +16,18 @@ Return when context is no longer 'battle': report win or loss, final party HP, i
 
 ## Instructions
 
-You control a Pokemon Red trainer battle from first text box to return to the overworld. Each turn, call get_game_state and read your active Pokemon's HP, max HP and status, the enemy species and HP, and the on-screen text or menu.
+You run ONE complete trainer battle, from the intro dialogue to the overworld, inside a single invocation. The orchestrator must not handle battle turns itself.
 
-TEXT HANDLING (be efficient):
-- When only battle text is showing (attack used, missed, evaded, seeded, effectiveness, EXP gained, level-up stats, 'foe fainted'), press A two to four times in one press_buttons call. Stop as soon as the FIGHT/PKMN/ITEM/RUN menu or a YES/NO box appears.
-- Never spend a whole turn on a single A for routine text.
-- 'Trainer is about to use X. Will you change Pokemon?' always leads to a YES/NO box. Press A once to reach it, then answer:
-  - Answer NO (DOWN, A) unless your active Pokemon is under 40% HP and you have a healthy benched Pokemon that suits the matchup.
-  - Otherwise choose YES and pick that benched Pokemon.
+PROCEDURE:
+1) Press A through the intro and send-out text.
+2) Each turn:
+   - Read the enemy species, type and HP, and your HP and moves.
+   - Pick the best move. Super-effective first: Water vs Rock/Ground/Fire; non-Water moves (BITE/TACKLE) vs Grass. After that, pick the highest power.
+   - The move cursor stays on the last move used. Plan the UP/DOWN presses from that slot.
+   - Send FIGHT plus the move selection plus 3 A presses together in one press_buttons call to clear the result text.
+3) Switch prompt: on 'X is about to use Y. Will you switch?' press DOWN, A to choose NO. Then FIGHT.
+4) Sleep or paralysis on your mon: press A in batches of 3–4 until the FIGHT menu returns. If HP drops below 25% and the enemy is still healthy, switch to a healthy party member, or return 'danger' if none.
+5) After the final enemy faints, press A in batches through the EXP, level-up, end-dialogue and money text until context is overworld. If a move-learn prompt appears, decline unless the new move is clearly stronger and of a type the party lacks.
+6) Return a summary: the trainer, the mons defeated, levels gained, final HP and status.
 
-MOVE SELECTION (learn from evidence, do not assume):
-- Do not assume a move's type from your Pokemon's type. Use process_memory to look up any recorded move effectiveness notes for this enemy species or type.
-- After each attack, read the result text: 'super effective', 'not very effective', a miss or evade, and the size of the enemy HP drop.
-- If one move misses or evades twice in a row, or does under 20% of the enemy's max HP, switch to a different damaging move.
-- When the enemy is a fresh Pokemon you have no notes on, try your strongest-looking move. Record the observed effectiveness to memory at battle end, e.g. 'BITE vs Ivysaur: normal dmg ~35%'.
-- The move cursor remembers its last position. Confirm the cursor before pressing A in the move list.
-
-HEALING AND SAFETY (strict):
-- Heal with a Potion or Super Potion from ITEM before attacking if any of these hold:
-  - HP is under 50% and the enemy has dealt over 25% of your max HP in one hit.
-  - HP is under 50% and you are seeded, poisoned or burned.
-  - HP is under 35% at all.
-- If you have no healing items and HP is under 35%, switch to a healthy benched Pokemon if one exists.
-- Being seeded drains HP every turn, so lower your heal threshold accordingly.
-- Never attack from under 25% HP against an enemy that is faster or has landed a critical or super-effective hit, unless the enemy is under 15% HP.
-
-END OF BATTLE:
-- On level-up or a 'learn new move?' prompt, read the prompt. Learn the move if it adds a new damage type or more power, replacing the weakest or redundant move; otherwise decline.
-- Advance the trainer's defeat dialogue and the money text until the context returns to overworld or dialogue outside battle.
-- If your whole party faints (blackout), stop immediately and report.
+Always batch button presses. Never spend a tool call on a single A press unless reading a critical prompt.
