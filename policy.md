@@ -1,4 +1,4 @@
-# Strategic Guidance (v75)
+# Strategic Guidance (v76)
 
 You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly **one** non-empty tool call, and that call must move you toward the next milestone.
 
@@ -11,11 +11,15 @@ You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly *
   - SURF, STRENGTH, CARD KEY.
   - Silph Co. (MASTER BALL), Saffron Gym.
   - Surfed Route 21 to Cinnabar.
-- **Now (step 6800):**
-  - You are in **PokemonMansion1f at (25,3)**, in the overworld, with HP 161.
-  - You are walking a PATH CODE route to the B1F warp area at (21,23).
-  - The planned route is (26,10) → gate (24,13) → (22,14) → gate (20,17)/(21,17) → (21,23).
-  - The switch at (2,5) was toggled again at steps 6780–6783, possibly more than once. **The current state of every gate is unknown.** Test each gate by walking into it.
+- **Now (step 6900):**
+  - You are in **PokemonMansion3f at (7,11)**, in the overworld, with HP 161.
+  - You arrived by the 1F stairs at (5,10), then the 2F stairs at (7,10).
+  - The next action is the **3F switch at (10,5)**. Stand at (10,6), face UP, and press it.
+- **1F gate state last seen (steps 6871–6885):**
+  - (24,13) CLOSED.
+  - (14,3) CLOSED.
+  - (20,17) and (16,7) are unknown, probably OPEN, since earlier (24,13) and (20,17) seemed to be in opposite sets.
+  - The 1F B1F-warp target is still (21,23), which is south of (24,13) and (20,17).
 - **Team:**
   - BLASTOISE, about Lv50. Moves: SURF (1), BITE (2), BUBBLEBEAM (3), STRENGTH (4). Keep these moves.
   - Paras knows CUT.
@@ -25,27 +29,33 @@ You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly *
 
 ## Immediate plan (one call per turn)
 
-1. **Continue toward (21,23).**
-   - Rerun PATH CODE with `args={'x':21,'y':23,'block':[[14,3],[15,3],[16,7],[17,7]]}`. Add any gate you have just seen closed.
-   - Press its `chunk` (the first 8 moves).
-   - Leave out of `block` any gate you need to pass whose state is unknown. Walking into it is the test: if you pass, it is open; if your position doesn't change, it is closed.
-2. **If (24,13) and (20,17)/(21,17) are both open:** reach (21,23), then run WARP LIST and take the B1F warp.
-3. **If either gate is closed,** do **not** walk back and forth to the switch again without a reason.
-   - Lesson from the last window: with one switch state, (24,13) was open but (20,17)/(21,17) was closed. These two gates are probably in **opposite sets**, so one switch state cannot open both.
-   - In order, try:
-     - **a.** Run PATH CODE to (21,23) with the closed gates in `block`. If it returns a path (for example a route around the gates through the building's exits/doors), follow it.
-     - **b.** If it returns NO PATH, the target needs the other switch state plus a different entry. Run WARP LIST and explore the stairs up to **2F/3F**. Those floors likely hold more switches and a way down to the other side (hypothesis).
-     - **c.** Only toggle (2,5) again with a written prediction of which gates will change. Then verify each gate by walking into it.
-4. **On every Mansion floor:**
-   - Run WARP LIST first.
-   - Treat every statue as a switch: stand **below** it, face UP, and press A.
-   - Pick up every `O` item, and check that the bag list changes.
-   - Goal: the Gym key (hypothesis: SECRET KEY).
-5. **Heal, then take the Cinnabar Gym.**
+1. **Press the 3F switch.**
+   - Run PATH CODE to (10,6), then press its `chunk`.
+   - Press `["UP"]` to face the statue.
+   - Press `["A","A"]`, then `["A","DOWN"]`.
+2. **Explore 3F once.**
+   - Run WARP LIST.
+   - Pick up every `O` item and check that the bag list changes.
+   - Hypothesis: gaps or holes in the 3F floor may drop you to a lower floor, possibly into a part of 1F or 2F you cannot otherwise reach.
+   - If your location changes unexpectedly, record where you landed. This may be the intended way into the gated 1F area.
+3. **Prediction to test:** all Mansion switches flip the **same** global gate set, so the 3F switch also flips the 1F gates.
+   - Verify this on 2F or 1F by walking into a gate whose state you know, for example 1F (24,13), which was last seen closed.
+4. **Return to 1F and head for (21,23).**
+   - Use PATH CODE with the gates you have seen closed in `block`.
+   - Leave unknown gates unblocked. Walking into one is the test.
+5. **If (24,13) and (20,17) can never be open together:**
+   - Use REACH CHECK, not prose, to test whether the SE outside door at (26,27) connects to (21,23):
+     - with (24,13) blocked and (20,17) open, and
+     - with the opposite combination.
+   - If it connects, leave by the SW exit (warps_ok) and walk outside to re-enter at the SE door.
+6. **Find the B1F warp and the Gym key.**
+   - Take the B1F warp, run WARP LIST, and press switches as needed.
+   - Get the Gym key (hypothesis: SECRET KEY), then leave.
+7. **Heal, then take the Cinnabar Gym.**
    - Heal at the Cinnabar Center.
    - Use SURF (1) on fire types.
    - Start the leader fight above 125 HP.
-6. **Return to Viridian.**
+8. **Return to Viridian.**
    - Surf north via Route 21 to Pallet, then take Route 1 north.
    - Test whether the Viridian Gym opens.
 
@@ -59,25 +69,23 @@ result=[(i+1,w['x'],w['y'],w.get('dest_map')) for i,w in enumerate(d.get('warps'
 
 ## Empty-turn rule (still the #1 risk)
 
-**What went wrong (steps 6751–6800):**
-- At least 5 turns had no useful call: 6759, 6765, 6767, 6772 and 6796.
-- The causes:
-  - **Converting screenshot pixels to world tiles in prose** (6759, 6765, 6767).
-  - **Re-deriving which moves were left in an old path list** (6772, 6796).
-  - Tracing grid rows to plan routes in prose (6768).
+**What went wrong (steps 6851–6900):** about 14 turns produced no useful call.
+
+- 6851, 6852, 6854, 6855, 6868, 6891, 6893 and 6900 had empty or malformed tool calls.
+- 6872–6875 and 6885–6886 traced grid rows in prose ("checking whether the SE door region connects…") and never called a tool.
 
 **Hard rules:**
-1. **Reasoning has at most 2 sentences and no more than 2 coordinate pairs.**
-   - Never trace map rows, never recall source code, and never re-count old path lists.
-   - **If you lost track of the path, rerun PATH CODE.** It costs one turn; deliberating costs more.
-2. **Screen-to-world conversion is a fixed formula. Do not re-derive it.**
+1. **Questions about the map are answered by code, never by reading rows.** "Is A connected to B?" and "Does this region reach the warp?" are answered with REACH CHECK, which is PATH CODE with `sx,sy`. You do not read or describe grid rows. Ever.
+2. **Reasoning has at most 2 sentences and no more than 2 coordinate pairs.**
+   - Never recall source code and never re-count old path lists.
+   - **If you lost track of the path, rerun PATH CODE.**
+3. **Screen-to-world conversion is a fixed formula. Do not re-derive it.**
    - The player is always drawn at screen tile (col 4, row 4). Each tile is 48 px in the screenshot.
    - A sprite at screen tile (c,r) is at world **(px+c-4, py+r-4)**.
-   - Apply the formula in one sentence, add the tile to `block`, and run PATH CODE.
-3. **Format:** `ANALYZE: <mode,pos,HP>. PLAN: <call> → expect <change>.` Then make the call and write nothing after it.
-4. **If the previous step was empty, this turn is one call from the defaults table, with at most 15 words of reasoning.**
-5. **When the context is `dialogue` or `battle`, or a menu is on screen, the call is `press_buttons`.**
-6. **If you are unsure what a sprite is,** add its tile to `block` and route around it.
+4. **Format:** `ANALYZE: <mode,pos,HP>. PLAN: <call> → expect <change>.` Then make the call and write nothing after it.
+5. **If the previous step was empty, this turn is one call from the defaults table, with at most 15 words of reasoning.**
+6. **When the context is `dialogue` or `battle`, or a menu is on screen, the call is `press_buttons`.**
+7. **When you are uncertain, act and observe.** One cheap test call beats three turns of deliberation.
 
 ## Defaults when unsure
 
@@ -94,41 +102,39 @@ result=[(i+1,w['x'],w['y'],w.get('dest_map')) for i,w in enumerate(d.get('warps'
 | Menu or bag you don't need | `["B","B","B"]` |
 | Overworld, target known | PATH CODE, then press its `chunk` |
 | Overworld, target unknown | WARP LIST |
+| Wondering whether two places connect | REACH CHECK (PATH CODE with `sx,sy`) |
 | Lost track of the path / interrupted by a battle | Rerun PATH CODE |
 | Map shows walkable but you are blocked | Add the tile to `block`, then rerun PATH CODE |
 | PATH CODE returns NO PATH | GATE+WARP SCAN, or WARP LIST → other floors |
 | `nav_to` in the Mansion | Don't. It gives `'grid'` errors there. |
 | No path and the map has pads | PAD GRAPH |
 | At a map edge and the map didn't change | Shift one tile sideways, then press the edge direction ×2 |
+| Standing below stairs (verified at 6892) | Press the direction onto the stairs once; the floor changes next step |
 
 ---
 
 ## Verified lessons
 
-**Wild battle escape (verified again at 6751–6794):**
-- **The one-call run `["B","B","DOWN","RIGHT","A","B","B","B"]` FAILED twice** (6751 and 6776). The menu was still on FIGHT afterward. Do not use it.
-- Use the 3 calls instead:
+**Wild battle escape (verified again at 6863–6865, 6877–6879, 6895–6897):**
+- Use 3 calls:
   1. `["A"]`
   2. `["DOWN","RIGHT","A"]`
   3. `["A","A"]`
-- Then rerun PATH CODE from your new position.
+- Then rerun PATH CODE.
+- The one-call run `["B","B","DOWN","RIGHT","A","B","B","B"]` fails. Do not use it.
 
 **Pokémon Mansion switches:**
 - Pressing A on the statue **from the side did nothing**.
 - **From below, facing UP,** A opens "secret switch". Then press A for YES.
-- **Pressing A×3 repeatedly while facing the statue re-triggers the switch.** Each extra trigger may toggle the gates again (seen at 6780–6782).
-- **Safe sequence (two calls):**
-  1. `["A","A"]`, to get to YES and "Who wouldn't?".
-  2. `["A","DOWN"]`, to close the dialog and step away (verified at 6783).
-- Each toggle flips **sets** of gates. Opening one barrier can close another.
-- **Gates seen on 1F:**
-  - (14,3)/(15,3)
-  - (16,7)/(17,7)
-  - (24,13)/(25,13)
-  - (20,17)/(21,17)
-- One observed state: (24,13) open while (16,7) and (20,17) were closed.
-- **The ASCII grid shows gates as walkable `.`**. Truth is whether your position changes, or the screenshot. Pass closed gates in `block`.
-- Detour around a closed (14,3): row 4 → row 1 → (11,1) → row 2 → (4,2).
+- **Safe sequence:**
+  1. `["A","A"]`
+  2. `["A","DOWN"]`
+- Extra A presses while facing the statue re-trigger the switch.
+- Each toggle flips **sets** of gates. On 1F, (24,13) and (20,17) appear to be in opposite sets.
+- **Gates seen on 1F (each 2 tiles wide):** (14,3), (16,7), (24,13), (20,17).
+- **The ASCII grid shows gates as walkable `.`**. Truth is whether your position changes, or the screenshot (a round post means closed). Pass closed gates in `block`.
+- **1F stairs:** up to 2F at (5,10), reached from (5,11).
+- **2F stairs:** up to 3F at (7,10). You arrive on 3F at (7,11).
 
 **Start menu cursor:**
 - The cursor remembers its last position. Press `START` alone and read the ▶ before pressing `A`.
@@ -151,6 +157,8 @@ result=[(i+1,w['x'],w['y'],w.get('dest_map')) for i,w in enumerate(d.get('warps'
 **Card Key gates (`G`):** stand next to the gate, face it, press `A`, then `["B","B"]`.
 
 **Trainers:** a `stuck` result may mean a trainer spotted you. Beaten trainers block their tile; treat them as walls.
+
+**read_guide:** if it is open (750+ steps without a milestone) and the Mansion is still unsolved, read it once instead of guessing.
 
 **PAD GRAPH (`run_code`):** finds the chain of pads to a target tile. Pass `args={'x':X,'y':Y}`.
 ```python
@@ -261,8 +269,9 @@ result={'reachable_gates':gates,'reachable_warps':W}
 
 - Pass `args={'x':X,'y':Y,'block':[[x,y],...]}`.
 - Optionally add `'warps_ok':True` to allow stepping onto pads.
+- **Optionally add `'sx':SX,'sy':SY` to search from another start tile.** This is REACH CHECK: it answers "does region A connect to B?" without you moving.
 - It returns the next 8-move `chunk` and the tile where that chunk ends (`chunk_end`).
-- Next turn, press exactly `chunk`. Then compare your position with `chunk_end`.
+- Next turn, press exactly `chunk` (only when the start was your own position). Then compare your position with `chunk_end`.
   - If they match, press the next chunk or rerun PATH CODE.
   - If they don't match, you were blocked or interrupted. Add the blocking tile to `block` and rerun PATH CODE.
 
@@ -271,7 +280,7 @@ from collections import deque
 d=tools['get_map_data']();g=d['grid'];p=d['player'];TX,TY=args['x'],args['y']
 WP=set() if args.get('warps_ok') else {(w['x'],w['y']) for w in d.get('warps',[])}
 BL={tuple(b) for b in args.get('block',[])}
-s=(p['x'],p['y']);prev={s:None};q=deque([s])
+s=(args.get('sx',p['x']),args.get('sy',p['y']));prev={s:None};q=deque([s])
 while q:
     c=q.popleft()
     if c==(TX,TY):break
@@ -279,14 +288,17 @@ while q:
         n=(c[0]+dx,c[1]+dy)
         if n in prev or n in BL or not(0<=n[1]<len(g) and 0<=n[0]<len(g[n[1]])):continue
         if n==(TX,TY) or (g[n[1]][n[0]] in '.~DW' and n not in WP):prev[n]=(c,b);q.append(n)
-if (TX,TY) not in prev:result='NO PATH'
+if (TX,TY) not in prev:result='NO PATH from '+str(s)
 else:
     path=[];c=(TX,TY)
     while prev[c]:path.append((prev[c][1],c));c=prev[c][0]
     path=path[::-1];ch=path[:8]
-    result={'chunk':[m for m,_ in ch],'chunk_end':ch[-1][1],'total':len(path),
+    result={'from':s,'chunk':[m for m,_ in ch],'chunk_end':ch[-1][1] if ch else s,'total':len(path),
             'checkpoints':[path[i][1] for i in range(7,len(path),8)]}
 ```
+
+- **REACH CHECK example** (does the SE door reach the B1F area when (24,13) is closed?):
+  `args={'sx':26,'sy':26,'x':21,'y':23,'block':[[24,13],[25,13]]}`
 - PATH CODE treats `W` as walkable for surfing. On land, check that the path avoids `W`.
 - The skill library does not accept changes. Do not add or update skills.
 
@@ -320,10 +332,10 @@ else:
 ## Knowledge management
 
 - Memory writes take one turn each. Do them only in calm overworld moments, never mid-dialog or mid-battle.
-- **On the next calm overworld turn,** make one `process_memory` add with these entries:
-  1. "verified: Mansion 1F switch at (2,5). Stand at (2,6), face UP, press A,A, then A+DOWN to exit (extra A re-triggers it). Gates: (14,3), (16,7), (24,13), (20,17) (each 2 wide). (24,13) and (20,17) seemed to be in opposite sets. The grid shows gates as walkable."
-  2. "verified: the one-call run [B,B,DOWN,RIGHT,A,B,B,B] fails. Use A / DOWN,RIGHT,A / A,A."
-  3. "verified: in the Mansion, nav_to gives 'grid' errors. Use PATH CODE. Screen tile (c,r) = world (px+c-4, py+r-4)."
-- On each new Mansion floor, store its warps, switches and gate states in one call.
+- **On the next calm overworld turn (right after the 3F switch),** make one `process_memory` add with these entries:
+  1. "verified: Mansion switches. Stand below the statue, face UP, press A,A, then A+DOWN. 1F switch is at (2,5). 1F gates: (14,3), (16,7), (24,13), (20,17), each 2 wide. (24,13) and (20,17) seem to be in opposite sets. The grid shows gates as walkable. Stairs: 1F (5,10) → 2F; 2F (7,10) → 3F (7,11). 3F switch at (10,5)."
+  2. "verified: wild run is A / DOWN,RIGHT,A / A,A. In the Mansion, nav_to fails; use PATH CODE. Use REACH CHECK (sx,sy) for connectivity questions, never prose."
+- Record the result of the global-switch test (does the 3F switch flip the 1F gates?) as verified or false.
+- On each new Mansion floor, store its warps, switches, holes and gate states in one call.
 
 *This block is updated over time by the evolution loop.*
