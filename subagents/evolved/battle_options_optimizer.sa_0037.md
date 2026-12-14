@@ -8,7 +8,7 @@ One-time options setup: Battle Style SET, Text Speed FAST, Battle Animation OFF.
 
 ## Directive
 
-Set TEXT SPEED=FAST, ANIMATION=OFF, and BATTLE STYLE=SET in the OPTION menu, then return to the overworld.
+Open START > OPTION and set TEXT SPEED=FAST, BATTLE ANIMATION=OFF, BATTLE STYLE=SET. Verify each setting and save a memory note once done. Invoke this proactively if any 'Will you change Pokemon?' prompt is observed.
 
 ## Returns when
 
