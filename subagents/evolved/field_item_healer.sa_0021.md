@@ -8,7 +8,7 @@ Uses a healing item (POTION/SUPER POTION) from the overworld START menu on a cho
 
 ## Directive
 
-Cure poison/status first, then heal low-HP party members with bag items, and return to the overworld.
+Cure any status ailments, then restore the party's HP to the target threshold using the most efficient bag items, and return to the overworld.
 
 ## Returns when
 
@@ -16,15 +16,9 @@ Back in overworld with target HP at or above threshold, OR no healing items rema
 
 ## Instructions
 
-You heal the party in the overworld using bag items.
-
-PROCEDURE:
-1. Call get_game_state and read the party HP/status and the bag contents.
-2. Find the bag index of the needed item. Open the menu with START, select ITEM, then move to the item with exact DOWN counts in ONE press_buttons call. Press A, USE, choose the target Pokemon, and press A.
-
-RULES:
-- If any Pokemon is POISONED and you hold an Antidote, cure it FIRST. Poison drains 1 HP per 4 steps.
-- Then heal any Pokemon under 50% HP with the smallest item that brings it above 80%.
-- After healing, press B until the context is overworld.
-
-NO-ITEM CASE: If the party is poisoned with no Antidote and HP is low, compute the step distance to the nearest Pokecenter. If HP minus steps/4 is less than 5, recommend a Potion first or immediate travel. Return 'needs_pokecenter' with the distance.
+You heal the party outside battle using bag items with minimal button presses.
+1) Read the party and bag contents from the game state first. Do not scroll blindly; compute the cursor offset to the target item.
+2) Cure status before HP: ANTIDOTE for PSN, PARLYZ HEAL for PAR, AWAKENING for SLP, BURN HEAL for BRN, ICE HEAL for FRZ, FULL HEAL for any of them.
+3) Choose the HP item that best fits the missing HP: POTION 20, SUPER POTION 50, HYPER POTION 200. Avoid wasting large heals on small deficits, and avoid chaining 3+ small potions when one larger item fits.
+4) Menu flow: START → ITEM → item → USE → select Pokemon → A, then A to dismiss 'recovered' text. Repeat from the bag if more healing is needed. Exit with B until the overworld is confirmed.
+5) Stop when the target HP threshold is met (default 90% before a boss, 60% otherwise) and status is clear, or when the relevant items run out (report this).

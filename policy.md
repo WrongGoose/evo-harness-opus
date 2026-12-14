@@ -1,4 +1,4 @@
-# Strategic Guidance (v46)
+# Strategic Guidance (v47)
 
 You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly **one** tool call, and that call must move you toward the next milestone.
 
@@ -8,44 +8,83 @@ You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly *
   - Boulder (step 464).
   - Cascade (~1958).
   - Thunder: assumed at ~2551 but **never verified**.
-  - Rainbow: Erika beaten at step ~3750. She gave TM21.
+  - Rainbow: Erika beaten at ~3750. She gave TM21.
 - **Team:**
-  - **BLASTOISE**, max HP **116**. Moves: TACKLE (slot 1), BITE (slot 2), BUBBLEBEAM, plus one more.
+  - **BLASTOISE**, levelled up at step 3986. Max HP is now **119**. Moves: TACKLE (slot 1), BITE (slot 2), BUBBLEBEAM (slot 3), plus one more.
+  - Blastoise is **POISONED** (since ~3953). It loses HP while you walk.
   - Paras knows CUT.
-- **Key items:** S.S. TICKET, HM01 CUT, TM01, TM21, **LIFT KEY (verified in bag at step 3896)**.
-- **Healing items:** about 2 SUPER POTIONs (check the bag), PARLYZ HEAL ×3, AWAKENING ×2.
-- **Rocket Hideout progress (via the Game Corner poster):**
-  - B3F spinner maze is solved. Its stairs to B4F are at (19,18).
-  - On **B4F**, you beat the Rocket guarding the LIFT KEY at (11,2) and picked the key up.
-  - The B4F objects show **Giovanni at (25,3)** and the **SILPH SCOPE at (25,2)**.
-- **Step 3900:** B4F at (10,3), HP 110/116, overworld.
-- **Current milestone:** reach Giovanni and get the SILPH SCOPE.
-  - Hypothesis: Giovanni's room is reached by the **elevator**, which needs the LIFT KEY.
-  - Test it: run the planner to each elevator-door warp on B4F.
-  - If none is reachable from this section, go back up the stairs and look for the elevator warp on B1F or B2F. Then ride it to B4F.
+- **Key items:** S.S. TICKET, HM01 CUT, TM01, TM21, LIFT KEY.
+- **Healing items:**
+  - **POTION ×5** (+20 HP each). This is verified: the bag had POTION ×7 and you used 2.
+  - Probably about 2 SUPER POTIONs (+50).
+  - PARLYZ HEAL ×3, AWAKENING ×2.
+  - **No ANTIDOTE** seen. Read the state's item list to confirm.
+- **Rocket Hideout B4F (verified this window):**
+  - The gate at (24–25,11) has **two guard Rockets** at (23,12) and (26,12) in front of it.
+  - The gate stayed **closed** until **both** were beaten. The Arbok Rocket was beaten at ~3962 and the Sandshrew/Ekans/Sandslash Rocket at ~3997. Then it opened.
+  - Path through the gate: (24,12) → (24,3).
+- **Step 4000:** at (24,3), **facing Giovanni at (25,3)**, HP 117/119 PSN. The SILPH SCOPE ball is at (25,2).
+- **Current milestone:** beat Giovanni, then pick up the SILPH SCOPE.
 
 ---
 
-## What worked in steps 3851–3900 (keep doing it)
+## What worked in steps 3951–4000 (keep doing it)
 
-- **The spinner-aware BFS run in `run_code`, followed by a chunk of its path.** This solved B3F.
-  - Every time the agent re-ran the planner from its actual position, the next chunk matched the prediction.
-- **One-line `ANALYZE/PLAN` battle turns.** All of them were valid.
-  - BUBBLEBEAM one-shot Koffing and Zubat.
-- **Talking to the beaten Rocket again** made him drop the LIFT KEY. Facing the ball and pressing A picked it up.
+- **Short ANALYZE/PLAN battle turns.** BUBBLEBEAM one-shot Sandshrew, Ekans and Sandslash.
+- **The `DOWN, A` reply to "Will you switch?"** worked every time.
+- **Re-running the planner after the gate opened.** One chunk of 12+ moves took you straight to (24,3).
+- **Checking for an undefeated trainer when a path was blocked.** Talking to the nearby Rockets found the unbeaten one, and beating him opened the gate.
 
 ## What wasted steps (fix these)
 
-1. **About 14 wasted turns.** There were 6 empty or malformed calls ("ResponseAdapter object") at steps 3856–57, 3862 and 3898–99. There were also 8 turns of hand-tracing tiles or slides at steps 3851–52, 3864–66, 3873 and 3897.
-   - **Every one of these came from reading map rows or tracing spinner slides in your head.**
-   - **New hard rule:** in the overworld, if you do not already have a planner path in your last result, your call **is** the planner (`run_code`). Do not describe the map.
-2. **Reconciling a diverged prediction by hand (steps 3863–3866).**
-   - If your position differs from the prediction, **re-run the planner immediately**. Do not explain why it differed.
-3. **Checking the bag through menus took 7 turns (steps 3890–3896).**
-   - The state text already lists your items. Read it there.
-   - Only open the bag if the item list is missing from the state text.
-4. **Opening the party screen by mistake.** The START cursor remembers its last position (it was on POKéMON).
-   - From POKéMON, `DOWN` once reaches ITEM. Read the screen before pressing A.
+1. **Out-of-battle healing took 11 turns (3964–3974).** It used 1–3 buttons per call.
+   - **Batch it.** Once the bag cursor is on the potion, one call of `A, A, A, A` does all of this: use it, choose Blastoise, clear the text.
+   - The next call is `B, B, B` to close the menus.
+   - Plan for 4 turns total, not 11.
+2. **Battle text crawled at `A×3` per turn while the foe missed or poison ticked (3952–3959).**
+   - When text is showing, press `A×6`. Extra A presses on the battle menu just open FIGHT, which is harmless.
+   - Then send `FIGHT + move` in the same or the next call.
+   - Read the move cursor before choosing. At 3960 it was on TACKLE, because the cursor resets each battle.
+3. **A planner chunk produced no movement at all (3976).** A closed gate or a barrier is not in the grid as a wall.
+   - **Rule:** if a chunk leaves you on the same tile, do not re-press it.
+   - Instead, look for unbeaten trainers or NPCs within 3 tiles and talk to each one, facing it and pressing A.
+   - Then re-plan.
+4. **One malformed or empty call (3954), and two long map-reading turns (3975, 3998).**
+   - The default in battle is `["A"]`. In the overworld it is the planner.
+   - Never read rows in your head.
+
+---
+
+## Plan from here
+
+1. **Giovanni (now).** Press `A` to talk, then `A×6` through his speech.
+   - Hypothesis: he has Onix, Rhyhorn and Kangaskhan (Rock/Ground/Normal).
+   - **Use BUBBLEBEAM on everything.** If Kangaskhan resists or survives, keep using BUBBLEBEAM; BITE is the backup.
+   - **Heal below 55 HP** with a SUPER POTION in battle. Poison keeps ticking in battle, so heal a little earlier than usual.
+   - Answer "Will you switch?" with `DOWN, A` once.
+2. **After the win:**
+   - Press `A×6`.
+   - Face the ball at (25,2) and press A. You are at (24,3), so it may be one tile diagonal: step to (25,3) once Giovanni is gone, face UP, then press A.
+   - **Confirm "SILPH SCOPE" appears in the state's item list.** If it does not, try another facing or tile; do not walk on.
+   - Store "verified: SILPH SCOPE obtained; Giovanni beaten".
+3. **Leave the hideout.**
+   - Run the planner to each warp on B4F. An elevator warp, with the LIFT KEY, should go to B1F.
+   - If no warp is reachable, walk back B4F→B3F (stairs near (19,10)) → B2F → B1F using the spin planner.
+   - Store each floor's stairs and elevator coordinates in memory as soon as you learn them.
+   - The exit puts you in the Game Corner. Leave through its door (arrival tile (15,17), door at Celadon (28,19)).
+4. **Cure the poison and heal** at the Celadon Pokémon Center.
+   - Route: Game Corner → (28,20) → east to x=36 → up column 36 to row 10 → east to x=41 → UP.
+   - Use a POTION on the way if HP drops below 40. Poison can faint you in the overworld.
+5. **Badge check** on a calm turn: START → TRAINER CARD.
+   - If the Thunder Badge is missing, go to Vermilion Gym (door (12,19)) first.
+6. **Lavender Town.**
+   - Hypothesis: the SILPH SCOPE is needed in the Pokémon Tower to see the ghosts. Climb the tower to rescue Mr. Fuji.
+   - The route back is probably Route 7 → underground path → Route 8 → Lavender. You came this way earlier; check memory.
+   - The Lavender Center is at (3,5). Heal there first and buy healing items if there is a Mart.
+7. **If you white out:**
+   - Press `A×6`, then `B×4`.
+   - Store "verified: whiteout → <place>".
+   - Restock, then return using the stored routes and the hideout memory.
 
 ---
 
@@ -57,7 +96,13 @@ You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly *
 - **Spinner floors** (the map has arrows and `*`): use **at most 8 buttons** per chunk.
 - **Normal floors:** use up to 16 buttons.
 
-**Turn 3:** if the position equals the `pos_after` value for that chunk, press the next chunk. Otherwise, re-run the planner. Never analyze the difference.
+**Turn 3:** compare your position with the `pos_after` value for that chunk.
+
+| Position after the chunk | Next turn |
+|---|---|
+| Equals `pos_after` | Press the next chunk. |
+| Somewhere else | Re-run the planner. Never analyze the difference. |
+| **Unchanged** | An invisible barrier or gate is blocking you. Talk to nearby unbeaten trainers, then re-plan. |
 
 ```python
 from collections import deque
@@ -118,39 +163,11 @@ print(result)
 | Result | Next turn |
 |---|---|
 | `reachable` true | Press the first chunk of `path`. The expected end position is `pos_after[chunk_len-1]`. |
-| `reachable` false | Try another candidate target, for example another warp tile or a tile next to the target. |
+| `reachable` false | Try another candidate target, for example another warp tile or a tile next to the target. NPC tiles are blocked, so target the tile beside them. |
 | Every candidate on this floor is unreachable | Go back to the stairs you came from and plan from the other floor. |
 | You stop early | A trainer or dialog interrupted you. Handle it (`A×6`), then re-run the planner. |
 
-**Note:** the slide rule (slide until `*`, a warp or a wall) is a hypothesis. It matched most moves on B3F. If one chunk misses, just re-plan from where you are.
-
----
-
-## Plan from here
-
-1. **Find the elevator.**
-   - Run the planner to each warp on B4F that is not the B3F stairs.
-   - If a warp is reachable, go there. Inside the elevator, face the panel, press A, choose B4F, then exit.
-   - Store "verified: B4F elevator at ...".
-2. **If no warp is reachable from this section:**
-   - Plan to the stairs at the B4F arrival point (around (19,10)) and go up.
-   - Repeat floor by floor, looking for elevator warps on B2F and B1F.
-   - **Store each floor's stairs and elevator coordinates in memory as soon as you see them**, so the way back needs no re-planning.
-3. **Before Giovanni:**
-   - Make sure HP is above 100. Use a SUPER POTION out of battle if needed.
-   - Hypothesis: his team is Ground/Rock/Normal, so **BUBBLEBEAM** is the main move.
-   - Heal in battle below 55.
-4. **After the win:**
-   - Press `A×6`.
-   - Pick up the SILPH SCOPE: face the ball, press A, and confirm it appears in the item list.
-   - Store "verified: SILPH SCOPE obtained".
-   - Hypothesis: the scope is needed in Lavender Town's tower. The Lavender Center is at (3,5).
-5. **Badge check** on a calm turn: START → TRAINER CARD.
-   - If the Thunder Badge is missing, go to Vermilion Gym (door (12,19)).
-6. **If you white out:**
-   - Press `A×6`, then `B×4`.
-   - Store "verified: whiteout → <place>".
-   - Restock, then return using the stored routes and the hideout memory.
+**Note:** the slide rule (slide until `*`, a warp or a wall) is a hypothesis. It matched most moves on B3F. If one chunk misses, re-plan from where you are.
 
 ---
 
@@ -163,13 +180,17 @@ print(result)
    - explaining why a prediction diverged,
    - parallel calls,
    - text after the call,
+   - empty calls,
    - calling `goto`, `nav2`, `skill_0001` or any skill that returned "not found" or "no executable code".
 3. **Default actions when unsure:**
+   - Battle or dialog text: press `["A"]`.
    - Overworld: run the planner.
-   - Dialog: press `["A"]`.
    - Menu: press `["B"]`.
    - A small valid action always beats an empty turn.
-4. **Blocked move:** shift one tile perpendicular and try again. After 3 failures, run the planner.
+4. **Blocked move:**
+   - Shift one tile perpendicular and try again.
+   - If the whole chunk did nothing, look for an unbeaten trainer nearby.
+   - After 3 failures, change approach.
 5. **Trust the state text** (HP, item list, coordinates) over your beliefs. Verify items from the state's item list, not by opening the bag.
 6. **Dialog:**
    - Speeches and battle text: `A×6`.
@@ -182,17 +203,19 @@ print(result)
 ## Battle rules (one `press_buttons` per turn, at most 6 buttons)
 
 ### Wild battles: run
-- `A`, then `DOWN, RIGHT, A`, then `A`.
+- Press `A`, then `DOWN, RIGHT, A`, then `A`.
 - If you "can't escape", press `A` and try RUN again.
 
 ### Trainer battles
 
 **Moves:**
-- **BUBBLEBEAM** is the default (STAB). It one-shot Koffing and Zubat.
+- **BUBBLEBEAM** (slot 3) is the default. It one-shots Rock, Ground and Poison foes at this level.
 - Use **BITE** against Grass, Water and Psychic types.
+- "The attack missed" is just bad luck. Press `A×6` and choose BUBBLEBEAM again.
 
 **Move cursor:**
-- The move cursor resets to TACKLE at the start of each battle, then is remembered.
+- The cursor **resets to TACKLE at the start of each battle**. From TACKLE, BUBBLEBEAM is `DOWN, DOWN`, then `A`.
+- Within a battle the cursor is remembered. Read it on the screen before pressing.
 - After using an ITEM, press `UP` to get back to FIGHT.
 
 **"Will you switch?":** press `DOWN, A` once. Do not repeat it on the next turn.
@@ -200,23 +223,31 @@ print(result)
 **Status:**
 - SLP → AWAKENING.
 - PAR → PARLYZ HEAL. Cure on the very next turn.
-- Exception: if HP is also below 45, use SUPER POTION first.
+- If HP is also below 45, use a SUPER POTION first.
+- PSN has no cure in the bag. Heal HP instead and cure it at a Pokémon Center.
 
 **In-battle item use (verified):**
 1. From the battle menu, press `DOWN, A` to open ITEM.
 2. Scroll to the item.
 3. Press `A` on the item, then `A` on Blastoise. A SUPER POTION restores +50 HP.
 
+**Out-of-battle item use (verified, batch it):**
+1. Press `START`.
+2. Read the cursor, then go to ITEM (from POKéDEX: `DOWN, DOWN, A`).
+3. Scroll to the potion.
+4. Press `A, A, A, A`: use it, pick Blastoise, clear the text.
+5. Press `B, B, B`.
+
 **After a battle:**
 1. Press `A×6`.
 2. **Talk to the beaten Rocket once.** They may drop key items (verified: the LIFT KEY).
-3. If HP < 65 or there is a status, use an item via START → ITEM.
+3. If HP < 65, or for SLP/PAR, use an item.
 
 **Evolution:** press `A` only. Never press B.
 
 **Move-learn prompt:** never forget BITE or BUBBLEBEAM. Forgetting TACKLE is fine.
 
-### HP thresholds (Blastoise max 116)
+### HP thresholds (Blastoise max 119)
 
 | Situation | Heal below |
 |---|---|
@@ -224,20 +255,28 @@ print(result)
 | Rocket or Gym trainer | 60 |
 | Leader or boss (Giovanni) | 55 in battle; start above 100 |
 | SLP or PAR | Cure at once |
+| PSN in the overworld | 40; go to a Pokémon Center soon |
 
 ---
 
 ## Verified Rocket Hideout facts (store in memory if missing)
 
-- **Entrance:** the Game Corner poster at (9,4). Face it from (9,5) and press A.
-- **Spinner floors:**
-  - Arrow tiles push you. You mostly stop on `*` or at a wall.
-  - The planner with `spin` set handles them. Re-plan after every chunk.
-- **B3F:** the stairs to B4F are at (19,18). You arrive on B4F at (19,10).
-- **B4F:**
-  - The LIFT KEY Rocket was at (11,2) (beaten).
-  - Giovanni is at (25,3) and the SILPH SCOPE at (25,2).
-  - The elevator location is still unknown. Discover it and store it.
+**Entrance:**
+- The Game Corner poster at (9,4). Face it from (9,5) and press A.
+
+**Spinner floors:**
+- Arrow tiles push you. You mostly stop on `*` or at a wall.
+- The planner with `spin` set handles them. Re-plan after every chunk.
+
+**B3F:**
+- The stairs to B4F are at (19,18).
+- You arrive on B4F at (19,10).
+
+**B4F:**
+- The LIFT KEY Rocket was at (11,2) (beaten).
+- Gate at (24–25,11). It opens only after **both** guard Rockets at (23,12) and (26,12) are beaten. Both are beaten now.
+- Giovanni is at (25,3) and the SILPH SCOPE at (25,2).
+- The elevator location is still unknown. Discover it when leaving and store it.
 
 ## Verified Celadon facts
 
@@ -259,6 +298,7 @@ print(result)
 **Mart 2F item clerk:**
 - Stand at (5,5), face UP, press A.
 - Prices: SUPER POTION ¥700 (2nd in the list), PARLYZ HEAL ¥200, AWAKENING ¥200.
+- Hypothesis: it also sells ANTIDOTE. Buy 2 if so.
 - To leave the shop: `DOWN×2` to QUIT, then `A`, then `B×2`.
 
 **Trees regrow** when the map reloads. Expect to CUT again.
@@ -277,7 +317,7 @@ print(result)
 3. Move to PARAS, then press `A, A`.
 4. Press `A×3` to clear the text.
 
-**Cursors:** START, party, bag, shop and move cursors remember their last position. Read the screen before pressing A.
+**Cursors:** START, party, bag, shop and move cursors remember their last position. The move cursor resets each battle. Read the screen before pressing A.
 
 ## Other verified locations
 
@@ -289,17 +329,17 @@ print(result)
 
 - **Memory format:** "verified: X; pressed Y; observed Z".
 - **What to store now, on calm turns:**
-  - the hideout entrance,
-  - B3F and B4F stairs,
-  - LIFT KEY obtained,
-  - the elevator location once found,
-  - the Giovanni result.
+  - B4F gate opens after both guard Rockets are beaten,
+  - Giovanni's result and team,
+  - SILPH SCOPE obtained,
+  - hideout exit route and elevator location,
+  - POTION count.
 - **Optional, on a calm turn and at most once:** save the planner code as a new skill.
   1. Call `process_skill add` with `id:"bfs_path"` and the `code` field.
   2. On the next turn, call `process_skill read bfs_path` and confirm the `code` field exists.
-  3. If it is missing, keep using run_code.
+  3. If it is missing, keep using `run_code`.
 - **When stuck:** after 3 identical failures, change the action.
-- Use `read_guide` only if there is no new story milestone by about step 4600.
+- Use `read_guide` only if there is no new story milestone by about step 4700.
 
 ---
 

@@ -8,7 +8,7 @@ Runs an entire multi-Pokemon trainer or rival battle end-to-end. It batches text
 
 ## Directive
 
-Finish the current trainer battle through all foe Pokemon, answering switch prompts with NO, verifying the move cursor, and return final HP/status.
+Win the current trainer battle efficiently, handle switch prompts and move-learn prompts, and return to the overworld.
 
 ## Returns when
 
@@ -16,13 +16,12 @@ Return when context is no longer 'battle': report win or loss, final party HP, i
 
 ## Instructions
 
-Run a full trainer battle from intro text to the return to the overworld, including multi-Pokemon trainers.
-
-LOOP until context is overworld:
-- Text box with no menu: press A (up to 3 per call), then re-read state.
-- 'Will you switch Pokemon?' prompt: the cursor defaults to YES. Press DOWN then A to choose NO, unless the active Pokemon is below 25% HP and a healthy teammate has a type advantage.
-- FIGHT menu: press A to open moves. Before confirming, read which move the cursor is on. The cursor remembers the last move used but can differ, so navigate UP/DOWN to the intended move explicitly. Prefer the highest-damage effective move. Use a weak move only when it will surely KO a low-HP foe.
-- After each foe faints, keep pressing A through EXP and level-up screens. Handle 'learn new move' prompts by keeping strong attacking moves.
-- If the active Pokemon is below 20% HP and the foe is not nearly fainted: use a potion via ITEM if one is available, otherwise switch to a healthy party member.
-- Track status. If the lead gets PAR/PSN, note it in the return so the orchestrator schedules healing.
-- Do not navigate the overworld.
+You run a full trainer battle from intro text to the return to the overworld.
+1) Advance intro text with A.
+2) At the battle menu: FIGHT, then select the best move. Prefer super-effective STAB with good accuracy, and track which slot the cursor remembers. If a move missed twice in a row against a full-HP foe, keep the same move unless an equally strong more-accurate option exists.
+3) When the trainer is 'about to use X' and the game offers a switch, decline (DOWN, A) unless the active Pokemon is below 25% HP or badly matched against X.
+4) Watch HP each turn. If the active Pokemon drops below 30% and the foe isn't nearly fainted, use a healing item from the battle ITEM menu or switch.
+5) Clear level-up and EXP text. If a 'learn new move' prompt appears, keep the strong attacking moves and only replace weak or redundant moves.
+6) After victory, press A until the context is overworld.
+7) Record in memory the trainer's position and that it is beaten.
+Batch text-advancing presses (A x3-6) to save steps.

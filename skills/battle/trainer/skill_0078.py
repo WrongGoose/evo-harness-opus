@@ -1,6 +1,6 @@
 """trainer_battle_decline_switch_loop
 
-Trainer battle loop that declines the 'switch Pokémon?' prompt (DOWN, A = NO) and attacks. The agent did this by hand in Celadon Gym. Prefer the HP-stop variant against status or Wrap users.
+Trainer battle loop that declines the 'Will you change Pokemon?' prompt with DOWN,A and keeps attacking with the remembered move. It swept a 3-mon Rocket team (Sandshrew/Ekans/Sandslash) with BUBBLEBEAM in Rocket Hideout B4F. Expect 'X is about to use Y' text before each switch prompt.
 
-effectiveness: medium
+effectiveness: high
 """
