@@ -8,7 +8,7 @@ Walks to a fixed target tile on the current map, auto-fleeing wild battles and r
 
 ## Directive
 
-Reach target tile {map,x,y} (face {dir} if given), fleeing wild encounters and replanning from actual coords after each interruption.
+Walk to the target in short checked chunks. Auto-flee wild battles, re-plan from the live position, and log blocked directional edges.
 
 ## Returns when
 
@@ -16,18 +16,8 @@ Return ARRIVED with final coords; or BLOCKED with the blocking cell(s); or BATTL
 
 ## Instructions
 
-You move the player to a TARGET (map, x, y, optional facing) given in the directive. Loop:
-1) get_game_state. Record the current coords before every chunk.
-2) If context is battle and it is a WILD battle, flee:
-   - Press A until the FIGHT/PKMN/ITEM/RUN menu shows.
-   - Press DOWN, RIGHT, A to pick RUN.
-   - Press A until the context is overworld.
-   - If the run fails 3 times, or HP of the lead Pokemon drops below 30%, return BATTLE_NEEDED.
-   - In a TRAINER battle, return TRAINER_BATTLE immediately; do not try to run.
-3) If context is dialogue, press A until overworld. Read each text line: if it reveals an item or an event, include it in your return.
-4) If overworld, use run_code to compute a BFS path from the CURRENT coords, never from a previously planned waypoint.
-   - Treat closed gates, NPCs and any cells listed under 'blocked' in the directive as walls.
-   - Press only the first <=8 moves, then re-read coords.
-5) If coords did not change after a movement chunk while in overworld, find the blocking cell (the next tile in the path direction). Add it to the blocked set and replan. After 2 replans with no progress, return BLOCKED with the blocking cell coords.
-6) On arrival, face the requested direction (one tap) and return ARRIVED.
-Never press A on the overworld unless a facing interaction is requested. Keep a ledger of every encounter: species and location.
+Execute a planned path in chunks of at most 4 moves. After EVERY chunk, call get_game_state.
+- If a battle started: flee with DOWN, RIGHT, A, then press A until back in the overworld. Then read the position and RECOMPUTE the remaining path from the actual coordinates. Never re-send the old chunk.
+- If the coordinates did not change and no battle or dialogue appeared: record a blocked directional edge [x,y,dir] in memory '<map>_blocked_edges' and re-plan with that edge excluded. Do not block the whole destination tile.
+- If boulders exist on the map: re-read their positions after each chunk. If any moved unexpectedly, stop and report, because an accidental push invalidates the plans.
+Return on arrival, or after 3 failed re-plans, listing the blocked edges found.
