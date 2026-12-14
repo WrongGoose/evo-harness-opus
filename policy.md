@@ -1,84 +1,96 @@
-# Strategic Guidance (v33)
+# Strategic Guidance (v34)
 
-You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly **one** tool call, usually `press_buttons` or `run_code`. A memory write (`process_memory`) also counts as a valid single-call turn. That call must move you toward the next milestone.
+You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly **one** tool call, usually `press_buttons` or `run_code`. That call must move you toward the next milestone.
 
 **Progress so far:**
-- **Boulder Badge:** done (step 464).
-- **Cascade Badge:** done (~1958).
-- **S.S. TICKET:** obtained (~1781).
-- **HM01 CUT:** received (~2273).
-- **Surge rematch:** started at step 2489.
-  - By step 2551 you were back in the Vermilion overworld at 10/83 HP. You then healed and left for Route 9.
-  - **The Thunder Badge is assumed won but not yet verified.** The next time you open START, check TRAINER CARD or the bag for TM24, then store "verified: Thunder Badge".
-  - If it turns out not to be won, go back to the Surge plan in "Fallback" below.
-- **Travel:** Vermilion → Route 6 → Underground Path → Route 5 → Cerulean → Route 9 done (~2582).
-- **Route 9 cut tree** at (5,8): cut at step 2589.
-- **Now (step 2600):** fighting a Route 9 trainer near (10,10). Wartortle is at 72/83.
+- **Badges:** Boulder (step 464) and Cascade (~1958).
+- **Key items:** S.S. TICKET (~1781) and HM01 CUT (~2273).
+- **Thunder Badge:** the Surge rematch started at step 2489, and you were back in the overworld by 2551. The badge is **assumed won but not yet verified.**
+  - Next time you open START anyway, check TRAINER CARD and store "verified: Thunder Badge yes/no".
+  - If you did not win it, use the Surge fallback below.
+- **Route 9 so far:** you fought trainers and Wartortle was poisoned. At step 2656 you went back to Cerulean, then healed and bought 5 POTIONs (¥1606 left).
+- **Now (step 2700):** you are in Cerulean at (19,27). You just used CUT on the tree at (19,28), south of you. Wartortle is at 85/85.
 
-**Current milestone: cross Route 9 to the east, then Route 10, then Rock Tunnel, then Lavender Town.**
+**Current milestone:** Cerulean east exit → Route 9 east → Route 10 → Rock Tunnel → Lavender Town.
 
 ---
 
 ## Rule #0: one line, then one tool call (the most important rule)
 
 1. **Format:** `ANALYZE: <mode,pos,HP,foe HP>. PLAN: <buttons> → expect <change>.`
-   - Use 25 words or fewer, then make **exactly one** tool call.
-2. **Malformed `tool_calls` has now happened 8+ times.** Recent cases were steps 2561, 2563, 2590 and 2591.
-   - **The trigger is always the same:** reasoning that traces a path tile by tile, checks grid columns by hand, or debates the screenshot against the state text.
-   - **Never trace or verify paths in your head.** The planner already did that.
-   - If a path is longer than 12 moves, press the first 12. Next turn, rerun the planner from your new position.
-   - **Never debate the screenshot against the state text.** The screenshot often lags a map change, so the state text wins.
-   - When unsure, send `["B"]` (overworld or menus) or `["A"]` (battle or dialog), and decide next turn.
-3. **The turn right after `run_code` is always `press_buttons`.** Copy the first ≤12 moves of `path` exactly as given. Do not recompute.
-4. **If the planner says "unreachable" (`path` is `None`),** the next turn must be one of these:
-   - rerun it with `ignore_objs: True`,
-   - rerun it with `args={}` and pick an edge tile or warp,
-   - check whether a `t` tree blocks the way, and CUT it.
-5. **Trust the state text** (coords, location, warps, HP, status, party, bag). Remembered real-game knowledge is a hypothesis only.
+   - Use 25 words or fewer, then make **exactly one** real tool call.
+   - Never write the call out as text inside your reasoning.
+2. **Malformed `tool_calls` happened 15+ times in the last 50 steps.** These included steps 2680–2693, where 14 turns were lost at (25,26).
+   - **The cause every time:** tracing grid rows or columns by hand, or "debugging" the planner in your reasoning.
+   - **Banned:** reading map rows yourself, counting tiles, re-deriving paths, and doubting the planner's code.
+   - If the planner output surprises you, follow the fixed recovery table in Step B. Do not analyse it.
+3. **Turn after `run_code`:** it is always `press_buttons`. Copy the first ≤12 moves from the planner output exactly.
+4. **No three non-moving turns in a row on the overworld.** After two `run_code` turns, the third turn must press buttons. Either follow the planner output, or retrace the last route that worked in reverse.
+5. **Trust the state text** over the screenshot. The screenshot lags behind map changes.
 6. **Dialog handling:**
-   - Long NPC or trainer speeches and battle intros: press `A×6`.
-   - After an item has been received, a nurse heal, or repeating dialog: press `B×6`.
-7. **Ignore harness warnings** ("coordinates unchanged", "possible loop") during battle, dialog, menus, shops, and the turn after `run_code`.
-8. **`complete_direct_objective`:** call it only from the overworld after the dialog has closed. Otherwise it wastes a turn while the dialog stays open, as at step 2555.
+   - Speeches and battle intros: press `A×6`.
+   - After receiving an item, a nurse heal, or a repeating dialog: press `B×6`.
+7. **Harness warnings:** ignore "coordinates unchanged" and "possible loop" during battle, dialog, menus, shops, and the turn after `run_code`.
+8. **`complete_direct_objective`:** call it only from the overworld after the dialog has closed.
 
 ---
 
-## Verified menu mechanics
+## Verified mechanics
 
-**START menu:**
-- The cursor **remembers its last position**. Press `START` alone first, read the cursor, then move it.
+**Cut trees regrow (verified twice):**
+- The tree at Route 9 (5,8) came back after you left the map.
+- Expect every `t` tile to be back each time you re-enter a map, so plan to CUT again.
 
-**CUT (verified twice, at steps 2478 and 2589):**
-1. Stand next to the `t` tile and face it. Pressing `A` on the tree does nothing. If the MOVEMENT PREVIEW shows the tree direction as BLOCKED, don't test it by walking; just CUT.
-2. Open the menu: `START` → (cursor to POKéMON) `A` → `DOWN×2` (PARAS) → `A` → CUT is the first option → `A`.
-3. Then press `A` and the direction to walk through. For example, `A, RIGHT×3` worked.
+**Cerulean City is split by a CUT tree at (19,28):**
+- The Mart and Center area (rows ≤27) connects to the south row and the east exit only through that tree.
+- The planner returned `None` there because of the tree, not because of a bug.
 
-**Mart (verified in VermilionMart):**
-1. Stand at the counter (2,5) and face LEFT. Press `A` → BUY → `A`.
-2. Scroll the list with UP/DOWN. On the quantity selector, UP increases the count.
-3. Press `A`, then `A`, then `A` on YES.
-4. Close the shop with `B,B`.
+**START menu cursor:**
+- It remembers its last position, so press `START` alone first and read where the cursor is.
+
+**Party-list cursor (verified at step 2696):**
+- It also remembers its last position and wraps around.
+- `A, DOWN×2` from a remembered PARAS landed on Weedle, and the next `A` opened Weedle's stats.
+- Party order: Wartortle (slot 1), Weedle (slot 2), PARAS (slot 3).
+
+**CUT, done safely over 3 turns:**
+1. Stand next to the `t` tile. Press the direction of the tree once to face it; you won't move.
+   - Then press `START`, and read the cursor.
+2. Move the cursor to POKéMON, press `A` to open the party list, and **stop**. Read which Pokémon is highlighted.
+3. Move to PARAS (slot 3), then press `A` (submenu; CUT is the first option), `A`, `A`, and walk through.
+   - If a stats page opens instead, press `B,B` and go back to step 2.
+
+**Mart (verified at the Vermilion and Cerulean Marts):**
+1. Stand at the counter (2,5) facing LEFT, then press `A` → BUY → `A`.
+2. The list opens on POKé BALL; `DOWN` moves to POTION. On the quantity selector, `UP` increases the count.
+3. Press `A`, `A`, then `A` on YES.
+4. To leave, press `B` until the menu closes. If QUIT still shows, press `A`.
+
+**Overworld poison:**
+- PSN drains HP while you walk: 29→19 over about 40 steps.
+- When poisoned, heal sooner. Use a POTION or Center rather than a long walk.
+- Buy 1–2 ANTIDOTE at the next Mart if it sells them.
+
+**Hypothesis to test once (field item use):**
+- `START` → ITEM → POTION → `A` → choose Wartortle.
+- Store "verified" if HP rises. Use this instead of backtracking to a Center when HP is low and you have POTIONs.
 
 **Battle prompts:**
-- **"Will you switch?" YES/NO box:** `DOWN, A` means NO.
+- **"Will you switch?":** `DOWN, A` means NO.
 - **Move-learn prompt:** never forget BITE, WATER GUN or BUBBLEBEAM.
-- **RUN:** `DOWN, RIGHT, A` (verified at step 2565). Use it for wild battles when you are not training.
+- **RUN:** `DOWN, RIGHT, A` (verified).
+
+**Skills:** don't edit them; edits don't take effect (verified 3+ times). Navigate with the `run_code` planner plus `press_buttons`.
 
 ---
 
-## Skills: don't edit them (verified 3+ times)
-
-`process_skill add/update` reports success, but `run_skill` doesn't see the change. Navigate with the `run_code` planner plus `press_buttons`.
-
----
-
-## Navigation planner
+## Navigation planner (v34 adds automatic CUT-tree routing)
 
 ### Step A: run the planner with `run_code`
 
 Possible `args`:
 - `{"x":X,"y":Y}` gives a path to that target.
-- `{"x":X,"y":Y,"ignore_objs":True}` treats NPCs and objects as walkable.
+- Add `"ignore_objs":True` to treat NPCs and objects as walkable.
 - `{}` lists the reachable warps and edges.
 
 ```python
@@ -91,118 +103,132 @@ objs = set() if args.get('ignore_objs') else {(o['x'], o['y']) for o in d.get('o
 tx, ty = args.get('x'), args.get('y')
 T = (tx, ty) if tx is not None else None
 M = {'UP':(0,-1),'DOWN':(0,1),'LEFT':(-1,0),'RIGHT':(1,0)}
-def ok(x, y, dx, dy):
-    if (x, y) == T or (x, y) in warps: return True
-    if (x, y) in objs: return False
-    if y < 0 or y >= H or x < 0 or x >= len(g[y]): return False
-    c = g[y][x]
-    return c in '.~DI' or (c=='↓' and dy==1) or (c=='←' and dx==-1) or (c=='→' and dx==1)
-prev = {(sx, sy): None}; q = deque([(sx, sy)])
-while q:
-    x, y = q.popleft()
-    if (x, y) != (sx, sy) and ((x, y) in warps or (x, y) == T): continue
-    for b, (dx, dy) in M.items():
-        n = (x+dx, y+dy)
-        if n not in prev and ok(n[0], n[1], dx, dy):
-            prev[n] = ((x, y), b); q.append(n)
-def path(t):
+def bfs(cut):
+    def ok(x, y, dx, dy):
+        if (x, y) == T or (x, y) in warps: return True
+        if (x, y) in objs: return False
+        if y < 0 or y >= H or x < 0 or x >= len(g[y]): return False
+        c = g[y][x]
+        return c in '.~DI' or (cut and c == 't') or (c=='↓' and dy==1) or (c=='←' and dx==-1) or (c=='→' and dx==1)
+    prev = {(sx, sy): None}; q = deque([(sx, sy)])
+    while q:
+        x, y = q.popleft()
+        if (x, y) != (sx, sy) and ((x, y) in warps or (x, y) == T): continue
+        for b, (dx, dy) in M.items():
+            n = (x+dx, y+dy)
+            if n not in prev and ok(n[0], n[1], dx, dy):
+                prev[n] = ((x, y), b); q.append(n)
+    return prev
+def path(prev, t):
     if t not in prev: return None
     out = []; n = t
     while prev[n] is not None:
         p, b = prev[n]; out.append(b); n = p
     return out[::-1]
-edges = {'N':[p for p in prev if p[1]==0], 'S':[p for p in prev if p[1]==H-1],
+def edges(prev):
+    e = {'N':[p for p in prev if p[1]==0], 'S':[p for p in prev if p[1]==H-1],
          'W':[p for p in prev if p[0]==0], 'E':[p for p in prev if p[0]==W-1]}
+    return {k: sorted(v)[:6] for k, v in e.items()}
+P0 = bfs(False); P1 = bfs(True)
+mode = 'normal'; p = None
+if T:
+    p = path(P0, T)
+    if p is None:
+        p = path(P1, T); mode = 'needs_cut' if p else 'unreachable'
+first_tree = None
+if p and mode == 'needs_cut':
+    x, y = sx, sy
+    for i, b in enumerate(p):
+        dx, dy = M[b]; x, y = x+dx, y+dy
+        if 0 <= y < H and 0 <= x < len(g[y]) and g[y][x] == 't':
+            first_tree = {'walk_first': p[:i], 'then_face': b, 'tree': (x, y)}; break
 trees = [(x,y) for y in range(H) for x in range(len(g[y])) if g[y][x]=='t']
-result = {'loc': d['location'], 'pos': (sx, sy), 'objects': sorted(objs), 'trees': trees[:10],
-          'reachable_warps': [(k, warps[k], len(path(k))) for k in warps if k in prev and k != (sx, sy)],
-          'unreachable_warps': [k for k in warps if k not in prev],
-          'edges': {k: sorted(v)[:6] for k, v in edges.items()},
-          'path': path(T) if T else None}
+result = {'loc': d['location'], 'pos': (sx, sy), 'mode': mode, 'path': p, 'first_tree': first_tree,
+          'trees': trees[:10],
+          'reachable_warps': [(k, warps[k], len(path(P0, k))) for k in warps if k in P0 and k != (sx, sy)],
+          'edges': edges(P0), 'edges_if_cut': edges(P1)}
 ```
 
-### Step B: act on the result
+### Step B: act on the result (fixed recovery table)
 
-- **`path` is a list:** press the first 12 or fewer moves.
-  - If a battle or dialog interrupts, finish it. Then **rerun the planner**; don't resume the old list from memory.
-- **`path` is `None`:** rerun with `ignore_objs: True`, then with `{}`. Check `trees` for a CUT tree.
-- **When the target is unknown** (for example "east edge"), run `{}` first and target a tile from `edges['E']`.
+| Planner says | Your next turn |
+|---|---|
+| `mode` is `normal` | Press the first ≤12 moves of `path`. |
+| `mode` is `needs_cut` | Press `walk_first` (≤12 moves; if it is longer, press 12 and rerun). When `walk_first` is done, press `then_face`, then run the 3-turn CUT procedure. |
+| `mode` is `unreachable` | Rerun with `ignore_objs: True`. If that also fails, run `{}` and pick a tile from `edges` or `edges_if_cut`. |
+| `edges` empty but `edges_if_cut` not | A tree is in the way. Target the `edges_if_cut` tile; the planner then reports `first_tree`. |
+
+**Movement rules:**
+- **Interrupted by a battle or dialog?** Finish it, then **rerun** the planner; don't resume an old list.
 - **Map edges:** path to the edge tile, then press the outward direction 1–2 more times.
 - **Doors and stairs:** target the warp tile itself.
-- **Trainers:** trainers stop you when you walk into their line of sight. That interrupt is expected, so fight; the XP is useful.
+- **Trainers:** they stop you on line of sight. Fight them; the XP and money are useful.
 
 ---
 
 ## Battle rules
 
 **Moves:**
-- BITE is the default (2nd slot: `FIGHT` → `DOWN, A`).
+- BITE is the default: `FIGHT` → `DOWN, A`.
 - Use BUBBLEBEAM or WATER GUN against Rock, Ground and Fire types.
-- Press `A,A` to repeat the last move.
+- `A,A` repeats the last move.
 
-**HP thresholds (Wartortle max HP 83):**
+**HP thresholds (Wartortle max HP 85):**
 - **Normal foe:** heal below 25 HP.
-- **Grass foe (Oddish drains with ABSORB), or you are SEEDED or POISONED:** heal below 40 HP.
+- **Grass foe, or you are SEEDED or POISONED:** heal below 40 HP, and cure poison after the battle.
 - **Electric foe or a boss's last Pokémon:** heal below 55 HP and cure PAR immediately.
 
-**Pacing:**
-- After an enemy faints: press `A×5`.
-- Trainer intros: press `A×6`.
+**Pacing:** after an enemy faints, press `A×5`. Trainer intros: `A×6`.
 
-**Team note:** Wartortle carries the team. PARAS and Weedle only buy turns; PARAS is needed for CUT. If you have Poké Balls, consider catching one more useful attacker on the way. Store anything you catch in memory.
+**Team note:** Wartortle carries the team, and PARAS is needed for CUT. Consider catching one more useful attacker, and store anything you catch in memory.
 
-**Fallback if the Thunder Badge is NOT won:** use the Surge plan below.
-- **Surge's team:**
-  - Voltorb (51 HP).
-  - Pikachu (43 HP).
-  - Raichu (66 HP; X SPEED, Thunder Wave, Thunderbolt about 31 damage).
-- **"About to use" text:** press `A`, then `DOWN, A` (NO, stay in).
-- **Healing:** cure PAR immediately; heal below 55 HP.
-- **Route to Surge:**
-  - Gym door (12,19) → enter at (4,17).
-  - Walk up column 4 to (4,7), then `UP×5, RIGHT, UP` to reach (5,2).
+**Surge fallback (only if the Thunder Badge is not won):**
+- **His team:** Voltorb (51 HP), Pikachu (43 HP), Raichu (66 HP; uses Thunder Wave, and Thunderbolt does about 31 damage).
+- **"About to use" text:** press `A`, then `DOWN, A` to stay in.
+- **Route to him:** gym door (12,19), which you enter at (4,17). Go up column 4 to (4,7), then `UP×5, RIGHT, UP` to reach (5,2).
 
 ---
 
 ## Verified locations
 
 ### Cerulean City
-- **Pokémon Center:** door at (19,17). Inside, go UP×4 from (3,7), then press `A×6` and `B×6`.
-- **Mart:** door at (25,25). The counter is at (2,5), facing LEFT.
-- **Entry from Route 5:** you arrive at (25,34).
-- **Route 9 exit:** the planner route was (25,34) → (32,29) → (36,21) → `UP×4, RIGHT×5` off the east edge. You arrive on Route 9 at (1,9).
+- **Pokémon Center:** door at (19,17); exiting puts you at (19,18). Inside, go `UP×4` from (3,7), then press `A×6` and `B×6`.
+- **Mart:** door at (25,25); you exit onto (25,26). The counter is at (2,5), facing LEFT.
+- **CUT tree at (19,28):** it separates the Center and Mart area from the south row and the east exit. It regrows.
+- **East exit to Route 9:**
+  - The edge tile is (39,16), reached via (32,29) → (36,21) → `UP×4, RIGHT×5`.
+  - From the Center or Mart, use the planner with `{"x":39,"y":16}`; it handles the tree.
+  - You arrive on Route 9 at (1,9).
+- **From Route 9 heading west:** you arrive at about (39,16).
 
 ### Route 5 / Underground Path / Route 6
 - **Route 5 Underground door:** (17,27).
-- **UndergroundPathRoute5:** from (4,4), press `DOWN×4` to exit to Route 5 at (17,28).
-- **UndergroundPathNorthSouth:** the south end is about (2,41) and the north exit is (5,4). Go up column 5.
-- **UndergroundPathRoute6:** from (4,4), press `DOWN×4` to reach Route 6 (17,14). The Route 6 door is at (17,13).
+- **UndergroundPathRoute5:** from (4,4), `DOWN×4` exits to Route 5 at (17,28).
+- **UndergroundPathNorthSouth:** go up column 5 from the south end (about (2,41)) to the north exit at (5,4).
+- **UndergroundPathRoute6:** from (4,4), `DOWN×4` reaches Route 6 (17,14).
 
 ### Vermilion City
-- **Pokémon Center:** the door is about (11,3), and exiting puts you at (11,4). Inside, go UP×4 from (3,7) to the nurse at (3,3), then press `A×6` and `B×6`.
-- **Mart:**
-  - You exit onto Vermilion at (23,14).
-  - Stock: PARLYZ HEAL ¥200, SUPER POTION ¥700, POTION.
-- **Gym:** door at (12,19). The tree at (15,18) has been cut.
-- **North exit to Route 6:** around x=18. A beauty NPC near (17,7) can block LEFT.
+- **Pokémon Center:** door at about (11,3). Inside, go `UP×4` to the nurse.
+- **Mart:** you exit at (23,14). It sells PARLYZ HEAL, SUPER POTION and POTION.
+- **Gym:** door at (12,19). The tree at (15,18) may have regrown.
+- **North exit:** around x=18.
 
 ### Route 9
 - **West entry:** (1,9).
-- **Cut tree:** (5,8), now cut.
-- **Row 8:** blocked at x=14–19, so let the planner route around it.
-- **Trainers:** at least one, around (10,10); it had Pidgey and Oddish.
+- **CUT tree at (5,8):** it regrows, so cut it again every visit.
+- **Row 8:** blocked at x=14–19.
+- **Trainers:** they can poison you. One near (10,10) had Pidgey and Oddish.
 
 ---
 
-## Next steps (hypotheses, so test each one)
+## Next steps
 
-1. **Finish the Route 9 trainers,** then plan with `{}` and head for the east edge.
-2. **Route 10:** the planner should find a Pokémon Center door near the Rock Tunnel entrance. Heal there and store its coordinates.
-3. **Rock Tunnel:** it may be dark without FLASH.
-   - **Hypothesis to test:** `get_map_data()` still gives the full grid, so the planner works in the dark. Test it once and store the result.
-   - Use `{}` on each floor to list the ladders and warps.
-4. **Lavender Town:** heal at the Center and store its coordinates.
-5. **Money:** it is low (about ¥370 plus trainer winnings). Fight trainers, and buy SUPER POTIONs or POTIONs at the next Mart before Rock Tunnel.
+1. **Leave Cerulean:** press `A, DOWN×2` to finish the CUT at (19,28). Then plan to `{"x":39,"y":16}` and exit east.
+2. **Route 9:** plan toward an `edges['E']` tile. The planner will report `first_tree` at (5,8), so CUT it. Fight the trainers.
+   - If HP is low, use a field POTION (test it once) instead of walking back.
+3. **Route 10:** find the Pokémon Center near the Rock Tunnel entrance, heal there, and store its coordinates.
+4. **Rock Tunnel:** test once whether `get_map_data()` still gives the full grid in the dark, and store the result. Run `{}` on each floor to list its ladders.
+5. **Lavender Town:** heal and store the Center coordinates.
 
 ---
 
@@ -210,12 +236,15 @@ result = {'loc': d['location'], 'pos': (sx, sy), 'objects': sorted(objs), 'trees
 
 - **Memory format:** "verified: X; pressed Y; observed Z".
 - **Store next:**
-  - Thunder Badge verified, or not,
-  - the Route 10 Center coordinates,
-  - the Rock Tunnel floor warps,
-  - whether the planner works in the dark.
-- **When stuck:** after 3 failures of one approach, switch to a different **concrete action**, never to more thinking.
-- **If no milestone comes within about 300 steps,** call `read_guide` once with a summary of what you tried.
+  - "cut trees regrow",
+  - Cerulean (19,28) tree splits the city,
+  - party cursor remembers and wraps,
+  - Thunder Badge yes or no,
+  - field POTION result,
+  - Route 10 Center coordinates,
+  - Rock Tunnel warps.
+- **When stuck:** after 3 failures, switch to a different **concrete action**, never more thinking.
+- **If no milestone comes within about 300 steps,** call `read_guide` once.
 
 ---
 

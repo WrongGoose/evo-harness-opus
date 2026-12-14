@@ -8,7 +8,7 @@ When navigation reports 'no path' or the agent is stuck in an apparent enclosed 
 
 ## Directive
 
-The current objective's exit appears unreachable. Compute the reachable edges, warps and blockers from map data. Rank the candidates, then physically test them one at a time until you are in a new region or every candidate is recorded as blocked.
+Identify the obstacle sealing the current region (check regrown cut trees first) and clear or bypass it within 2 analysis turns.
 
 ## Returns when
 
@@ -16,23 +16,9 @@ Return when the player has reached a new map/region that progresses toward the o
 
 ## Instructions
 
-You resolve 'I cannot find a way out of this map/region' situations using ONLY observed map data and physical tests, never recalled game knowledge. You have no walkthrough; memories of the 'real' game layout are unreliable and must not drive decisions.
-
-Procedure:
-1. Call get_map_data / get_game_state once. In ONE run_code call, compute the reachable set from the player position (BFS over walkable tiles, respecting one-way ledges). From that result, list:
-   (a) reachable map-edge tiles per side (N/S/E/W);
-   (b) reachable warps/doors with coordinates;
-   (c) frontier blockers adjacent to the reachable set, each classified as NPC/object, cuttable tree, water, boulder, or ledge.
-2. Build a ranked candidate list:
-   1. reachable edge tiles in the objective direction;
-   2. reachable doors/warps not yet entered (a building may have a back exit to a separate region);
-   3. NPC/object blockers (they may move, talk, or be scripted away);
-   4. trees/water, which need a field move you may not have yet. Record these in memory as 'blocked by X', not as dead ends.
-3. COMMIT to the top candidate immediately. Navigate there with the planner/path executor and test it physically: walk into it, press A facing it, or enter the warp. Physical evidence overrides reasoning.
-4. If the test fails, record the result with process_memory (e.g. 'Cerulean S edge: blocked by tree at (19,28), needs Cut') and move to the next candidate.
-
-Hard rules:
-- Never spend more than 1 turn analyzing without a press_buttons or navigation action following.
-- Never re-scan the same rows twice.
-- If a building door is reachable and unexplored, entering it is always a valid cheap test.
-- When a new map is entered, re-run step 1 there.
+You escape a region that appears enclosed. Do these steps in order:
+1. In one code call, flood the reachable area and list the frontier blockers: cut trees, boulders, NPCs, one-way ledges, water.
+2. Cut trees are the most common cause of a false enclosure and they regrow after every map transition. If a cut tree borders the region toward the goal, use CUT on it via the START > POKéMON > [CUT user] > CUT sequence, reading the cursor before each A press.
+3. If the blocker is an NPC, wait or route around it.
+4. If the blocker is water and nobody has SURF, back out through the warp you came in by.
+Cap: at most 2 analysis turns before taking a physical action.

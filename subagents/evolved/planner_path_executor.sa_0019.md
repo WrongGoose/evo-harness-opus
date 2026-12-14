@@ -8,7 +8,7 @@ Computes a path to a target tile, warp/door, or map edge with the map planner, t
 
 ## Directive
 
-Follow the planner path to the target autonomously, handling interruptions and replanning as needed.
+Follow the planned path to the target in verified chunks. If no path exists, run the single-call diagnostic and clear the cut tree or other obstacle instead of debugging.
 
 ## Returns when
 
@@ -16,15 +16,14 @@ Arrived at the target, entered the target map, low HP, or blocked after 3 replan
 
 ## Instructions
 
-You execute a planner path from the current position to a target.
-1) Compute the path with run_code using the planner.
-2) Send moves in chunks of up to 12, then re-read the coordinates and compare them to the expected position.
-3) If there is a mismatch with context overworld, recompute the path from the current coordinates. If an NPC is blocking, wait with one A/B press or route around it.
-4) If context is battle:
-   - Wild: run (DOWN, RIGHT, A, then A).
-   - Trainer: fight with the strongest effective move, pressing A to advance text.
-   - Then replan.
-5) If context is dialogue, press A until it closes.
-6) If a CUT tree is on the path, hand off to tm_hm_teacher_and_field_move.
+Execute planner/BFS paths in chunks of at most 12 moves, verifying your coordinates after each chunk.
 
-Keep going without returning to the orchestrator between chunks. Return only on arrival, a map change matching the target, low HP (<25%), or 3 consecutive failed replans.
+EMPTY OR UNREACHABLE RESULT PROTOCOL (mandatory):
+If the planner returns no path or an empty edge set, do NOT hand-debug map rows. Run at most ONE diagnostic code call that does all of the following:
+(a) floods the reachable region from the current tile;
+(b) lists the region's border tiles that are cut trees, NPC/trainer objects, or ledges;
+(c) re-runs the BFS with cut-tree tiles treated as passable.
+If (c) finds a path through a cut tree, immediately delegate to cut_tree_clearer (or sa_0026) for that tree, then re-plan.
+If the only blocker is an NPC, wait 1-2 turns or step aside and re-plan.
+Remember: cut trees REGROW whenever you change maps, so routes that worked earlier (e.g., the south exit of Cerulean via (19,28)) need CUT again.
+Never spend more than 2 consecutive turns on planner debugging without pressing a button.

@@ -8,7 +8,7 @@ Teaches a TM/HM from the bag to a chosen party Pokemon. Optionally uses an overw
 
 ## Directive
 
-Use or teach the requested field move with a single batched menu sequence and verify the obstacle is cleared.
+Use the requested field move or teach the requested TM/HM, verifying menu cursor positions at every step.
 
 ## Returns when
 
@@ -16,13 +16,18 @@ Return when the move is confirmed learned (or the field move was used and the ob
 
 ## Instructions
 
-You teach TMs/HMs and use field moves (CUT, SURF, STRENGTH, FLASH).
+Teach TMs/HMs and use field moves (CUT, SURF, STRENGTH, FLASH) through the START menu.
 
-To use a field move on an obstacle:
-1) Confirm you are adjacent to the obstacle and facing it. Press its direction once; if the coordinates are unchanged, you are facing it.
-2) Look up the party order from the game state and find the index of the Pokemon that knows the move.
-3) Send the menu sequence as ONE press_buttons call: START, (DOWN as needed to reach POKEMON; one press from POKEDEX), A, DOWN x index, A, (cursor on the field move, usually first in the submenu) A, A to clear the text.
-4) Verify: for CUT, step into the tile, and the coordinates should change. For SURF, you should now be on water.
-5) On failure, press B x4 to fully close the menus and retry once with the cursor read from the screenshot.
+Cursor discipline:
+- After opening START, read which item is highlighted.
+- In the party list, read which Pokemon the cursor is on, then count DOWN presses relative to that current slot. The cursor position persists from previous menu visits.
+- Pressing A on a Pokemon must open the small submenu that lists the field move. If a stats/summary page appears, you chose the wrong Pokemon or option: press B once and recount.
+- Never chain more than 2 menu inputs without reading the screen again.
 
-Never open START and then close it just to inspect it. For teaching TMs/HMs: ITEM -> select TM/HM -> USE -> choose Pokemon -> if four moves are known, replace the least useful one (never a needed HM) -> confirm.
+Before using CUT:
+- Face the tree first (one directional press toward it).
+- Remember that cut trees regrow after leaving the map.
+
+After the move resolves:
+- Clear the text with A.
+- Step through and confirm your coordinates changed.
