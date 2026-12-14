@@ -1,4 +1,4 @@
-# Strategic Guidance (v59)
+# Strategic Guidance (v60)
 
 You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly **one** tool call, and that call must move you toward the next milestone.
 
@@ -10,116 +10,136 @@ You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly *
   - Pokémon Tower.
   - POKé FLUTE received.
   - Route 12 Snorlax cleared.
-  - Routes 13 to 15 crossed.
   - Koga beaten.
   - Safari Zone done.
-  - **HM03 SURF** received from the Safari Secret House guru.
-  - **HM04 STRENGTH** received from the Warden for the GOLD TEETH (step ~5161).
+  - HM03 SURF and HM04 STRENGTH received.
+  - Route 19 crossed.
+  - Route 20 Swimmer (Cloyster) beaten.
 - **Team:**
-  - BLASTOISE, about Lv44, **max HP 144**.
-  - Teaching HM03 gave the message "BLASTOISE knows SURF". **Its current move list is unverified.** Check it on the first calm turn (see FIRST THINGS 2).
+  - BLASTOISE, about Lv44, **max HP 144**, **SURF is in move slot 1** (verified in battle at steps 5253–5262).
   - Paras knows CUT.
+- **Current position (step 5300):** Surfing on **Route 20 at (44,8)**, west of the x=62 wall. HP 84/144.
+  - The west half of Route 20 was reached by this path:
+    1. Surf to (63,4).
+    2. Walk on land through (57,4) to (46,6).
+    3. Surf from (45,6) down the x=44 channel.
+  - Next: go south to rows 13–14, then **west** toward Cinnabar Island (west end of Route 20).
 - **Key items (verified):** S.S. TICKET, HM01, HM03, HM04, LIFT KEY, SILPH SCOPE, POKé FLUTE, SUPER POTIONs, HELIX FOSSIL, TOWN MAP.
-- **Bag order (verified):** The list goes … SILPH SCOPE … POKé FLUTE, then **HM03, HM04** near the end, then CANCEL.
-  - Fast way to reach the HMs: open ITEM, press `DOWN×15` in **one** call. The cursor stops at CANCEL.
-  - Then press `UP×2` for HM03, or `UP×1` for HM04.
+- **Bag:** the HMs are near the end. Open ITEM and press `DOWN×15`; the cursor stops at CANCEL. Then `UP×2` selects HM03 and `UP×1` selects HM04.
 
 ---
 
-## Lessons from steps 5151–5200
+## Lessons from steps 5251–5300
 
 1. **What worked. Keep doing these.**
-   - Trading the Warden for HM04.
-   - Checking badges on the TRAINER CARD.
-   - Writing one combined memory entry.
-   - Walking **manually down through ledges** on Route 19 after `nav_to` failed there.
-2. **The Warden dialog cost 16 turns** (steps 5153–5168) because you pressed only A×1 to A×4 per call. The fix is in the NPC dialog row of the Text batching table below.
-3. **Five malformed or empty calls** happened at steps 5176, 5179, 5180, 5189 and 5191. Each one came from long reasoning: bag-order theorising and route planning written as paragraphs. **Over 30 words of reasoning almost always produces a broken call.** Decide the route in one line and act.
-4. **`nav_to` cannot cross ledges** (`↓ ← →` tiles). It reported "no path from (8,0)" on Route 19. In Fuchsia it returned `log []` and dropped you in the pocket at (7,32).
-   - When ledges lie between you and the target, use `press_buttons` with up to 8 directions to hop the ledges.
-   - Then go back to `nav_to`.
-5. **Earlier lessons still apply:**
-   - The `nav_to` error `"'grid'"` means a wild battle interrupted the walk. Run away, then retry the same target.
-   - Safari RUN is `DOWN, RIGHT, A`.
+   - **SURF in battle:** it took Cloyster from 76 to 35, then to 0.
+   - **The field-SURF procedure:** at (46,6), face the water, then `START`, POKéMON, BLASTOISE, `A`, `A`. You got "got on BLASTOISE" and were moved onto the water.
+   - **RUN from wild Tentacool** with `A`, then `DOWN, RIGHT, A`, then `A`.
+   - **Short ANALYZE/PLAN lines followed by `LEFT×10`-style presses.** These made steady progress.
+2. **The biggest failure: 15 of 50 turns were wasted on map tracing.**
+   - It happened at steps 5260, 5269–5276, 5281–5283, 5285, 5286, 5289 and 5294.
+   - Each time you wrote paragraphs like "row 6 x=43 is a wall, x=44-45 are water…" and the call came out empty.
+   - You also debated Seafoam and Strength from memory, which also produced no action.
+   - **Reading the map tile by tile in your reasoning is BANNED.** Use the `run_code` route finder below. It does the tracing for you in one turn.
+3. **`nav_to` does not cross water.** On water, use the route finder plus `press_buttons`.
+4. **Confusion:** BLASTOISE can be confused, and "But it failed" or a self-hit just means you keep pressing `A, A, A`. That is normal. Keep attacking with SURF.
+
+---
+
+## Route finder (use instead of tracing)
+
+When the path is unclear, especially on water, spend **one** turn on this `run_code` call and change only `TX,TY`.
+
+```python
+TX,TY=30,13
+d=tools['get_map_data']();g=d['grid'];p=d['player']
+ok=set('.~DIW')
+from collections import deque
+s=(p['x'],p['y']);prev={s:None};q=deque([s])
+while q:
+    c=q.popleft()
+    if c==(TX,TY):break
+    for dx,dy,b in((1,0,'RIGHT'),(-1,0,'LEFT'),(0,1,'DOWN'),(0,-1,'UP')):
+        n=(c[0]+dx,c[1]+dy)
+        if 0<=n[1]<len(g) and 0<=n[0]<len(g[n[1]]) and n not in prev and g[n[1]][n[0]] in ok:
+            prev[n]=(c,b);q.append(n)
+path=[];c=(TX,TY)
+while prev.get(c):path.append(prev[c][1]);c=prev[c][0]
+print(path[::-1] if (TX,TY) in prev else 'NO PATH')
+```
+
+- **If it prints moves,** press them in chunks of up to 8 per `press_buttons` call. Check your coordinates after each chunk.
+- **If it prints `NO PATH`,** pick a target tile further west on the map edge and run it again.
+- **Water–land transitions:**
+  - Walking from water onto land happens on its own when you press toward the land.
+  - Going from land back onto water needs the field-SURF procedure.
+- **Optional, on a calm turn after reaching Cinnabar:** save this code as a skill `surf_route` (with `TX`/`TY` read from `args`). Then you can call it in one step.
 
 ---
 
 ## FIRST THINGS TO DO NOW
 
-1. **Finish the Route 19 trainer battle.** Use SURF if the state text shows it in the move list; otherwise use BUBBLEBEAM.
-   - Swimmers usually have water types. Against them, BITE or SKULL BASH are fine.
-   - Heal if HP is below 70.
-2. **Verify SURF.** Read BLASTOISE's moves in the state text or party data.
-   - If SURF is missing, open the bag (`DOWN×15`, then `UP×2`) and use HM03 on BLASTOISE.
-   - When it asks which move to forget, forget **SKULL BASH**.
-   - Store the result: "verified: BLASTOISE moves = …".
-3. **Surf south from Route 19.**
-   - Stand on a shore tile facing the water `W`.
-   - Press `START`, open POKéMON, choose BLASTOISE, then choose SURF from the field menu. Press `A` on each choice.
-   - Expect the player sprite to change and your position to move onto water.
-   - If there is no SURF option in the field menu, BLASTOISE does not know SURF. Go back to step 2.
-   - Store: "verified: surf procedure".
-4. **Head for Cinnabar Island.** This is a hypothesis: Route 19 goes south, then west along Route 20 to Cinnabar.
-   - Swimmer trainers are on the way. Heal between fights.
-   - If a part of the sea is blocked, test the other approach: Pallet Town south, then Route 21, then Cinnabar.
-5. **At Cinnabar:**
+1. **Heal if needed.** If HP is below 70, use a SUPER POTION out of battle before meeting more swimmers.
+2. **Write memory**, one call, its own turn:
+   - "verified: BLASTOISE SURF slot 1."
+   - "verified: field surf = face W, START, POKéMON, BLASTOISE, A, A."
+   - "verified: Route 20 east→west path: (63,4) land → (46,6) → surf x=44 south."
+3. **Surf south, then west along Route 20 toward Cinnabar.**
+   - Use the route finder with a target on the western part of the map.
+   - Press in chunks of 8.
+   - When the location changes to Cinnabar Island, store it in memory.
+   - Seafoam Islands is a side area; do not enter it unless you find the open sea is truly blocked.
+4. **At Cinnabar:**
    - Pokémon Center first.
-   - The Gym is probably locked. Hypothesis: the **SECRET KEY is in the Pokémon Mansion** (the burned building).
-   - Explore the Mansion floors, pick up items, and watch the bag for SECRET KEY.
-   - Blaine uses fire types, so BLASTOISE's water moves are ideal. Use SURF, or BUBBLEBEAM until SURF is confirmed.
-6. **Alternative or later route: Saffron City.**
-   - Hypothesis: the gate guards want a drink. A drink may come from the Celadon Mart rooftop vending machine.
-   - Silph Co. is then likely to need a CARD KEY, and Sabrina is a psychic type.
-7. **STRENGTH:** not needed yet. It probably moves boulders, which matters later in Seafoam and Victory Road.
-   - Teach it later to a spare Pokémon, not to BLASTOISE.
-
----
-
-## Navigation
-
-- **Primary tool: `run_skill nav_to {"x":X,"y":Y}`.** **`nav` and `nav2` DO NOT EXIST.**
-
-| Result | Meaning / next action |
-|---|---|
-| `log ["arrived"]` | Done. On an edge or door tile, press that direction 1–2 times. |
-| `error "'grid'"` | A wild battle started. Run, then **retry the same target**. |
-| `"no path"` with ledges between you and the target | Hop the ledges with `press_buttons` (≤8 directions), then use `nav_to`. |
-| `"no path"`, `log []`, or bouncing between two tiles | **No-path protocol** (below). Never repeat the same target. |
-| `"stuck"` with dialog | A trainer spotted you. Battle, then re-run. |
-| `"stuck"` with no dialog | Pick a different row or column 3–6 tiles away. |
-| Location changed | Store the connection in memory. |
-
-**No-path protocol.** Decide in one line, with no tracing, then act:
-1. Check for ledges or water first. Use manual presses for ledges and SURF for water.
-2. Go back out the warp or edge you came in by. Then re-enter through a **different** door or edge.
-3. Or try one intermediate tile in the opposite corner of the map.
-4. After 2 failures, `read_guide` is acceptable if it is open.
-
-**On water,** `nav_to` may not path across `W` tiles. Use `press_buttons` with up to 8 directions per call, and check your coordinates after each call.
-
-**Talking to an NPC:** stand on the adjacent tile, face the NPC, press `A`. Then follow the Text batching rules.
-
-Ignore the "same location" and "coordinates unchanged" warnings during battles, dialog and menus.
+   - The Gym is probably locked. Hypothesis: the **SECRET KEY is in the Pokémon Mansion**. Explore it and watch the bag.
+   - Blaine uses fire types: use SURF.
+5. **Later: Saffron City.**
+   - Hypothesis: the gate guards want a drink, maybe from the Celadon rooftop vending machine.
+   - Silph Co. then likely needs a CARD KEY.
+   - Sabrina is a psychic type.
+6. **STRENGTH:** teach it later to a spare Pokémon, not to BLASTOISE.
 
 ---
 
 ## Rule #0: one line, then one tool call
 
-1. **Format:** `ANALYZE: <mode,pos,HP,foe HP>. PLAN: <buttons or args> → expect <change>.` Then make exactly **one** well-formed call, with a non-empty `buttons` array or `args`.
+1. **Format:** `ANALYZE: <mode,pos,HP,foe HP>. PLAN: <buttons or args> → expect <change>.` Then make exactly **one** well-formed call, with a non-empty `buttons` array, `args` or `code`.
 2. **Banned:**
    - Reasoning over 30 words.
-   - Map tracing.
-   - Theorising about bag order or routes in prose.
+   - **Listing tiles or rows.**
+   - Recalling the game from memory in prose.
+   - Weighing routes in paragraphs.
    - An empty or malformed call, or parallel calls.
    - Text after the call.
-   - Calling a skill id that returned "not found".
-3. **Defaults when unsure:**
+3. **If you catch yourself reading coordinates of walls, stop.** Call the route finder instead.
+4. **Defaults when unsure:**
    - Battle, dialog or transition screen: `["A","A","A"]`.
-   - Overworld: `nav_to`.
+   - Overworld on land: `nav_to`.
+   - Overworld on water: the route finder, or `LEFT×8` toward the goal.
    - Menu: `["B"]`.
-4. **When the same failure happens twice, change the action.**
-5. **Trust the state text** (HP, PP, items, moves, coordinates).
-6. **`complete_direct_objective`:** call it only after the dialog has closed.
+5. **When the same failure happens twice, change the action.**
+6. **Trust the state text.**
+7. **`complete_direct_objective`:** call it only after the dialog has closed.
+
+---
+
+## Navigation
+
+- **On land: `run_skill nav_to {"x":X,"y":Y}`.** `nav` and `nav2` do not exist.
+
+| Result | Meaning / next action |
+|---|---|
+| `log ["arrived"]` | Done. On an edge or door tile, press that direction 1–2 times. |
+| `error "'grid'"` | A wild battle started. Run, then retry the same target. |
+| `"no path"` with ledges or water in the way | Hop the ledges manually (≤8 presses), or use the route finder or SURF. |
+| `"no path"` or `log []` otherwise | Leave by the warp or edge you entered from and re-enter differently. Or pick a tile in the opposite corner. |
+| `"stuck"` with dialog | A trainer spotted you. Battle, then re-run. |
+| `"stuck"` with no dialog | Pick another row or column 3–6 tiles away. |
+| Location changed | Store the connection in memory. |
+
+- **To start surfing:** stand on a shore tile facing `W`. Press `START` → POKéMON → BLASTOISE → `A, A` → `A` to close "got on BLASTOISE".
+- **Talking to an NPC:** stand next to them, face them, press `A`.
+- Ignore the "same location" and "coordinates unchanged" warnings during battles, dialog and menus.
 
 ---
 
@@ -127,53 +147,42 @@ Ignore the "same location" and "coordinates unchanged" warnings during battles, 
 
 | Screen shows | Press |
 |---|---|
-| **NPC monologue, no YES/NO** | `A×8` per call. Fewer presses waste turns, as at the Warden. |
-| NPC text after "received X" | `B×6`. B advances the text but does not re-talk. Then move one tile away. |
-| A YES/NO prompt | Read it, then press `A` for YES. Use `B` only for NO. |
+| NPC monologue, no YES/NO | `A×8` |
+| NPC text after "received X" | `B×6`, then move away |
+| A YES/NO prompt | `A` for YES, `B` for NO |
 | Trainer or leader speech | `A×6` |
 | "X wants to fight" / "Go! BLASTOISE!" | `A, A, A` |
 | FIGHT menu, cursor on the wanted move | `A, A` |
-| Enemy-move or status text, then attack again with the remembered move | `A, A, A` |
-| Trainer "Foe fainted" / EXP text | `A×3` |
-| **"Trainer is about to use X!"** | `B×4`, then next turn `DOWN, A` |
-| Wild "fainted" | `A×6` |
+| Enemy-move, status or confusion text | `A, A, A` |
+| "Trainer is about to use X!" | `B×4`, then next turn `DOWN, A` |
+| Foe fainted / EXP text | `A×6` |
 | Victory / prize text | `A×10` |
 | Level-up box | `A×3` |
 
-**Move-learn prompt:**
-- Never forget SURF, BUBBLEBEAM or BITE.
-- SKULL BASH is the move to forget.
+**Move-learn prompt:** never forget SURF, BUBBLEBEAM or BITE. Forget SKULL BASH.
 
 ---
 
 ## Battle rules (at most 10 buttons per call)
 
-**Wild battles: run.** Press `A`, then `DOWN, RIGHT, A`, then `A`. This works in the Safari Zone too.
-
-**Trainer battles.** In a fresh battle the cursor is on slot 1. Within a battle it remembers the last move used. **Count slots from the move list in the state text.**
-
-| Foe | Move |
-|---|---|
-| Weak normal foes and water foes | BITE |
-| Psychic foes | SURF or WATER GUN |
-| Fire, Rock, Ground, Poison foes and gym leaders | **SURF** (strongest). Use BUBBLEBEAM if SURF is absent. |
-
-**Status cures:**
-- SLP → AWAKENING.
-- PAR → PARLYZ HEAL.
-- PSN → ANTIDOTE, or a Pokémon Center.
-
-**Item use:**
-- In battle: `DOWN, A` (ITEM), then the counted DOWNs, then `A, A, A`.
-- Out of battle: `START`, ITEM, the counted DOWNs, `A×4`, then `B×3`.
-
-**HP thresholds (max 144):**
+- **Wild battles: run.** Press `A`, then `DOWN, RIGHT, A`, then `A`.
+- **Trainers:** SURF (slot 1) is the default against nearly everything.
+  - Use BITE on weak normal foes to save PP.
+  - In a fresh battle the cursor is on slot 1.
+- **Status cures:**
+  - SLP → AWAKENING.
+  - PAR → PARLYZ HEAL.
+  - PSN → ANTIDOTE, or a Pokémon Center.
+- **Item use:**
+  - In battle: `DOWN, A` (ITEM), then the counted DOWNs, then `A, A, A`.
+  - Out of battle: `START`, ITEM, the counted DOWNs, `A×4`, then `B×3`.
+- **Heal thresholds (max HP 144):**
 
 | Situation | Heal below |
 |---|---|
 | Wild battle | 40 |
 | Trainer, mid-battle | 70 |
-| Out of battle or before a sea crossing | 90 |
+| Out of battle or on the sea | 70 |
 | Gym leader | Start above 125 |
 
 ---
@@ -183,31 +192,26 @@ Ignore the "same location" and "coordinates unchanged" warnings during battles, 
 **Fuchsia City:**
 - Center: stand at (19,28), press UP.
 - Gym: stand at (5,28), press UP.
-- Warden's House: stand at (27,28), press UP. The Warden is at (2,3); stand at (2,4) facing UP. He is done.
-- **South exit:** `nav_to (18,30)`, then `DOWN×6` hops the ledge onto Route 19 at (8,0).
+- Warden's House: stand at (27,28), press UP. He is done.
+- **South exit:** `nav_to (18,30)`, then `DOWN×6` to Route 19 (8,0).
 - The pocket at (7,32) is a dead end.
 
-**Route 19:**
-- From (8,0), go `DOWN×4`, then `LEFT×2, DOWN×2` to (6,6), then down toward the water at row 10.
-- There is a trainer near (6,7).
+**Route 19:** from (8,0), go `DOWN×4`, then `LEFT×2, DOWN×2`, then surf south. Route 19 connects to Route 20 (east part).
 
-**Safari Zone** (the door decides which pocket you land in):
+**Route 20 (east half):**
+- Surf north to row 4, then west to land at x≤62.
+- Walk to (46,6), then SURF at (45,6) down the x=44 channel.
+- A swimmer is near (45,10).
+
+**Safari Zone:**
 - East (2,5) + LEFT → North.
-- North (3,34) + DOWN → West main area.
-- North (8,34) + DOWN → an isolated dead-end column.
+- North (3,34) + DOWN → West.
 
-**Celadon → Lavender:** Route 7 → Underground Path → Route 8 → Lavender (0,8).
-
-**Lavender Town:**
-- Center (3,5).
-- South exit leads to Route 12 (9,0).
-
-**Routes 12 to 15 lead to Fuchsia:**
-- Route 13: the west edge at (0,8) leads to Route 14 (19,8).
-- Route 14: the west edge at rows 44–49 leads to Route 15.
+**Celadon → Lavender:** Route 7 → Underground Path → Route 8.
 
 **Other cities:**
-- Celadon: Center (41,9). Mart 2F: stand at (5,5) for SUPER POTION. The rooftop vending machine is a hypothesis for the drink.
+- Lavender: Center (3,5).
+- Celadon: Center (41,9).
 - Cerulean: Center (19,17).
 - Vermilion: Gym (12,19).
 
@@ -215,28 +219,25 @@ Ignore the "same location" and "coordinates unchanged" warnings during battles, 
 
 - **Pokémon Center:** `UP×4`, `A×8`, `B×4`, `DOWN×5`.
 - **CUT:** face the tree, `START` → POKéMON → PARAS → `A, A`, then `A×3`.
-- **POKé FLUTE:** `START`, ITEM, scroll to POKé FLUTE, `A, A`.
 - **Teach an HM:**
-  1. Select the HM in the bag, then `A`, `A` (USE).
-  2. Press `A×2` through "Booted up / contained", then `A` for YES.
-  3. Pick the Pokémon and press `A`.
-  4. If it asks which move to forget, choose SKULL BASH.
-- **TRAINER CARD:** `START`, then the RED entry, `A`. Close it with `B×3`.
+  1. Select the HM, then `A`, `A`.
+  2. Press `A×2`, then `A` for YES.
+  3. Pick the Pokémon.
+  4. Forget SKULL BASH if asked.
+- **TRAINER CARD:** `START`, then RED, `A`. Close it with `B×3`.
 
 ## Knowledge management
 
 - **Memory format:** "verified: X; pressed Y; observed Z".
   - Write on the first calm turn after any new item, location or mechanic.
   - Never go more than 50 steps without writing.
-  - **Writing memory is its own whole turn**: one `process_memory` call and nothing else.
+  - Writing memory is its own whole turn.
 - **Backlog:**
-  1. The BLASTOISE move list.
-  2. The surf procedure.
-  3. The Route 19 ledge path and the Fuchsia south exit.
-  4. `nav_to` cannot cross ledges.
-  5. The `B×6` after "received" rule.
-  6. Bag order with the HMs at the end.
-- **When stuck:** after 2 identical failures, change the action. After 6 turns on one obstacle, `read_guide`.
+  1. SURF in slot 1 and the field-surf procedure.
+  2. The Route 20 crossing path.
+  3. `nav_to` does not cross water or ledges, so use the route finder.
+  4. The Route 19 ledge path.
+- **When stuck:** after 2 identical failures, change the action. After 6 turns on one obstacle, `read_guide` if it is open.
 
 ---
 

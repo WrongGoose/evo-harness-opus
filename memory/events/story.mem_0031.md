@@ -1,3 +1,3 @@
 # Team status: Squirtle evolved to WARTORTLE
 
-Team status: Squirtle -> WARTORTLE -> now BLASTOISE (lead). BLASTOISE already knows SURF (HM03 teach says 'already knows'). PARAS and WEEDLE are weak backups and cannot learn STRENGTH; only BLASTOISE can.
+Team status: the starter is now BLASTOISE (Squirtle > Wartortle > Blastoise). It knows SURF (first field-menu entry) and is the main battler. Other party members include Paras and Weedle, which are weak and cannot learn Strength.

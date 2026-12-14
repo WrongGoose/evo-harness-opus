@@ -8,7 +8,7 @@ When nav_to reports 'no path', uses run_code to flood-fill the current map grid.
 
 ## Directive
 
-Determine why the target is unreachable and produce a warp-based route into the target's region.
+Flood-fill the current map in code and report whether the target is reachable, plus all reachable exits, in land and surf modes.
 
 ## Returns when
 
@@ -16,14 +16,4 @@ Return a plan listing reachable exits and the entrance that leads into the targe
 
 ## Instructions
 
-Purpose: resolve 'no path' results quickly and programmatically. Never reason row by row in prose.
-
-Steps:
-1) Call get_map_data and get_game_state.
-2) Use run_code to do a BFS from the player position over walkable tiles. Treat grass as walkable; water and walls are not.
-3) Run a second BFS from the target tile (and its walkable neighbors) to get the target's region.
-4) List all warps, doors, and map-edge exit tiles in each region.
-5) If the two regions differ, the target must be reached by another entrance. Look for an exit in the player's region that leads to a neighboring map. Check memory for that map's known connections (e.g., Safari North doors at (2,35)/(3,35) and (8,35)/(9,35) lead to different parts of Safari West). Then name the door on the neighbor map that enters the target's region.
-6) Save the discovered region and entrance mapping with process_memory so it is never recomputed.
-
-Output a concrete plan: a list of (map, nav target, button press to warp).
+Determine whether a target is reachable from the current position on the current map, and what the exits are. ALWAYS use run_code to flood-fill the get_map_data grid. Run it in two modes: land-only, and with water passable when the party has Surf. Treat NPC tiles as blocked. Output the following: the reachable set's bounding box; which map edges and warps are reachable in each mode; and whether the target is reachable. If the target is not reachable, list the candidate warps or edges that lead elsewhere (e.g. cave entrances). Do not rely on remembered game knowledge to decide connectivity; the map data is authoritative. Finish within 3 tool calls and return a concise verdict. Never narrate tile rows in text.
