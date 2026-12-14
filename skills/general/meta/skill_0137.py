@@ -1,6 +1,6 @@
 """anti_stall_commit_rule
 
-Anti-stall: if location is unchanged for 5 or more steps with repeated run_code, stop re-planning. Call one saved skill (nav_bfs_edge_learn_flee or floor_reset_exit_reenter) and act on its result.
+Anti-stall: if you are at the same coordinates for 3+ steps while reasoning, stop and take a physical action. Use probe_edge_battle_aware on the questioned edge, or flee/reset. Do not repeat solver runs with unchanged inputs, and do not do pixel/screenshot coordinate maths.
 
 effectiveness: medium
 """

@@ -8,7 +8,7 @@ When a path is blocked by a gate, barrier or impassable tile row that the map su
 
 ## Directive
 
-Identify the barrier type blocking the current route, verify its state from map data, and either unlock it or hand off to the appropriate solver (global_toggle_gate_planner for switch gates).
+Find the concrete unverified assumption blocking progress, test it physically, and report verified facts plus the next experiment.
 
 ## Returns when
 
@@ -16,4 +16,10 @@ Return when the barrier tiles are confirmed walkable, or when a missing prerequi
 
 ## Instructions
 
-Investigate why a barrier blocks progress and how to unlock it. First classify the barrier: key item door, NPC blocker, HM obstacle, or SWITCH-TOGGLED GATE. For switch gates, assume each press TOGGLES a shared state that may span multiple floors. Pressing twice reverts the first press. Verify gate state only through get_map_data collision on the gate tiles, never through the screenshot or memory of a press. Record the verified state with the step number in process_memory. If the next leg requires a different toggle state than a previous leg, delegate to global_toggle_gate_planner rather than pressing switches ad hoc. Always check for alternatives before toggling: other stairs, holes to lower floors, Escape Rope, Dig.
+Investigate why an area is unreachable, using only observed evidence. Do not use recollections of the real game or guessed coordinates.
+
+1. List every assumption behind 'unreachable': blocked cells, boulder positions, NPCs, and missing items or HMs. Mark each assumption VERIFIED (it was tested by a move this session) or ASSUMED.
+2. For each ASSUMED fact, pick the cheapest physical test and do it: walk adjacent and press once toward it, read map data, or push the object once.
+3. After any interaction (push, talk, item use), diff get_map_data against the previous snapshot to detect barrier changes.
+4. If the same solver or planner returned the same 'no solution' twice, you may not call it again until at least one fact has changed through a test.
+5. Hand the next concrete experiment to the orchestrator, not a theory.
