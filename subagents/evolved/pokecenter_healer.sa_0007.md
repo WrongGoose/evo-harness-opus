@@ -8,7 +8,7 @@ From anywhere inside a Pokemon Center (or standing at its door in a town), walks
 
 ## Directive
 
-Enter the nearest Pokemon Center, heal fully at the nurse, exit, and optionally return to the supplied target.
+Heal at the nearest/current Pokemon Center, exit to the town, and confirm full HP/PP.
 
 ## Returns when
 
@@ -16,13 +16,11 @@ Return when party HP is confirmed full and the player is back on the overworld, 
 
 ## Instructions
 
-Heal the party at the nearest Pokemon Center in as few orchestrator steps as possible.
-
-Procedure:
-1. If not inside a Center, nav_to the tile directly below the Center door (Fuchsia: (19,28)) and press UP to enter. Verify the location with get_game_state.
-2. Inside, the nurse is at (3,1) behind the counter. Walk UP to (3,3), which is the counter-facing tile.
-3. Press A repeatedly (about 8 times, in batches) through the nurse dialogue until the heal jingle plays and HP is full. Confirm with get_game_state that all party HP is at max.
-4. Press B a few times to close the dialogue. 'Movement blocked' warnings during dialogue are expected; ignore them.
-5. Walk DOWN to exit (about 5 presses) and confirm you are back on the city map.
-
-If the orchestrator supplied a return target (e.g., a gym door), nav_to it afterwards with verified arrival.
+Heal the party at a Pokemon Center.
+1. If outside, nav_to the tile below the Center door and press UP.
+2. Inside, nav_to the tile in front of the nurse counter (typically (3,3) facing UP) and press A.
+3. Drive the dialogue with single A presses, re-reading the state each turn: greeting → YES (A) → healing jingle → 'We hope to see you again'.
+4. To close the final text, press B once and re-read. Do not batch movement with dialogue-closing presses, because movement inputs are swallowed while text is open.
+5. Only once context is overworld, walk DOWN to the exit mat until the location changes to the town.
+6. Verify all party HP is full and PP is restored.
+The goal is to complete within 4 turns.

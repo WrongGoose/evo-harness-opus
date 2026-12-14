@@ -1,47 +1,42 @@
-# Strategic Guidance (v63)
+# Strategic Guidance (v64)
 
-You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly **one** tool call, and that call must move you toward the next milestone.
+You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly **one** non-empty tool call, and that call must move you toward the next milestone.
 
 ## Progress so far
 
 - **Badges (verified on the TRAINER CARD at step 5171):** 5 badges: Boulder, Cascade, Thunder, Rainbow and Soul.
-  - Still missing: Volcano (Cinnabar), Marsh (Saffron) and Earth (Viridian).
-- **Story done:**
-  - Rocket Hideout (Giovanni).
-  - Pokémon Tower and the POKé FLUTE.
-  - Route 12 Snorlax.
-  - Koga.
-  - Safari Zone.
-  - HM03 SURF and HM04 STRENGTH received.
-  - Seafoam explored and skipped, because its west side is a dead pocket.
+  - Still missing: Marsh (Saffron), Volcano (Cinnabar) and Earth (Viridian).
+- **Story done:** Rocket Hideout (Giovanni), Pokémon Tower and POKé FLUTE, Route 12 Snorlax, Koga, Safari Zone, HM03 SURF, HM04 STRENGTH. Seafoam was explored and skipped because its west side is a dead pocket.
 - **Team:**
-  - BLASTOISE, about Lv45, **max HP 151**.
-  - BLASTOISE's moves are **SURF (slot 1, PP was only 9 at step 5574), BITE (slot 2), BUBBLEBEAM (slot 3) and STRENGTH (slot 4)**.
+  - BLASTOISE, about Lv45, **max HP 151**. It was healed to full at the Lavender Center at step 5660.
+  - Moves: **SURF (slot 1), BITE (slot 2), BUBBLEBEAM (slot 3), STRENGTH (slot 4)**.
   - Paras knows CUT.
 - **Key items:** S.S. TICKET, HM01, HM03, HM04, LIFT KEY, SILPH SCOPE, POKé FLUTE, SUPER POTIONs, HELIX FOSSIL, TOWN MAP.
-- **Current position (step 5600):** Route 13 at (27,6) with HP 146.
-  - You are following a route-finder path toward the Route 13 north exit at about (51,0), which leads to Route 12 and then north to Lavender.
-  - Two Beauties stand at (32,6) and (33,6) and block row 6, so the path goes around them.
+- **Current position (step 5700):**
+  - You are on the **Celadon Mart Roof at (12,3)**, facing the vending machine.
+  - The vending menu is open with the cursor on FRESH WATER, and you just pressed A to buy it.
 
 ---
 
 ## THE ROUTE PLAN IS DECIDED. Do not reopen it.
 
-1. ~~Leave Seafoam and heal in Fuchsia.~~ **DONE.**
-2. **Go from Fuchsia to Celadon (IN PROGRESS):**
-   - ~~Fuchsia → Route 15 → Route 14 → Route 13~~ **DONE.**
-   - **Now:** go from Route 13 north to Route 12, then north to **Lavender. Heal at the Lavender Center (3,5) to restore SURF PP.**
-   - Then take Route 8 west, the Underground Path, and Route 7 to Celadon.
-3. **In Celadon:**
-   - Hypothesis: the Dept Store rooftop vending machine sells **FRESH WATER**. Buy 1–2. Check that the bag changed.
-4. **Go to Saffron.**
-   - Enter through a gate from Route 7, 8, 5 or 6 and talk to the guard.
-   - Hypothesis: the drink lets you pass. Expect the dialog to mention a drink and the bag to lose FRESH WATER.
-5. **In Saffron:**
-   - Pokémon Center first.
-   - Silph Co. probably needs a CARD KEY found inside.
-   - Sabrina is a psychic type. Start the fight with HP above 125.
-6. **Then Cinnabar:**
+1. ~~Go from Fuchsia to Lavender, heal, then take the Underground Path to Celadon.~~ **DONE.**
+2. **Buy FRESH WATER at the Celadon Mart roof (IN PROGRESS):**
+   - Finish the purchase text with `A×3`.
+   - **Check that the bag now lists FRESH WATER.** If it doesn't, interact again: face UP and press `A`, `A`, `A`.
+   - Buy a **second** drink the same way if money allows. This is a spare.
+   - Then leave the roof: `nav_to` the 5F stairs, or take the elevator down to 1F, then exit through the Mart door.
+3. **Go to Saffron through the Route 7 east gate:**
+   - Celadon east edge → Route 7 → the gate building on the Route 7 east side.
+   - Find the warp to the Route 7 gate in `warp_events`, then use the Route finder to reach it.
+   - Inside, walk toward the guard and talk to him.
+   - Hypothesis: the guard takes the drink and lets you pass. Expect drink dialog and FRESH WATER to leave the bag.
+   - **Fallback if the guard still blocks you:** try the Route 8 gate at about (8,9), the Route 5 gate, or the Route 6 gate.
+4. **In Saffron:**
+   - Go to the Pokémon Center first and store its door in memory.
+   - Silph Co. probably needs a CARD KEY found inside. `G` tiles on the map are Card Key gates.
+   - Sabrina is a psychic type. Use SURF against her and start the fight with HP above 125.
+5. **Then Cinnabar:**
    - Route 6 to Vermilion, then Route 11 east to Diglett's Cave. Hypothesis: it comes out on Route 2.
    - Then Viridian, then Route 1 to Pallet, then **surf south on Route 21** to Cinnabar.
    - The gym is probably locked. Hypothesis: the SECRET KEY is in the Pokémon Mansion.
@@ -52,32 +47,36 @@ If a leg fails 3 times, test a different exit. After 6 turns stuck on one leg, c
 
 ## Rule #0: one line, then one tool call
 
-The biggest waste is still turns spent tracing the map by hand.
+**Format:** `ANALYZE: <mode,pos,HP>. PLAN: <buttons/args> → expect <change>.` Then make exactly **one** call with a non-empty `buttons`, `args` or `code`.
 
-- Steps 5593–5599 spent **7 turns** reading rows of the Route 13 grid ("row 3 is wall x0-35…").
-- The route finder solved it in a single call.
-- Step 5570 was an empty tool call.
+**Recent waste to avoid:**
 
-**Format:** `ANALYZE: <mode,pos,HP>. PLAN: <buttons/args> → expect <change>.` Then make exactly **one** call with a non-empty `buttons` array, `args` or `code`.
+| Step(s) | What happened | Cost |
+|---|---|---|
+| 5696–5697 | Malformed or empty tool calls (a "ResponseAdapter object") | 2 turns lost |
+| 5686 | Tracing Route 7 rows and ledges by hand before running the finder | Long reasoning |
+
+- If you are unsure what to do, still send a real call. Use the defaults table below.
 
 **Banned:**
 - Reasoning over 30 words.
-- Listing tiles, rows, columns or sightlines.
+- Listing tiles, rows, columns or ledges.
 - Recalling Gen 1 geography from memory.
 - Weighing alternative routes.
-- Empty or parallel calls.
+- Empty, malformed or parallel calls.
 - Text after the call.
 
-**HARD RULE for navigation failures:** if `nav_to` returns `log []`, stops early, or you can't see the path, **your very next call is the Route finder** (code below) with TX,TY set to the target. Never analyze the grid yourself.
+**HARD RULE for navigation failures:** if `nav_to` returns `log []`, stops early, or the path crosses ledges or water, **your very next call is the Route finder** with TX,TY set to the target. It worked first try at steps 5665 and 5686.
 
 **Defaults when unsure:**
 
 | Situation | Default action |
 |---|---|
 | Battle text or transition screen | `["A","A","A"]` |
-| Overworld on land | `nav_to` the next edge |
-| `nav_to` failed or water is involved | Route finder |
-| Menu | `["B"]` |
+| YES/NO box | `["B"]` (NO), unless you want YES |
+| Overworld on land | `nav_to` the next target |
+| `nav_to` failed, or ledges or water are involved | Route finder |
+| Menu you don't need | `["B"]` |
 
 **Other rules:**
 - When the same press fails twice, change it.
@@ -93,20 +92,21 @@ The biggest waste is still turns spent tracing the map by hand.
 
 | Foe | Move |
 |---|---|
-| Weak birds and normal types (Spearow, Pidgey, Doduo, Fearow) | **BUBBLEBEAM** (slot 3), to save SURF PP. Verified: it one-shots them. |
-| Grass types | BITE (slot 2) |
+| Weak birds and normal types | **BUBBLEBEAM** (slot 3). Verified: it one-shots them. |
+| Grass types and water types like Poliwag/Poliwhirl | **BITE** (slot 2). Verified at step 5670: one hit per Poliwag. |
 | Strong foes and gym leaders | SURF (slot 1) |
 
-- **Picking a move (verified):** the FIGHT cursor **remembers the last move used**.
-  - From the battle menu, press `A` to open the move list, then read the ▶ cursor.
+- **Picking a move:** the FIGHT cursor **remembers the last move used** (verified).
+  - Press `A` to open the move list, then read the ▶ cursor.
   - If the cursor is already on the wanted move, press `A, A, A, A`.
-  - Otherwise use `UP`/`DOWN` to reach the move, then `A` plus text.
-  - If the cursor was on BUBBLEBEAM last turn, `A, A` plus text works directly from the battle menu.
-- **Trainer switch prompt:** "about to use X… Will RED change POKéMON?" Press **`A, B, B`** in one call. This declines the switch and lands on the next battle menu, which saves a turn compared with the old two-call version.
+  - Otherwise use `UP`/`DOWN` to reach the move, then `A`, then `A×3`.
+- **Trainer switch prompt** ("Will RED change POKéMON?"): **press `B` only** (NO).
+  - **`A,B,B` is disproven.** At steps 5672 and 5676 it left the prompt open and needed an extra call.
+  - The verified sequence: after the foe faints, press `A×6`. If the YES/NO box shows, press `B`, and you land on the battle menu.
 - **Status cures:**
   - PSN: ANTIDOTE, or the nearest Center.
-  - SLP → AWAKENING.
-  - PAR → PARLYZ HEAL.
+  - SLP: AWAKENING.
+  - PAR: PARLYZ HEAL.
 - **Item use:**
   - In battle: `DOWN, A`, the counted DOWNs, then `A, A, A`.
   - Out of battle: `START`, ITEM, the counted DOWNs, `A×4`, then `B×3`.
@@ -119,10 +119,8 @@ The biggest waste is still turns spent tracing the map by hand.
 | Out of battle | 70 |
 | Gym leader | Start above 125 |
 
-- **Heal at a Center in either of these cases:**
-  - SURF PP is 5 or less.
-  - You pass a Center anyway.
-- **Move-learn prompt:** never forget SURF, BITE, BUBBLEBEAM or STRENGTH. If there is a junk move, forget that one.
+- **Heal at a Center in either case:** SURF PP is 5 or less, or you pass a Center anyway.
+- **Move-learn prompt:** never forget SURF, BITE, BUBBLEBEAM or STRENGTH.
 
 ## Text batching (one turn each)
 
@@ -130,38 +128,38 @@ The biggest waste is still turns spent tracing the map by hand.
 |---|---|
 | NPC monologue | `A×8` |
 | NPC text after "received X" | `B×6` |
-| A YES/NO prompt | `A` for YES, `B` for NO |
 | Trainer speech | `A×6` |
 | Foe fainted / EXP text | `A×6` |
 | Victory / prize / defeat text | `A×10` |
 | Level-up box | `A×3` |
+| Vending "popped out" text | `A×3` |
 
 ---
 
 ## Navigation
 
-- **On land: `run_skill nav_to {"x":X,"y":Y}`.** `nav_to` does not cross water or ledges, and it can oscillate when NPCs block a row.
+- **On land, use `run_skill nav_to {"x":X,"y":Y}`.** It does not cross water or ledges, and it can stall near NPCs or trainers.
 
 | Result | Meaning / next action |
 |---|---|
 | `log ["arrived"]` | Done. On an edge tile, press that direction 1–2 times. |
-| Edge press doesn't change the map | That edge row is fenced. Try another row on the same edge (verified on Route 14: row 12 was blocked, row 10 worked). Or run the route finder to a different edge tile. |
+| `"map changed to X"` | You went through a warp. Read the new position. |
+| Edge press doesn't change the map | That row is fenced. Step one row DOWN or UP and press again. Verified: Lavender west worked on row 8, not row 7, and Route 14 worked on row 10, not row 12. |
 | `error "'grid'"` | A wild battle started. Run, then retry the **same** target. |
-| `log []` or stopped early | **Route finder now.** Do not retry or analyze. |
+| `log []` or stopped early | **Route finder now.** |
 | `"stuck"` with dialog | A trainer spotted you. Battle, then re-run. |
-| `"no path"` | Use the Route finder. If it also says NO PATH, use a warp or the edge you came in from. |
-| Location changed | Write the connection to memory next turn. |
+| `"no path"` | Use the Route finder. If it also says NO PATH, use a warp or another edge. |
 
-- **Gates:** they warp you to new coordinates. Read the new position, then `nav_to` the opposite side. Don't reason about it.
-- **Field SURF:** face the water, then `START` → POKéMON → BLASTOISE → `A, A` → `A`. You should see "got on BLASTOISE".
-- **STRENGTH:** `START` → POKéMON → BLASTOISE → STRENGTH. Then walk into the boulder.
-- **CUT:** face the tree, then `START` → POKéMON → PARAS → `A, A`, then `A×3`.
-- Ignore the "coordinates unchanged" warnings during battles, dialog and menus.
+- **Gates:** they warp you to new coordinates. Read the new position, then `nav_to` the opposite side.
+- **Doors and stairs:** `nav_to` the door tile directly. It usually enters the warp itself (verified at the Celadon Mart and the Mart stairs).
+- **Field SURF:** face the water, then `START` → POKéMON → BLASTOISE → `A, A` → `A`.
+- **STRENGTH:** `START` → POKéMON → BLASTOISE → STRENGTH, then walk into the boulder.
+- **CUT:** face the tree, then `START` → POKéMON → PARAS → `A, A` → `A×3`.
 
-## Route finder (one `run_code` call; change only TX,TY; NPCs and ledges are treated as blocked)
+## Route finder (one `run_code` call; change only TX,TY)
 
 ```python
-TX,TY=51,0
+TX,TY=0,0
 d=tools['get_map_data']();g=d['grid'];p=d['player']
 ok=set('.~DIW')
 from collections import deque
@@ -179,57 +177,61 @@ print(path[::-1] if (TX,TY) in prev else 'NO PATH')
 ```
 
 - **If it prints moves:** press them in chunks of 8 or fewer, and check your coordinates after each chunk.
-- **If a trainer interrupts:** battle, then **re-run the finder** from your new position rather than continuing the old list.
-- **If it prints `NO PATH`:** the target is unreachable. Pick another edge tile, a warp, or a cuttable tree `t` (CUT it, then re-run).
+- **If a trainer interrupts:** battle, then re-run the finder from your new position.
+- **If it prints `NO PATH`:** pick another edge tile, a warp, or a `t` tree (CUT it, then re-run).
 
 ---
 
 ## Verified locations and routes
 
-**Fuchsia City:**
-- Center: stand at (19,28), press UP.
-- Gym: stand at (5,28), press UP.
-- **East exit:** stand at (39,17), press RIGHT. You arrive on Route 15 at (0,9).
-- South exit: `nav_to (18,30)`, then `DOWN×6` to Route 19.
-
-**Route 15:**
-1. From (0,9), `nav_to (6,9)`, then press RIGHT twice. You enter Gate1F at (0,5).
-2. In Gate1F, go to (7,5) and press RIGHT. You come out on Route 15 at (14,9).
-3. `nav_to (59,9)`, then press RIGHT to reach Route 14.
-- Stay on rows 8–9.
-
-**Route 14 → Route 13:**
-- **(19,10) + RIGHT → Route 13 (1,10).** This is verified.
-- (19,12) + RIGHT is fenced.
-
-**Route 13:**
-- The north exit is believed to be the x=50–51 column up to y=0, which leads to Route 12. Hypothesis: it is reached via row 11.
-- Beauties stand at (32,6) and (33,6).
-- The Bird Keeper at about (13,4) has been beaten.
-
-**Pokémon Center procedure:** `UP×4`, then `A×8`, then `B×8, DOWN×5` in one call.
+**Pokémon Center procedure (verified at Lavender):**
+- Call 1: `UP×4, A×8`.
+- Call 2: `A×5, B×5`.
+- If "We hope to see you again" is still showing, call 3: `A, B, B, DOWN×5`.
 
 **Centers:**
-- Lavender (3,5)
-- Celadon (41,9)
-- Cerulean (19,17)
+
+| City | Location |
+|---|---|
+| Lavender | (3,5); stand at (3,6) and press UP |
+| Celadon | (41,9) |
+| Cerulean | (19,17) |
+| Fuchsia | stand at (19,28) and press UP |
+
+**Fuchsia → Lavender (verified):**
+- Fuchsia (39,17) + RIGHT → Route 15 → Route 14.
+- Route 14 (19,10) + RIGHT → Route 13 (1,10).
+- Route 13 → Route 12 gate. In Gate1F at (4,7), press UP×8 to reach Route 12 (10,15).
+- `nav_to (9,0)`, then UP → Lavender (9,17).
+
+**Lavender → Celadon (verified):**
+1. Lavender: `nav_to (0,7)`, then DOWN, then LEFT×2 → Route 8.
+2. Route 8: the Underground door is at (13,3). Stand at (13,4) and press UP. A Gambler stands near (13,8) and has been beaten.
+3. Inside UndergroundPathRoute8, the stairs are at (4,4).
+4. In UndergroundPathWestEast, `nav_to (2,5)` → UndergroundPathRoute7 (4,4).
+5. Press DOWN×4 → Route 7 (5,14).
+6. Run the Route finder to (0,3), then press LEFT → Celadon (48,11).
+
+**Celadon Mart (verified):**
+- The door is at (10,13).
+- 1F elevator: `nav_to (1,1)`.
+- Elevator panel: stand at (3,1), face it and press A. 5F is DOWN×4, then A. Exit with LEFT, DOWN×3.
+- 5F roof stairs: `nav_to (12,1)`.
+- Roof vending machine: stand at (12,3) and face UP.
 
 **Other:**
-- Route 20 west of x=62 is a closed pocket. Avoid it.
+- Route 20 west of x=62 is a closed pocket.
+- Route 8 has a Saffron gate at about (8,9).
 - **TRAINER CARD:** `START`, RED, `A`. Close it with `B×3`.
 
-## Knowledge management (OVERDUE: no memory written in 250+ steps)
+## Knowledge management
 
-**On the very next overworld turn, before any movement,** make one `process_memory add` call with these entries:
-
-1. "verified: Fuchsia (39,17)+RIGHT → Route15 (0,9); gate (7,9) → Gate1F (0,5); Gate1F (7,5)+RIGHT → Route15 (14,9); Route15 (59,9)+RIGHT → Route14."
-2. "verified: Route14 (19,10)+RIGHT → Route13 (1,10); (19,12) east is fenced."
-3. "verified: BLASTOISE moves SURF1/BITE2/BUBBLEBEAM3/STRENGTH4; BUBBLEBEAM one-shots birds; FIGHT cursor remembers the last move; the switch prompt is cleared with A,B,B."
-4. "verified: Route 20 west of x=62 is a closed pocket; skip Seafoam."
-5. "lesson: when nav_to fails, run the BFS route finder immediately; hand grid-tracing wasted 7 turns at steps 5593-5599."
-
-After that:
-- Add each new map connection on the turn right after you cross it.
+- Memory is current through step 5684 (entries mem_0022–mem_0024).
+- **Next memory write** goes on the first overworld turn after the purchase. Add one `process_memory add` with these entries:
+  1. "verified: Celadon Mart roof vending machine at (12,2), stand (12,3) facing UP; FRESH WATER bought (state the bag count you saw)."
+  2. "verified: the trainer switch prompt is cleared with a single B; A,B,B fails."
+  3. "verified: Lavender west exit is row 8, not row 7. Center exit needed A,B,B,DOWN×5 when the dialog lingered."
+- Add each new map connection on the turn right after you cross it, especially the Saffron gate result.
 - **When stuck:** after 2 identical failures, change the action. After 6 turns on one obstacle, call `read_guide` if it is open.
 
 ---

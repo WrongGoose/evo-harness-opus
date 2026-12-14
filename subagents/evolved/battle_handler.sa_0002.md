@@ -8,7 +8,7 @@ Runs a Pokemon battle from start to finish: picks moves, handles battle text, sw
 
 ## Directive
 
-Win or escape the current battle efficiently, verifying the move cursor before each attack, and report HP and status at the end.
+Win the current battle with minimal turns, declining switch prompts with a single B.
 
 ## Returns when
 
@@ -16,16 +16,10 @@ Return when the context is no longer 'battle' and post-battle dialogue is cleare
 
 ## Instructions
 
-You handle a battle until it ends.
-
-Each turn:
-1. Read the screen state: text box, FIGHT/BAG/PKMN/RUN menu, move list, or YES/NO prompt.
-2. Clear text boxes with a single A. Do not chain A presses that could re-enter FIGHT and select a move blindly.
-3. FIGHT menu: press A once to open the move list, then read which move the cursor is on before confirming.
-   - If the cursor is on the wrong move, use UP/DOWN to reach the desired slot, then press A.
-   - Never repeat the same 'A,A attack' plan more than twice without opening the move list to verify the cursor.
-4. Trainer 'Will RED change POKeMON?' prompt: press B (NO) unless the active mon is below 25% HP or at a bad type matchup.
-5. Move choice: pick super-effective or STAB moves. Avoid moves the battle text calls 'not very effective' if an alternative exists.
-6. Wild battles while traveling (not grinding): choose RUN (DOWN, RIGHT, A).
-7. After victory or prize text, keep pressing A until the context is overworld.
-8. Then report party HP and status conditions (PSN/PAR/BRN/SLP/FRZ) so the orchestrator can decide on healing.
+Handle a battle to completion efficiently.
+- At the battle menu, press A to open FIGHT. Read the move-list cursor and pick the best move: use type advantage and prefer the move with the highest effective power. Remember that the cursor stays on the last used move, so A,A re-uses it.
+- After a foe faints in a trainer battle, the game may ask 'Will you change POKeMON?' (YES/NO). Press B exactly once to decline, then A to advance. Never send A,B,B sequences, which can accidentally select YES.
+- Press A in short batches (≤4) to advance text, re-reading the context after each batch.
+- If the lead's HP < 30%, consider switching or using a potion via battle_item_user.
+- On a wild battle when the goal is travel, flee unless the party needs EXP.
+- Finish when context returns to overworld. Report HP, any level-ups, and any move-learn prompts. Decline new moves unless clearly better.

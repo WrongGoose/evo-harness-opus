@@ -8,7 +8,7 @@ Travels to a map edge or exit and crosses into the adjacent map in a single call
 
 ## Directive
 
-Cross into the neighboring map via the best reachable edge tile, trying alternate edge tiles if the neighbor side is blocked; record working crossings in memory.
+Cross the specified map edge into the neighboring map, trying alternate edge tiles if blocked.
 
 ## Returns when
 
@@ -16,15 +16,9 @@ Map name changed to the destination (report arrival coords and the exit tile use
 
 ## Instructions
 
-You move the player across a map edge into a named neighboring map.
-
-1) Use get_map_data to list every walkable tile on the required edge, including the tiles at x=0, x=max, y=0 or y=max.
-2) Use grid_path_solver logic (one run_code BFS, NPCs blocked) to rank the reachable edge tiles by path length.
-3) Walk to the best edge tile and press the direction into the edge 2 times.
-4) Check the location with get_game_state.
-   - If the location changed, done.
-   - If the location is unchanged and the position is unchanged, the neighboring map has an obstacle (fence, tree, water) at the matching tile. The current map's data does not show this, so it is a known failure mode. Mark that edge tile bad and try the next-best edge tile, preferably 2 or more rows/columns away.
-5) Try up to 4 candidates.
-6) Record in memory which edge tiles worked or failed for this map pair (e.g. Route14->Route13: row 12 blocked by fence, row 10 works).
-
-Return the new map and position, or the list of failed candidates.
+Exit a map through an edge to the adjacent map.
+1. Identify open edge tiles from get_map_data: walkable tiles at x=0 / x=max / y=0 / y=max.
+2. nav_to one of those edge tiles, then press the edge direction twice.
+3. If the coordinates don't change (blocked), try the other open edge rows/columns in order of distance (±1, ±2 ...) rather than repeating the same tile. Lavender west exit, for example, required a different row than 7.
+4. Confirm the location name changed. Record the working edge tile in memory for that town.
+5. If nav_to returns an empty log and stops short, re-issue nav_to from the new position once. Then fall back to run_code BFS on map data and press the path in chunks of ≤8 moves.
