@@ -1,8 +1,8 @@
 """overworld_use_cut_on_tree
 
-Use CUT on the tree being faced via START > POKéMON > CUT user > CUT. Confirmed usable in Celadon Gym from (5,8) on the tree at (5,7), with Paras in party slot 3.
+Use CUT on an adjacent tree. The manual menu sequence worked on Route2 at (12,68). Note that the start-menu cursor remembers its last position, so confirm the cursor is on POKEMON (or use overworld_use_field_move_menu) before pressing A.
 
-effectiveness: high
+effectiveness: medium
 """
 import re
 name = str(args.get('name','PARAS')).upper()

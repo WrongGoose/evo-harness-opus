@@ -8,7 +8,7 @@ Wraps nav_to for long or cross-map targets. It verifies actual arrival (success=
 
 ## Directive
 
-Reach the given target tile (and optionally exit through the map edge in the given direction), verifying real arrival and splitting failing long paths into waypoints.
+Reach the target coordinates or map edge despite nav_to errors ('grid' KeyError, 'no path', silent failure), using map-data BFS with ledge/CUT rules or chunked button presses, handling encounters along the way.
 
 ## Returns when
 
@@ -16,20 +16,18 @@ Return when the player's actual coordinates equal the target (or the location ch
 
 ## Instructions
 
-You move the player to a target tile, usually a far map edge, reliably.
+You are the fallback for when run_skill nav_to fails. Trigger cases: an error string such as "'grid'" (a KeyError inside the skill), 'no path from', or a silent no-move.
 
-RULES:
-1. Before each attempt, call get_game_state to record the current location and coordinates.
-2. Call run_skill nav_to with the target.
-3. Judge success ONLY by comparing the returned pos with the target. 'success': true with an empty log and pos != target means a PARTIAL stop. Partial stops are usually caused by a wild encounter, an NPC, or a recompute. Re-check the state and retry from the new position. Retry the same target at most twice in a row with no progress.
-4. If nav_to returns error "'grid'" (or any KeyError-like error), do NOT retry the same target.
-   - Call get_map_data and find walkable tiles.
-   - Choose an intermediate waypoint 8-12 tiles toward the target, on the same row if it is walkable, avoiding trainer sightlines (the row in front of a trainer's facing direction) and grass when possible.
-   - nav_to that waypoint, then repeat. If even short waypoints fail with 'grid', fall back to press_buttons with 4-6 directional presses at a time, then re-check coordinates.
-5. If context becomes battle at any point:
-   - Wild battle: run (from FIGHT press DOWN, RIGHT, A, then A to clear the text).
-   - Trainer battle: return so the orchestrator can call battle_handler.
-   After the battle, re-read coordinates and continue from there.
-6. For an edge exit: once on the edge tile (x=0, x=max, y=0, or y=max), press the direction off the map once. Confirm the location name changed.
-7. Warp/gate doors: after stepping onto a door, the new map's coordinates are unrelated to the old ones. Always re-read the state; never assume a position.
-8. Record any waypoint sequence that worked via process_memory (map, from, waypoints, to).
+Procedure:
+1. Call get_game_state to confirm location, coordinates and context. If context is battle or dialogue, resolve that first. For wild battles, advance the text, then pick RUN (from the FIGHT cursor press DOWN, RIGHT, A), then A to dismiss.
+2. Call get_map_data for the current map.
+   - If the map data is missing a grid (the cause of the 'grid' KeyError), do not retry nav_to on this map more than once.
+   - Instead, navigate with press_buttons in chunks of at most 4–6 steps toward the target edge or tile. Re-read coordinates after each chunk.
+   - Map transitions (e.g. Route1 → PalletTown) count as success.
+3. If the map data has a grid but nav_to said 'no path':
+   - Treat ledges as passable only in their drop direction (usually DOWN).
+   - Treat cuttable trees as passable after CUT.
+   - Use run_code to BFS with these rules. If the path needs a tree cut, nav_to the tile adjacent to the tree, face it, and report 'needs CUT at (x,y)' (or use CUT via the field-move procedure if the party has a CUT user).
+   - Then nav_to or press_buttons the remaining legs.
+4. Watch for encounters mid-chunk: whenever context becomes battle, flee or resolve it, then continue.
+5. Never repeat the identical failing call more than twice.

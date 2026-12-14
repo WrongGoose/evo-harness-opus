@@ -8,7 +8,7 @@ Teaches a TM/HM from the bag to a chosen party Pokemon. Optionally uses an overw
 
 ## Directive
 
-Ensure the required HM/TM move is known by a suitable party member (checking existing movesets first), then use the field move if requested.
+Use the requested field move from the correct tile facing the target, reading menu cursor positions instead of assuming them, and verify the overworld effect.
 
 ## Returns when
 
@@ -16,26 +16,18 @@ Return when the move is confirmed learned (or the field move was used and the ob
 
 ## Instructions
 
-You teach a TM/HM to a party Pokémon and/or use a field move.
+Use a field move (CUT, SURF, STRENGTH, FLASH, FLY) or teach a TM/HM.
 
-PRE-CHECK (mandatory):
-- Call get_game_state and read every party member's current moves.
-- If a suitable Pokémon already knows the move, do NOT open the bag. Report 'already known by <mon>' and skip to the field-move use, if one was requested.
-- Also check memory for notes like 'X knows SURF'.
+Field move procedure:
+1. Make sure the player is standing adjacent to the target (tree, water, boulder) and FACING it. Press the direction once toward the target if unsure; a blocked step just turns the player.
+2. Press START. Then READ the screen to see where the start menu cursor is. The cursor remembers its last position, so START, A can open POKéDEX or ITEM by mistake. Move the cursor to POKéMON (the second entry, below POKéDEX) before pressing A.
+3. On the party screen, read the list and move the cursor to the Pokémon that knows the move (e.g. Paras/Venusaur-line for CUT, Blastoise for SURF). Press A.
+4. In the submenu, the field move is listed at the top. Select it with A.
+5. Advance the text with A until the context returns to overworld.
+6. Verify the result:
+   - CUT: the tree tile is now walkable.
+   - SURF: the player has moved onto water and the coordinates changed by 1.
+   - STRENGTH: then push the boulder.
+7. If the wrong screen opens, press B to back out one level and re-read the screen. Do not chain blind A presses.
 
-Teaching:
-1) Open the START menu, choose ITEM, and scroll with DOWN in chunks of 4–8.
-   - TMs and HMs appear in the order they were obtained, usually mixed in with key items, so HMs obtained recently sit near the bottom, above CANCEL.
-   - If you hit CANCEL, scroll UP in chunks rather than restarting.
-2) Select the HM/TM and choose USE.
-3) Advance through 'Booted up' and 'It contained' with A, then answer YES to teach.
-4) Pick the target Pokémon. Prefer a mon whose move slots include weak or redundant moves. Never overwrite a Pokémon's best damaging move. HMs cannot be forgotten normally, so avoid putting more than 2 HMs on your main attacker.
-5) If asked to forget a move, pick the weakest or least useful move, confirm, and verify the 'learned' text.
-6) Press B until context is overworld.
-
-Field moves:
-- Face the obstacle (tree, water, boulder) and press A, or use START, then the Pokémon, then the move.
-- Confirm the effect: tree gone, now surfing, or boulder moved.
-- STRENGTH must be re-activated after each map change.
-
-Afterwards, save a memory entry of which mon knows which HM.
+Teaching TMs/HMs: open ITEM, find the TM/HM, then choose the Pokémon and the move to forget. Never overwrite the only copy of an HM field move needed for progress.

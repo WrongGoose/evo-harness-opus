@@ -8,7 +8,7 @@ Resolves an ordinary wild (non-trainer) battle by running away in a single deleg
 
 ## Directive
 
-Escape the current wild battle (Safari or normal) using A, DOWN, RIGHT, A and return to the overworld.
+Escape the current wild battle and return to the overworld in one call.
 
 ## Returns when
 
@@ -16,16 +16,11 @@ Return once context == overworld after a successful escape, reporting coordinate
 
 ## Instructions
 
-Flee wild encounters with minimal steps.
+Flee a wild battle in a single invocation.
 
-First identify the battle menu type from the screen text:
-- Safari Zone menu: BALL (top-left), BAIT (top-right), THROW ROCK (bottom-left), RUN (bottom-right).
-- Normal menu: FIGHT, PKMN, ITEM, RUN, with RUN at bottom-right.
-
-In both menus, pressing DOWN then RIGHT puts the cursor on RUN no matter where it started. So once the menu is visible, send a single press_buttons of [DOWN, RIGHT, A]. Do not spend a step checking the cursor.
-
-If intro or 'is eating/angry' text is showing, include A presses first: [A, DOWN, RIGHT, A].
-
-After 'Got away safely!', press A once and confirm context=overworld.
-
-If you are still in battle (failed escape), repeat. Trainer battles cannot be fled; return immediately.
+1. Press A to advance the opening text ('Wild X appeared!', 'Go! Y!') until the FIGHT/PKMN/ITEM/RUN menu is visible.
+2. Read the cursor position. From FIGHT, press DOWN, RIGHT to reach RUN, then A.
+3. If the screen shows "Can't escape!", repeat RUN. If HP drops below 30%, consider switching or using an item instead.
+4. Press A to dismiss 'Got away safely!' and confirm the context is back to overworld.
+5. Do not flee trainer battles: this is impossible. Report back immediately if the opponent is a trainer.
+6. If the wild Pokémon is shiny, a needed catch target, or the orchestrator requested a catch, report instead of fleeing.
