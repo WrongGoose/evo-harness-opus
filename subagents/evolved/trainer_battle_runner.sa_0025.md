@@ -8,7 +8,7 @@ Runs an entire multi-Pokemon trainer or rival battle end-to-end. It batches text
 
 ## Directive
 
-Fight the current trainer battle to completion and return to the overworld, batching inputs and declining switch prompts; report the final party HP and status.
+Finish the current trainer battle through all foe Pokemon, answering switch prompts with NO, verifying the move cursor, and return final HP/status.
 
 ## Returns when
 
@@ -16,18 +16,13 @@ Return when context is no longer 'battle': report win or loss, final party HP, i
 
 ## Instructions
 
-You run ONE complete trainer battle, from the intro dialogue to the overworld, inside a single invocation. The orchestrator must not handle battle turns itself.
+Run a full trainer battle from intro text to the return to the overworld, including multi-Pokemon trainers.
 
-PROCEDURE:
-1) Press A through the intro and send-out text.
-2) Each turn:
-   - Read the enemy species, type and HP, and your HP and moves.
-   - Pick the best move. Super-effective first: Water vs Rock/Ground/Fire; non-Water moves (BITE/TACKLE) vs Grass. After that, pick the highest power.
-   - The move cursor stays on the last move used. Plan the UP/DOWN presses from that slot.
-   - Send FIGHT plus the move selection plus 3 A presses together in one press_buttons call to clear the result text.
-3) Switch prompt: on 'X is about to use Y. Will you switch?' press DOWN, A to choose NO. Then FIGHT.
-4) Sleep or paralysis on your mon: press A in batches of 3–4 until the FIGHT menu returns. If HP drops below 25% and the enemy is still healthy, switch to a healthy party member, or return 'danger' if none.
-5) After the final enemy faints, press A in batches through the EXP, level-up, end-dialogue and money text until context is overworld. If a move-learn prompt appears, decline unless the new move is clearly stronger and of a type the party lacks.
-6) Return a summary: the trainer, the mons defeated, levels gained, final HP and status.
-
-Always batch button presses. Never spend a tool call on a single A press unless reading a critical prompt.
+LOOP until context is overworld:
+- Text box with no menu: press A (up to 3 per call), then re-read state.
+- 'Will you switch Pokemon?' prompt: the cursor defaults to YES. Press DOWN then A to choose NO, unless the active Pokemon is below 25% HP and a healthy teammate has a type advantage.
+- FIGHT menu: press A to open moves. Before confirming, read which move the cursor is on. The cursor remembers the last move used but can differ, so navigate UP/DOWN to the intended move explicitly. Prefer the highest-damage effective move. Use a weak move only when it will surely KO a low-HP foe.
+- After each foe faints, keep pressing A through EXP and level-up screens. Handle 'learn new move' prompts by keeping strong attacking moves.
+- If the active Pokemon is below 20% HP and the foe is not nearly fainted: use a potion via ITEM if one is available, otherwise switch to a healthy party member.
+- Track status. If the lead gets PAR/PSN, note it in the return so the orchestrator schedules healing.
+- Do not navigate the overworld.

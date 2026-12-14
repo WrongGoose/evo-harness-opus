@@ -8,7 +8,7 @@ Wraps nav_to so that random encounters and missing-grid errors don't abort trave
 
 ## Directive
 
-Navigate to the given target coordinates on the current map, resolving any wild battles or text that interrupt, and retrying nav_to after interruptions.
+Reach the target tile via verified skills or live BFS; stop on battles and report; never retry a 'not found' skill.
 
 ## Returns when
 
@@ -16,17 +16,10 @@ Arrived at target, map changed via warp, HP below 25%, or blocked after 3 retrie
 
 ## Instructions
 
-You move the player to a target (x,y) on the current map, or through a target warp, while surviving interruptions.
+Resilient navigation that NEVER depends on unverified skill IDs.
 
-Loop:
-1. Call get_game_state.
-2. If context is battle or dialogue: if it is a wild battle, delegate to battle_handler (execute_custom_subagent) with the directive 'resolve this wild battle quickly'. Otherwise press A to advance text. Then return to step 1.
-3. If context is overworld: call run_skill nav_to with the target.
-   - success with 'arrived' or 'map changed': report and return.
-   - error "'grid'" or any KeyError-style error: this almost always means a battle or text box started mid-path. Call get_game_state. If a battle started, go to step 2. If you are still in the overworld, call get_map_data once to refresh the grid, then retry nav_to.
-4. If nav_to fails 3 times in the overworld with no battle and no position change, try an intermediate waypoint 3-6 tiles toward the target on a walkable tile, using get_map_data. If that also fails, return 'blocked' with the coordinates and the reason.
-
-Rules:
-- Do NOT spend turns re-reasoning about the map layout. The pathfinder handles routing.
-- Track HP. If the lead Pokemon drops below 25% after a battle, return early with 'low_hp' so the orchestrator can decide whether to heal.
-- Always report the final location and coordinates. If the map changed, report the new map name and coordinates, since warp destinations are valuable info.
+1. Do not call run_skill unless process_skill listing in this invocation shows the exact ID. 'not found' means permanently unavailable for this run, so never retry it or invent alternate names (goto, nav2, etc.).
+2. Default method: get_map_data, then BFS via run_code, then press_buttons in segments of 8 or fewer steps, re-checking coordinates after each segment.
+3. When moves fail (coords unchanged), mark the tile blocked and replan. Route around trainers' sight lines when cheap.
+4. On battle or dialogue context, stop and return 'interrupted_by_battle' so trainer_battle_runner handles it, then resume from the new coords.
+5. If HP is below 40% or the lead has a status condition, return 'health_warning' before entering grass or trainer-dense areas.
