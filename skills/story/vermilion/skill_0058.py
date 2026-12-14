@@ -1,6 +1,6 @@
 """vermilion_gym_surge_strategy
 
-Lt. Surge (VermilionGym, talk at [5,2] area after the trash-can switches). His team: Voltorb L21, Pikachu L18, Raichu L24 (Raichu uses X SPEED, Thunderbolt and paralysis). Observed: a Wartortle with 79 max HP using BITE beats Voltorb and Pikachu easily but loses to Raichu. Thunderbolt is super effective, does ~30 dmg, and paralysis causes skipped turns. The weak bench (PARAS, WEEDLE) can't finish Raichu. Prep before retrying: (1) Wartortle L28+ or catch Diglett (Diglett's Cave east of Vermilion via Route 11), since Ground is immune to Electric. (2) Carry 5+ Potions/Super Potions and Parlyz Heals. (3) During Raichu, heal when HP < 50%, not at 25%. (4) Answer NO (DOWN,A or B) to the switch prompt. The code loops B,A,A with the remembered move and stops when the player's HP falls below a fraction so the agent can heal.
+Vermilion Gym vs Lt. Surge. Route: cut the tree at (15,18) from (14,18), then go R,D,D,L×3,UP to the gym door. Inside, go up column 4 to (4,7), then to (5,2) and talk to Surge. A Lv30 Wartortle with BITE KO'd Voltorb in 2 hits while staying at 82/83. Expect Surge to use X SPEED and Voltorb to use Screech. Buy PARLYZ HEAL and SUPER POTION beforehand to prepare for Pikachu/Raichu paralysis.
 
-effectiveness: medium
+effectiveness: high
 """

@@ -1,72 +1,52 @@
-# Strategic Guidance (v31)
+# Strategic Guidance (v32)
 
 You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly **one** tool call, usually `press_buttons` or `run_code`. A memory write (`process_memory`) also counts as a valid single-call turn. That call must move you toward the next milestone.
 
 **Progress so far:**
-- Boulder Badge: done (step 464).
-- Cascade Badge: done (~1958). TM11 was received.
-- S.S. TICKET: obtained (~1781).
-- Route 5 → Underground Path → Route 6 → Vermilion City: done (~2051–2140).
-- **Rival on SsAnne2f: beaten (step 2260).** BITE won every matchup.
-- **HM01 CUT: received (~2273).** PARAS knows CUT, because it used CUT in battle at step 2384.
-- **Vermilion Gym: reached Lt. Surge at (5,2) in the gym (~2350).** Any gym puzzle was solved or bypassed on that run.
-- **LOST to Lt. Surge (step ~2398).** Expect to wake up in the last Pokémon Center you healed at, probably Vermilion's.
+- **Boulder Badge:** done (step 464).
+- **Cascade Badge:** done (~1958).
+- **S.S. TICKET:** obtained (~1781).
+- **Travel:** Route 5 → Underground Path → Route 6 → Vermilion done (~2140).
+- **Rival on SsAnne2f:** beaten (2260).
+- **HM01 CUT:** received (~2273).
+- **First attempt at Lt. Surge:** lost (~2398).
+- **Rebuild after the loss (steps 2400–2468):**
+  - Wartortle trained to **Lv30** (max HP 83).
+  - Wartortle learned **BUBBLEBEAM**.
+  - Bought **2 PARLYZ HEAL** and **2 SUPER POTION**. Money left: ¥370.
+- **Vermilion tree:** cut (2479). **Surge rematch started at step 2489.** Voltorb is knocked out, and Pikachu is next.
 
-**Party (read it from the state text every time):**
-- **Wartortle**: the lead, max HP 79.
-- **PARAS**: Lv9, knows CUT. Useless in the Surge fight; Raichu killed it in 2 hits.
-- **Weedle**: Lv low, 15 HP. Useless.
-
-**Current milestone: beat Lt. Surge (third badge).** First rebuild your team and supplies, using the plan below.
-
----
-
-## The Surge loss: what happened and what to fix
-
-**Surge's team (verified at step ~2355–2398):**
-- **Voltorb** (51 HP): BITE took it to 22/51, and a second BITE knocked it out. Easy.
-- **Pikachu** (43 HP): one BITE crit knocked it out. Easy.
-- **Raichu** (66 HP): the real threat.
-  - It uses **X SPEED**, so it moves first.
-  - It **paralyzed** Wartortle, causing a full-paralysis turn.
-  - Its super-effective hit took 26 HP.
-  - Its Thunderbolt took Wartortle from 50 to 19, and the next hit made it faint.
-  - BITE does about 24 per hit, so Raichu needs about 3 BITEs.
-
-**Root causes:**
-1. **The heal threshold of 40 HP was too low for Raichu.** One Thunderbolt does about 30–35 damage, and paralysis can waste your turn. **New rule against Raichu or any Electric foe: heal or cure when HP is below 55 or the status is PAR.**
-2. **There was no backup.** PARAS and Weedle are dead weight, and the hypothesis that Grass resists Electric did not save PARAS. Paralysis needs **PARLYZ HEAL**, so carry 2 or more.
-3. **Wartortle's level is too low.** Train before the rematch.
+**Current milestone: finish the Surge rematch and win the Thunder Badge.**
 
 ---
 
-## Rematch plan, in order
+## Live battle plan: Surge rematch, in progress
 
-1. **After the blackout:** press `A` through the text, then press `B×3`.
-   - Check the location and the party HP in the state text.
-   - Store a memory: "verified: lost to Surge; team Voltorb51/Pikachu43/Raichu66 (X SPEED, Thunder Wave, Thunderbolt ~31 dmg); respawned at <location/coords>."
-2. **Heal** at the Pokémon Center. Store the Center's door coordinates if they are not stored yet.
-3. **Teach TM11 to Wartortle, if you have not already.** First check the move list.
-   1. Use the bag → TM11 (the TMs/HMs are at the bottom of the bag list) → Wartortle.
-   2. Replace **BUBBLE** or TACKLE, never BITE or WATER GUN.
-   3. Verify the move list changed.
-4. **Use RARE CANDY and HP UP on Wartortle,** if they are still in the bag. Verify the level or stat changed.
-5. **Mart:** buy **2 or more PARLYZ HEAL**, **5 or more POTIONs** (SUPER POTION if sold), and POKé BALLs.
-   - Run the planner with `args={}` to find the Mart warp, then store its coordinates.
-6. **Catch a Ground type (hypothesis: Diglett lives in Diglett's Cave, east of Vermilion via Route 11).**
-   - Ground is immune to Electric moves; verify this in battle once.
-   - To catch it: weaken the wild Diglett with WATER GUN once (careful, it may faint), then throw a POKé BALL. Verify the party grew.
-   - Train it a few levels on wild Pokémon.
-7. **Train Wartortle** on Route 11 trainers and wild Pokémon until it is about 4 or more levels higher than now. Heal at the Center between sessions.
-8. **The rematch itself:**
-   - Enter with full HP, PARLYZ HEALs and POTIONs.
-   - **If the gym puzzle has reset,** interact with the trash cans and switches by facing them and pressing `A`. Record the results in memory.
+**Surge's team (verified):**
+- **Voltorb** (51 HP): done.
+- **Pikachu** (43 HP): BITE or BUBBLEBEAM knocks it out in about 1–2 hits.
+- **Raichu** (66 HP): the threat.
+  - Surge uses **X SPEED**, so his Pokémon moves first.
+  - Raichu uses Thunder Wave, which causes **PAR**.
+  - Its Thunderbolt does about 31 damage.
 
-**Battle order for the rematch:**
-- Wartortle: BITE Voltorb and Pikachu.
-- At "about to use Raichu":
-  - **If you have a Ground type: choose YES** (the box shows YES highlighted, so press `A`), and switch to it.
-  - Otherwise, stay in (`DOWN, A`) and follow the Electric-foe heal rule: PAR → PARLYZ HEAL; HP below 55 → POTION.
+**Turn by turn:**
+1. **At the "about to use X" text:** press `A` alone.
+   - The YES/NO box then appears. Press `DOWN, A` (NO, stay in). You have no Ground type, so never switch.
+2. **Attack:** use BITE, or BUBBLEBEAM if it shows more damage. Press `A,A` to repeat the last move.
+   - Note the damage each attack does on the first Raichu turn and keep using the stronger move.
+3. **Heal rule against Raichu, checked every turn before attacking:**
+   - **Status PAR:** use PARLYZ HEAL.
+   - **HP below 55:** use SUPER POTION.
+   - **Steps:** `DOWN, A` → ITEM. Move the cursor to the item, press `A`, then press `A` on Wartortle. Verify that the HP or status changed.
+4. **After Raichu faints:** press `A×6` per turn until you reach the overworld.
+5. **Verify the win:** the bag should show TM24, or the badge count should go up.
+6. **Then store a memory:** "verified: beat Surge at step N; Wartortle Lv30 BITE/BUBBLEBEAM; used X potions."
+
+**If you lose again:**
+1. Respawn, then press `B×3` and heal at the Center.
+2. Train Wartortle on Route 11 to Lv34 or higher.
+3. Buy more SUPER POTIONs. Money is low, so fight trainers first.
 
 ---
 
@@ -74,18 +54,41 @@ You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly *
 
 1. **Format:** `ANALYZE: <mode,pos,HP,foe HP,status>. PLAN: <buttons> → expect <change>.`
    - Keep it to 25 words or fewer, then make **exactly one** tool call.
-2. **Malformed `tool_calls` output still happened twice (steps 2376 and 2399), both at tense moments: being paralyzed and blacking out.**
-   - When the situation is bad, do not deliberate. Send `press_buttons(["A"])` and decide next turn.
-   - Your reasoning is a plain string of 25 words or fewer. Do not list menus, items or grids.
+2. **Malformed `tool_calls` output has happened 4 times.** The last two were at step 2467, right after closing a shop, and at step 2474, after a long debate about whether the screenshot or the grid was right.
+   - **Never write more than one sentence.** Never debate the screenshot against the grid. The state text wins: act on it.
+   - When unsure, send `press_buttons(["B"])` (overworld or menus) or `["A"]` (battle or dialog), and decide next turn.
 3. **If the planner says "unreachable,"** the next turn must be one of these:
    - rerun it with `ignore_objs: True`,
-   - rerun it with `args={}` and pick a warp or edge from the output,
+   - rerun it with `args={}`,
    - walk to an unentered door.
-4. **Trust the state text** (coords, location, warps, HP, status, party, bag) over the screenshot and over your memory of the real game. Remembered real-game facts are hypotheses; test them with one action.
+4. **Trust the state text** (coords, location, warps, HP, status, party, bag). Your memory of the real game gives hypotheses only; test them with one action.
 5. **Dialog handling:**
-   - Dialog without a YES/NO box: press `A×6`.
+   - Long NPC or trainer speeches: press `A×6` per turn, not `A×3`. Surge's intro took 6 turns at `A×3`.
    - After an item has been received, or dialog repeats: press `B×6`.
-6. **Ignore harness warnings** ("coordinates unchanged", "possible loop") during battle, dialog, menus, and the turn after `run_code`.
+6. **Ignore harness warnings** ("coordinates unchanged", "possible loop") during battle, dialog, menus, shops, and the turn after `run_code`.
+
+---
+
+## Verified menu mechanics
+
+**START menu:**
+- The cursor **remembers its last position**. At step 2471, pressing `START, DOWN, A` opened the Trainer Card by mistake.
+- **Always press `START` alone first**, read where the cursor is, then move it to POKéMON in the next turn.
+
+**CUT (verified at step 2478):**
+1. Face the `t` tile. Pressing `A` on the tree does nothing.
+2. Use the menu: `START` → POKéMON → PARAS (3rd slot, `DOWN×2`) → `A` → CUT → `A` → then `A` to clear the text.
+3. The tree tile becomes walkable.
+
+**Mart (verified in VermilionMart):**
+1. Stand at the counter (2,5) and face LEFT. Press `A` → BUY → `A`.
+2. Scroll the list with UP/DOWN.
+3. On the quantity selector, UP increases the count. Press `A`, then `A` on the price text, then `A` on YES.
+4. Close the shop with `B,B`.
+
+**Battle prompts:**
+- **YES/NO switch box:** `DOWN, A` means NO; `A` means YES.
+- **Move-learn prompt:** never forget BITE, WATER GUN or BUBBLEBEAM.
 
 ---
 
@@ -146,52 +149,30 @@ result = {'loc': d['location'], 'pos': (sx, sy), 'objects': sorted(objs),
 ### Step B: act on the result
 
 - **`path` is a list:** press it in chunks of 12 or fewer.
-- **`path` is `None`:** rerun with `ignore_objs: True`. If it is still `None`, use `args={}`.
+- **`path` is `None`:** rerun with `ignore_objs: True`, then with `args={}`.
 - **To talk to an NPC:** path to an adjacent tile, face the NPC, and press `A`.
 - **Map edges:** path to the edge tile, then press the outward direction 1–2 more times.
 - **Doors and stairs:** target the warp tile itself.
 
 ---
 
-## Using CUT on a tree (hypothesis; test it, then store it)
+## Battle rules (general)
 
-1. Stand next to the `t` tile and face it. Press the direction once; you will not move, because the tree blocks you.
-2. **Try A first.** Press `A` once.
-   - If the tree just shows text, or nothing happens, use the menu instead: `START`, select POKéMON, select PARAS, press `A`, choose CUT, press `A`.
-3. **Verify:** the `t` disappears from the map, or you can walk onto that tile. Store the working sequence as "verified: ...".
+**Moves:**
+- BITE is the default.
+- Use BUBBLEBEAM or WATER GUN against Rock, Ground and Fire types.
+- Press `A,A` to repeat the last move.
 
----
-
-## Battle rules
-
-**Wartortle:** BITE is the default (verified strong). Use WATER GUN (or BUBBLEBEAM once learned) against Rock, Ground and Fire types. Press `A,A` from the main menu to repeat the current move.
-
-**Prompts (verified):**
-- **"About to use X" text without a box:** press `A` alone.
-- **YES/NO switch box:**
-  - `DOWN, A` means NO, stay in.
-  - `A` means YES, switch.
-- **Party menu after a faint:** move the cursor to a non-fainted Pokémon and press `A`.
-- **Move-learn prompt:** never forget WATER GUN or BITE.
-
-**After an enemy faints:** press `A×5` per turn until you reach the next prompt or the overworld.
-
-**In-battle heal:**
-1. Get to the main menu, pressing `A` alone to clear any text.
-2. Press `DOWN, A` to open ITEM.
-3. Move the cursor to the item, press `A`, then press `A` on the target.
-4. Verify that HP or status changed.
-
-**HP thresholds (Wartortle max HP 79):**
+**HP thresholds (Wartortle max HP 83):**
 - **Normal foe:** heal below 25 HP.
 - **Grass foe, or you are SEEDED or POISONED:** heal below 40 HP.
-- **Electric foe (Raichu especially) or a boss's last Pokémon:**
+- **Electric foe, or a boss's last Pokémon:**
   - heal below **55 HP**,
-  - cure **PAR** immediately,
-  - remember that a boss with X SPEED always moves first.
-- **Before a trainer area or the gym:** full HP, plus PARLYZ HEAL and POTIONs in the bag.
+  - cure PAR immediately.
 
-**Weak party members (PARAS, Weedle):** they only buy turns. Do not plan to win a fight with them.
+**After an enemy faints:** press `A×5` per turn.
+
+**PARAS and Weedle:** they only buy turns. PARAS is needed for CUT.
 
 ---
 
@@ -201,28 +182,44 @@ result = {'loc': d['location'], 'pos': (sx, sy), 'objects': sorted(objs),
 - **Pokémon Center:** door at (19,17). Inside, go UP×4 from (3,7), then press `A×6` to heal.
 - **Mart:** door at (25,25). The counter is at (2,5), facing LEFT. A POTION costs ¥300.
 
-### Route 5 → Underground Path → Route 6 → Vermilion
+### Route 5 / Route 6
 - Route 5 Underground Path door: (17,27). Approach from below by pressing UP.
 - UndergroundPathRoute6: from (4,4), press DOWN×4 to reach Route 6 at (17,14).
 
 ### Vermilion City
-- Arrival from the dock: (18,28).
-- **Gym:** Surge stands at (5,2) inside, facing you from below. Store the gym door coordinates when you next pass it.
-- Store the Center and Mart coordinates after you use them.
+- **Arrival from the dock:** (18,28).
+- **Mart:**
+  - You exit onto Vermilion at (23,14).
+  - Inside, the counter is at (2,5) facing LEFT, and the exit is about (3,7).
+  - Stock: PARLYZ HEAL ¥200, SUPER POTION ¥700, ICE HEAL, POTION.
+- **Gym:**
+  - The cut tree was at (15,18). Stand at (14,18) facing RIGHT to cut it.
+  - The gym door is at (12,19). The route from the tree is `R, D, D, L×3, UP`.
+- **Inside the gym:**
+  - Enter at (4,17) and walk up column 4 to (4,7).
+  - Then press `UP×5, RIGHT, UP` to reach Surge at (5,2).
+  - No puzzle blocked this route.
+
+---
+
+## After the Thunder Badge (hypotheses, so test each one)
+
+1. Heal at the Vermilion Center and store its door coordinates.
+2. **Next milestone (unverified):** go back north to Cerulean, then east to Route 9 (a CUT tree may block it), then Rock Tunnel, then Lavender Town.
+   - Rock Tunnel is dark, so FLASH may help, but it is not required.
+   - Check Route 9 and Route 11 with the planner's `args={}`.
+3. Train Wartortle on trainers along the way, since money is low (¥370).
 
 ---
 
 ## Knowledge management
 
 - **Memory format:** "verified: X; pressed Y; observed Z".
-- **Store these next:**
-  - Surge's team and the loss lessons,
-  - the respawn location,
-  - the Mart stock and prices,
-  - Diglett's Cave location and route,
-  - whether the gym puzzle reset,
-  - whether Ground immunity worked.
-- **When stuck:** after 3 failures of one approach, switch to a different **concrete action**. Never switch to more thinking.
+- **Store next:**
+  - the Surge result,
+  - the Vermilion Center coordinates,
+  - the Route 9 / Rock Tunnel route.
+- **When stuck:** after 3 failures of one approach, switch to a different **concrete action**, never to more thinking.
 - **If no milestone comes within about 300 steps,** call `read_guide` once with a summary of what you tried.
 
 ---

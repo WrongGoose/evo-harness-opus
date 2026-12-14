@@ -1,0 +1,3 @@
+# Route 5 -> Underground Path -> Route 6 (observed)
+
+Observed route south from Cerulean toward Vermilion. On Route 5, go down the x=15 column to (15,25), then DOWN×3, RIGHT×2, UP to enter the Underground Path building (door around (17,27)). Inside UndergroundPathRoute5, from (3,7) press UP,UP,RIGHT,UP to reach UndergroundPathNorthSouth at (5,4). In the tunnel, go DOWN down the x=5 column to row ~40, then LEFT×3 and DOWN to the exit warp at (2,41). In UndergroundPathRoute6, from (4,4) press DOWN×4 to exit onto Route6 at (17,14). On Route 6, go down x=17 to (17,26), then west to x=9 and south toward Vermilion City.

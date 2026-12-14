@@ -8,7 +8,7 @@ Advances through scripted or NPC dialogue and cutscenes in batches. Returns cont
 
 ## Directive
 
-Advance the current dialogue to completion in small A batches, avoid restarting NPC conversations, and stop as soon as the overworld returns.
+Clear all pending dialogue with batched A presses until a choice, battle, or overworld control appears.
 
 ## Returns when
 
@@ -16,12 +16,4 @@ Overworld with no text box (dialogue_done), battle context started (battle_start
 
 ## Instructions
 
-Advance dialogue efficiently without re-triggering conversations.
-- Press A in batches of at most 2-3, then check the context or screen.
-- Stop immediately when the context returns to overworld.
-- Re-triggered NPC talk:
-  - If the same NPC opening line reappears after the text seemed finished, the conversation has restarted because extra A presses hit an adjacent NPC you are facing.
-  - In that case press B (not A) one at a time until you reach the overworld, then step away or turn before doing anything else.
-- YES/NO prompts: do not blindly press A. Read the prompt and choose deliberately, usually YES for receiving items or accepting key events.
-- Item-receipt lines ('RED got X!', 'received X'): note the item and keep advancing.
-- Ignore 'coordinates unchanged' warnings during dialogue; they are expected.
+Advance overworld or pre-battle dialogue quickly. Send A presses in batches of 5-8 per turn. Stop and re-read the screen when one of these appears: a YES/NO box, a menu, a name entry, or a change of context to battle. Default answers for the trainer 'about to use X, change Pokemon?' prompt: answer NO with B unless the orchestrator asks to switch. Never press directional buttons. Return when context is overworld or battle, or when a choice is required.
