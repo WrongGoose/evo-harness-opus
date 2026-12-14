@@ -1,6 +1,6 @@
 """nav_to_avoid_warps_report_blockers
 
-Prefer this skill, or nav_verify_arrival_no_warps, over nav_to inside warp-pad mazes such as Silph Co. and Saffron Gym. nav_to has stepped onto pads without intending to (5F to 3F) and has reported success with an empty log while far from the target.
+Navigate while avoiding warps and report blockers. Prefer this (or bfs_walk_report_blockers) over nav_to whenever nav_to returns an empty log without moving. That pattern usually means a stationary, already-beaten trainer blocks the corridor.
 
 effectiveness: medium
 """
