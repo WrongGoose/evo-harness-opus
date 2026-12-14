@@ -8,7 +8,7 @@ Diagnoses and patches the nav_to skill when it fails with KeyError 'grid' or sim
 
 ## Directive
 
-Verify the navigation skill once. If it is missing or stale, switch to run_code BFS plus press_buttons. Never spend more than 3 turns on skill repair.
+Make sure navigation uses a skill id that really exists (nav_to {x,y}). Fix memory notes that claim otherwise. Then complete the requested move, handling trainer interruptions by re-issuing the target afterwards.
 
 ## Returns when
 
@@ -16,14 +16,12 @@ Return when nav_to has been patched and one test call succeeds without exception
 
 ## Instructions
 
-Repair navigation skills that fail.
+You repair navigation-skill problems.
 
-When run_skill reports 'no executable code':
-- The previous update did not persist runnable code. Read the skill back with process_skill to see what is actually stored.
-- If the code field is empty after an update, create a new skill id with the code instead of re-updating the same one.
-- Verify the new skill by reading it back, then run a one-tile smoke test.
+FIRST, verify skill existence with process_skill. Only use ids that actually appear there. 'nav' and 'nav2' are NOT valid ids; the working navigator is 'nav_to' with args {x, y}. Never call an id that has already returned 'Skill X not found' this session. Record the correct id in memory with process_memory.
 
-When run_skill reports 'not found':
-- List the skills and use an existing id. Never invent one.
+Interpreting nav_to results:
+- log 'stuck' together with a changed pos and a dialogue or battle context means a trainer engaged you. Finish the battle, then re-issue the same nav_to target.
+- 'stuck' with an unchanged pos means a real blockage. Use get_map_data to pick an alternate reachable tile, such as a different row on the same map edge or a tile that goes around an NPC, and retry once.
 
-Always return the working id. If none can be made to work, return 'USE_RUN_CODE_BFS' so the caller navigates via run_code directly.
+Edge targets: convert them to concrete coordinates, e.g. west edge -> x=0 at an open row, east edge -> x=width-1. Only fall back to manual press_buttons or a run_code BFS if no working nav skill exists. If you write a run_code BFS, have it output a button string rather than prose.

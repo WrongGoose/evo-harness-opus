@@ -1,4 +1,4 @@
-# Strategic Guidance (v54)
+# Strategic Guidance (v55)
 
 You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly **one** tool call, and that call must move you toward the next milestone.
 
@@ -17,199 +17,95 @@ You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly *
 - **Team:**
   - **BLASTOISE Lv42-ish**, max HP **138**.
   - Moves, in slot order: 1 SKULL BASH, 2 BITE, 3 BUBBLEBEAM, 4 WATER GUN.
+  - **BUBBLEBEAM and WATER GUN PP are LOW.** Use BITE on weak foes, and save BUBBLEBEAM for Poison or Rock foes and for the gym.
   - Paras knows CUT.
 - **Key items (verified):** S.S. TICKET, HM01, LIFT KEY, SILPH SCOPE, POKé FLUTE, SUPER POTIONs.
-- **Verified route:** Route 12 south → Route 13 → (Route 13 west edge (0,6) ↔ Route 14 east edge (19,6)) → **Route 14**.
-- **Step 4700:**
-  - On **Route 14 at (19,6)**, HP 98/138.
-  - A beaten Bird Keeper stands at **(15,6)**. The planner said "unreachable" toward the south and west.
-- **Current milestone:** reach **Fuchsia City** and win the 5th badge.
-  - Expected route (a hypothesis): Route 14 south → Route 15 west → Fuchsia.
+- **Step 4800:**
+  - On **Route 14 at (6,45)**, in a Bird Keeper battle (Fearow next), HP 98/138.
+  - Next, head for the **west edge, rows 44–49**. Route 15 is expected to the west, then Fuchsia.
+- **Current milestone:** reach **Fuchsia City**, heal (to restore PP), and win the 5th badge.
 
 ---
 
-## Lessons from steps 4651–4700
+## Lessons from steps 4751–4800
 
-1. **Battling is fine.** WATER GUN one-shot Pidgey and Spearow, and two-shot Fearow.
-2. **`A, A, DOWN, A` on "about to use X" did NOT work in one turn.** The YES/NO box appears late and the inputs were eaten. Every new foe cost 3–4 turns.
-   - New hypothesis: in Gen 1, `B` both advances text and answers NO.
-   - From "about to use X!", press **`B, B, B, B`**. Expect the FIGHT menu with Blastoise still out.
-   - If it works, store "verified: about-to-use → B×4 declines switch".
-   - If the party screen opens instead, press `B` once.
-3. **Steps 4688–4700 were wasted: 12 turns of reading map rows plus 4 malformed calls.** This happened right after the planner said unreachable. The planner gave you `blockers`; you ignored them and traced rows by hand.
-   - **Hand row-tracing is banned.** Use the `cut` / `ignore_npc` diagnostics below.
-4. **Pasting the long planner code into `run_code` every time causes malformed calls.** Save it **once** as an executable skill (`nav`) and call `run_skill` from then on.
-5. **No memory written for 100 steps.** Write one entry on the next calm overworld turn.
-
----
-
-## FIRST THING TO DO NOW (Route 14 blockage)
-
-1. **If `nav` is not in the SKILL LIBRARY:** call `process_skill` add with `id:"nav"` and the code below, copied exactly. Do this once.
-2. Run **`run_skill nav {"edge":"south","dry":true}`**.
-   - If it is reachable, run it again without `dry`.
-3. If it is unreachable, run **`{"edge":"south","dry":true,"cut":true}`**.
-   - If a path appears now, a CUT tree is in the way. `blockers` / the path shows where.
-   - Walk to the tile next to the tree, face it, and use CUT (procedure below). Then re-run nav.
-4. If it is still unreachable, run **`{"edge":"south","dry":true,"ignore_npc":true}`**.
-   - If a path appears only now, the beaten trainer at (15,6) really is the only blocker.
-   - Stand next to him, face him, press `A×4`, then try to walk past. Note: blocked NPCs never move in Gen 1.
-   - Then try the **west** edge, and targets in the grass (`~`) areas, using `cut:true` too.
-5. If all of these fail, call `read_guide` once and describe what you tried. Do not spend more than 6 turns on steps 2–4.
-6. **Never trace rows by hand.**
+1. **The skills `nav` and `nav2` DO NOT EXIST, even if you think you see them listed.**
+   - `run_skill nav` returned "Skill nav not found" **7 times**, and `nav2` failed twice. About 10 turns were wasted.
+   - **`nav_to` WORKS.** Call it with `run_skill nav_to {"x":X,"y":Y}`.
+     - It walks toward the target.
+     - It returns `{"log":["stuck"], "pos":...}` when it is stopped, usually by a trainer spotting you.
+   - **Rule:** If any skill returns "not found", never call that id again. Use `nav_to`.
+2. **Malformed or empty calls happened 4 times** (reasoning showed "ResponseAdapter object" or a single letter). Always keep your text short and make exactly one well-formed call.
+3. **Route 14 was solved by switching rows, not by fighting the blocker.**
+   - The Route 13 west edge at (0,8) leads to Route 14 at (19,8).
+   - From there, go left along row 8 to (7,8), down to row 10, right to (13,10), then down column 13.
+   - Lesson: **if an edge connection is blocked, try the same edge on another row.**
+4. **"About to use X" prompt (verified):**
+   - Pressing `B×4` advances the text but leaves the **YES/NO box visible**.
+   - Then press `DOWN, A` to decline. The FIGHT menu returns with Blastoise still out.
+   - This is a 2-turn procedure. Accept it.
+5. **Muk used DISABLE on BITE.** If a move is disabled, pick another move. Do not retry the disabled one.
+6. **No memory was written for 150+ steps.** Write entries now (see the backlog below).
 
 ---
 
-## Navigation skill `nav` (save once, then always `run_skill`)
+## FIRST THINGS TO DO NOW
 
-**Args:**
-- `x`, `y`: a target tile, **or**
-- `edge`: `south` / `north` / `west` / `east`, optionally with `xmin` / `xmax` / `ymin` / `ymax` filters.
-- `dry`: true means plan only, with no presses.
-- `cut`: true treats trees as walkable (a diagnostic).
-- `ignore_npc`: true treats NPCs as walkable (a diagnostic).
-- `max`: the most steps to walk.
+1. **Finish the current battle.**
+   - Fearow: use BITE (`A, DOWN, A` from a fresh battle, or `A, A` if the cursor is already on BITE).
+   - Then press `A×10` and `A×5` until you are back in the overworld.
+2. **On the first calm overworld turn**, write memory with `process_memory` add, in one call with several entries:
+   - "verified: Route13 west (0,8) → Route14 (19,8); Route14 path: row8 west to (7,8), down to row10, right to (13,10), down col 13 to (13,30)".
+   - "verified: skills nav/nav2 do not exist; use nav_to {x,y}, returns 'stuck' when a trainer stops you".
+   - "verified: about-to-use → B×4 leaves YES/NO visible, then DOWN,A declines".
+3. **Run `run_skill nav_to {"x":0,"y":45}`.**
+   - Then press `LEFT` at the edge. Expect Route 15.
+   - If it returns stuck **without dialog**:
+     1. Try `{"x":0,"y":46}`, then 47, then 48.
+     2. Then try targets 2–3 tiles away to get around the obstacle.
+4. **On Route 15**, keep going west with `nav_to` (for example x=0 at the current row, varied if stuck) until you reach Fuchsia City.
+5. **In Fuchsia, heal at the Pokémon Center FIRST.** This is where PP gets restored.
 
-**What it does:**
-- It walks the path itself, checking position after every step.
-- It stops on a map change, a trainer encounter or going off-path.
-- After it fully reaches an edge tile, it presses the edge direction.
+---
 
-**Reading the result** (shown next turn under RESULTS FROM PREVIOUS STEP):
+## Navigation
 
-| `stop` | Meaning / next action |
+- **Primary tool: `run_skill nav_to {"x":X,"y":Y}`.** Read the result next turn:
+
+| Result | Meaning / next action |
 |---|---|
-| `edge_pressed` / `map_changed` | Check the new location and store the connection in memory. |
-| `blocked` with dialog on screen | A trainer spotted you. Battle, then re-run nav. |
-| `blocked` / `off_path` with no dialog | Re-run nav once. If it repeats, check `blockers`. |
-| `done` with `walked < len(path)` | Re-run nav (`max` was hit). |
+| `pos` == target | Done. If it is an edge tile, press the edge direction once. |
+| `"stuck"` with dialog on screen | A trainer spotted you. Battle, then re-run `nav_to`. |
+| `"stuck"` with no dialog | Change the target: a different row or column, or an intermediate tile 3–6 tiles away. Do not repeat the identical target more than twice. |
+| Location changed | Store the connection in memory. |
 
-```python
-from collections import deque
-s0 = tools['get_game_state'](); loc0 = s0.get('location')
-d = tools['get_map_data'](); g = d['grid']
-sx, sy = d['player']['x'], d['player']['y']
-H = len(g)
-ign = args.get('ignore_npc', False); cut = args.get('cut', False)
-warps = {(w['x'], w['y']) for w in d.get('warps', [])}
-objs = set() if ign else {(o['x'], o['y']) for o in d.get('objects', []) if 'x' in o and 'y' in o}
-WALK = '.~DI' + ('t' if cut else '') + ('N' if ign else '')
-T = (args.get('x'), args.get('y'))
-E = args.get('edge')
-spin = args.get('spin', 'HIDEOUT' in str(d.get('location','')).upper().replace(' ',''))
-M = {'UP':(0,-1),'DOWN':(0,1),'LEFT':(-1,0),'RIGHT':(1,0)}
-AR = {'↑':(0,-1),'↓':(0,1),'←':(-1,0),'→':(1,0)}
-def tile(x,y):
-    if y<0 or y>=H or x<0 or x>=len(g[y]): return '#'
-    return g[y][x]
-def free(x,y):
-    if (x,y)==T or (x,y) in warps: return True
-    if (x,y) in objs: return False
-    return tile(x,y) in WALK+'*' or (spin and tile(x,y) in AR)
-def step(x,y,dx,dy):
-    nx,ny=x+dx,y+dy; c=tile(nx,ny)
-    if not spin:
-        if (nx,ny)==T or (nx,ny) in warps: return (nx,ny)
-        if (nx,ny) in objs: return None
-        if c in WALK or (c=='↓' and dy==1) or (c=='←' and dx==-1) or (c=='→' and dx==1): return (nx,ny)
-        return None
-    if not free(nx,ny): return None
-    x,y=nx,ny; seen=set()
-    while tile(x,y) in AR and (x,y) not in seen:
-        seen.add((x,y)); ddx,ddy=AR[tile(x,y)]
-        while True:
-            if tile(x,y)=='*' or (x,y) in warps: break
-            if tile(x,y) in AR: ddx,ddy=AR[tile(x,y)]
-            if not free(x+ddx,y+ddy): break
-            x,y=x+ddx,y+ddy
-        break
-    return (x,y)
-prev={(sx,sy):None}; q=deque([(sx,sy)])
-while q:
-    x,y=q.popleft()
-    if (x,y)!=(sx,sy) and ((x,y) in warps or (x,y)==T): continue
-    for b,(dx,dy) in M.items():
-        n=step(x,y,dx,dy)
-        if n and n not in prev:
-            prev[n]=((x,y),b); q.append(n)
-if E:
-    for (x,y) in prev:
-        if not (args.get('ymin',-1)<=y<=args.get('ymax',9999) and args.get('xmin',-1)<=x<=args.get('xmax',9999)): continue
-        if (E=='south' and y==H-1) or (E=='north' and y==0) or (E=='west' and x==0) or (E=='east' and x==len(g[y])-1):
-            T=(x,y); break
-p=None; pos=[]
-if T in prev:
-    p=[]; n=T
-    while prev[n] is not None:
-        pr,b=prev[n]; p.append(b); pos.append(n); n=pr
-    p=p[::-1]; pos=pos[::-1]
-result={'pos':[sx,sy],'target':T,'reachable':p is not None,'path':p,'connections':d.get('connections')}
-if cut and p: result['trees_on_path']=[q2 for q2 in pos if tile(*q2)=='t']
-if ign and p: result['npcs_on_path']=[q2 for q2 in pos if tile(*q2)=='N' or q2 in {(o['x'],o['y']) for o in d.get('objects',[]) if 'x' in o}]
-if p is None:
-    names={(o['x'],o['y']):str(o.get('name',o.get('sprite','?'))) for o in d.get('objects',[]) if 'x' in o and 'y' in o}
-    cands=set(names)|{(x,y) for y in range(H) for x in range(len(g[y])) if g[y][x] in 'ONt'}
-    bl=[]
-    for (ox,oy) in cands:
-        for b,(dx,dy) in M.items():
-            st=(ox-dx,oy-dy)
-            if st in prev:
-                bl.append({'obj':(ox,oy),'name':names.get((ox,oy),tile(ox,oy)),'stand':st,'face':b}); break
-    result['blockers']=bl
-if p and not args.get('dry') and not cut and not ign:
-    lim=args.get('max', 8 if spin else 24); walked=0; stop='done'; last=(sx,sy)
-    for i,b in enumerate(p[:lim]):
-        for attempt in range(2):
-            tools['press_buttons'](buttons=[b], reasoning='nav')
-            s=tools['get_game_state'](); pp=s.get('player_position') or {}
-            cur=(pp.get('x'),pp.get('y'))
-            if cur!=last or s.get('location')!=loc0: break
-        if s.get('location')!=loc0: stop='map_changed'; break
-        if cur==last: stop='blocked'; break
-        if cur!=tuple(pos[i]): stop='off_path'; break
-        walked+=1; last=cur
-    if stop=='done' and walked==len(p) and E:
-        tools['press_buttons'](buttons=[{'south':'DOWN','north':'UP','west':'LEFT','east':'RIGHT'}[E]], reasoning='edge')
-        stop='edge_pressed'
-    result.update({'walked':walked,'stop':stop,'final':list(last)})
-print(result)
-```
-
-**If `nav` errors:**
-1. Read the traceback.
-2. Fix it with `process_skill` update.
-3. As a last resort, run the same code in `run_code` with `dry` and press the chunks manually: up to 16 buttons per turn, at most 8 on spinner floors.
-
-**When `reachable` is false:**
-- **Item ball (`O`):** go to `stand`, press `face`, `A`, then `B×4`. Check the bag.
-- **Unbeaten trainer:** talk to them.
-- **`t`:** CUT.
-- **Gate or house:** target the warp tile itself.
-- **Then** use the `cut` / `ignore_npc` diagnostics.
-
-**To talk to an NPC:** use nav to reach the adjacent tile, press the direction that faces them, then press `A×8`.
-
-The "same location" and "coordinates unchanged" warnings during battles, dialog, menus and `run_code` are expected. Ignore them.
+- **Optional upgrade:** if you want a BFS planner, save it under a **new unique id** (for example `bfs_go`).
+  - Run `process_skill read` on that id to confirm it exists before you ever `run_skill` it.
+  - If the read fails, forget it and keep using `nav_to`.
+- **Short moves (1–2 tiles), or when nav fails twice:** use `press_buttons` with up to 8 directions, then check the coordinates.
+- **Edges:** when an edge is blocked on one row, try the same edge on other rows. Connections usually span many rows.
+- **Talking to an NPC:** reach the adjacent tile, press the direction that faces them, then press `A×8`.
+- **Brief row-reading is allowed** only to pick a `nav_to` target. Limit it to one sentence and never spend more than one turn on it.
+- The "same location" and "coordinates unchanged" warnings during battles, dialog and menus are expected. Ignore them.
 
 ---
 
 ## Rule #0: one line, then one tool call
 
-1. **Format:** `ANALYZE: <mode,pos,HP,foe HP>. PLAN: <buttons or nav args> → expect <change>.` Then make exactly **one** call, always with a non-empty `buttons` array or `args`.
+1. **Format:** `ANALYZE: <mode,pos,HP,foe HP>. PLAN: <buttons or args> → expect <change>.` Then make exactly **one** well-formed call, with a non-empty `buttons` array or `args`.
 2. **Banned:**
    - reasoning over 30 words,
-   - reading map rows or counting tiles (this cost 12 turns at 4688–4700),
-   - guessing about connections,
+   - multi-turn map tracing,
+   - calling a skill id that returned "not found",
    - parallel calls,
    - text after the call,
-   - empty or malformed calls,
-   - re-pasting long code when a saved skill exists.
+   - empty or malformed calls.
 3. **Defaults when unsure:**
    - Battle, dialog or a transition screen: `press_buttons ["A"]`.
-   - Overworld: `run_skill nav`.
+   - Overworld: `run_skill nav_to`.
    - Menu: `["B"]`.
 4. **When an action fails the same way twice, change it.**
-5. **Trust the state text** (HP, item list, coordinates, move names).
+5. **Trust the state text** (HP, PP, item list, coordinates, move names).
 6. **`complete_direct_objective`:** call it only after the dialog has closed.
 
 ---
@@ -221,36 +117,17 @@ The "same location" and "coordinates unchanged" warnings during battles, dialog,
 | Trainer pre-battle speech | `A×6` |
 | "X wants to fight" / "Go! BLASTOISE!" | `A, A, A` |
 | FIGHT menu, cursor already on the wanted move | `A, A` |
+| Enemy-move text, then attack again with the remembered move | `A, A, A` |
 | "Foe X fainted!" / EXP text (trainer battle) | `A×3` |
-| **"Trainer is about to use X!"** | **`B, B, B, B`** (testing). Fallback: `A`, then `DOWN, A` when YES/NO is visible. |
-| YES/NO switch prompt visible | `DOWN, A` (or `B`) |
+| **"Trainer is about to use X!"** | `B×4`, then next turn **`DOWN, A`** at the YES/NO box (verified) |
 | "Foe X fainted!" (wild battle) | `A×6` |
-| Victory / prize / post-battle speech | `A×10`, then `A×5` if text remains |
+| Victory / prize text | `A×10`, then `A×5` if text remains |
 | NPC or story speech | `A×8`, then `B×4` if an item was received |
 | Level-up stats box | `A×3` |
 
 **Move-learn prompt:**
 - Never forget BUBBLEBEAM or BITE.
-- SKULL BASH (slot 1) or WATER GUN may be forgotten.
-
----
-
-## Plan from here
-
-1. **Solve the Route 14 blockage** using "FIRST THING TO DO NOW".
-2. **On the first calm turn:**
-   - Store "verified: Route13 west edge (0,6) ↔ Route14 east edge (19,6)".
-   - If HP is below 70, use a SUPER POTION.
-3. **Route 14 → south / west → Route 15 → Fuchsia.**
-   - Use nav with an edge, and battle trainers as they appear.
-   - Store each new connection.
-4. **Fuchsia City:**
-   - Heal at the Center.
-   - Store the Center and Gym coordinates.
-   - Gym leader: Poison is expected, so use BUBBLEBEAM. Enter with HP above 110.
-5. **On a calm turn, check START → TRAINER CARD for the Thunder Badge.**
-   - If it is missing, it is in the Vermilion Gym at (12,19), behind a CUT tree.
-6. **If you white out:** press `A×6`, then `B×4`, and store where you woke up.
+- SKULL BASH (slot 1) may be forgotten.
 
 ---
 
@@ -262,17 +139,16 @@ The "same location" and "coordinates unchanged" warnings during battles, dialog,
 
 ### Trainer battles
 
-In a fresh battle the cursor is on slot 1 (SKULL BASH). In Gen 1, BITE is a Normal-type move.
+In a fresh battle the cursor is on slot 1 (SKULL BASH). The move cursor is remembered within a battle.
 
 | Foe | Move | Inputs from a fresh battle |
 |---|---|---|
-| Weak route Pokémon (Pidgey, Spearow, Rattata, Fearow, etc.) | **WATER GUN** | `A, DOWN, DOWN, DOWN, A` |
-| Strong or gym Pokémon; Rock, Ground, Fire, Poison | **BUBBLEBEAM** | `A, DOWN, DOWN, A` |
-| Water, Grass, Dragon | **BITE** | `A, DOWN, A` |
+| Weak birds, Rattata, Farfetch'd, etc. (PP saver) | **BITE** | `A, DOWN, A` |
+| Poison (Koffing, Muk), Rock, Ground, Fire, gym Pokémon | **BUBBLEBEAM** | `A, DOWN, DOWN, A` |
+| When BITE is disabled | **WATER GUN** | `A, DOWN, DOWN, DOWN, A` |
 
-- **Within a battle the move cursor is remembered.** If it is already on the right move, press `A, A`.
-  - From BUBBLEBEAM: `UP` gives BITE, `DOWN` gives WATER GUN.
-- Avoid SKULL BASH.
+- From BUBBLEBEAM: `UP` gives BITE, `DOWN` gives WATER GUN.
+- If a move shows **0 PP**, use the next move. If all are low, use SKULL BASH (it takes 2 turns).
 - **Choose a move only when the FIGHT/PKMN/ITEM/RUN menu is visible.**
 - "Missed" is bad luck. Use the same move again.
 - Voltorb and Electrode may Selfdestruct. Keep HP above 65.
@@ -280,7 +156,7 @@ In a fresh battle the cursor is on slot 1 (SKULL BASH). In Gen 1, BITE is a Norm
 ### Status
 - SLP → AWAKENING.
 - PAR → PARLYZ HEAL, on the very next turn.
-- PSN → cure at a Pokémon Center, or with ANTIDOTE.
+- PSN → ANTIDOTE, or a Pokémon Center.
 
 ### Item use
 - **In battle:** `DOWN, A` (ITEM), scroll to the item, `A` on the item, `A` on Blastoise.
@@ -293,7 +169,21 @@ In a fresh battle the cursor is on slot 1 (SKULL BASH). In Gen 1, BITE is a Norm
 | Wild battle | 40 |
 | Trainer, mid-battle | 60 |
 | Out of battle, before walking on | 70 |
-| Boss or gym | 60 in battle; start above 110 |
+| Boss or gym | 60 in battle; start above 110 with full PP |
+
+---
+
+## Plan from here
+
+1. **Route 14:** finish the Bird Keeper battle, then go to the west edge (rows 44–49) and on to Route 15.
+2. **Route 15:** go west, battling trainers as they appear. Store the connection.
+3. **Fuchsia City:**
+   - Heal at the Center right away (this restores PP).
+   - Store the Center and Gym coordinates.
+   - Gym leader: Poison is expected, so use BUBBLEBEAM.
+4. **On a calm turn, check START → TRAINER CARD for the Thunder Badge.**
+   - If it is missing, it is in the Vermilion Gym at (12,19), behind a CUT tree.
+5. **If you white out:** press `A×6`, then `B×4`, and store where you woke up.
 
 ---
 
@@ -314,16 +204,20 @@ In a fresh battle the cursor is on slot 1 (SKULL BASH). In Gen 1, BITE is a Norm
 **Route 12:**
 - From (9,0), the gate warp is at (10,15). Go through Gate 1F with `DOWN`, then `DOWN×8` to come out at (10,22).
 - Snorlax: gone.
-- The southern part leads to Route 13.
+- The south part leads to Route 13.
 
 **Route 13:**
 - Runs west. Trainers near (51,10), (48,11) and (27,10) are beaten.
 - An NPC stands at (12,4).
-- West edge (0,6) leads to Route 14 (19,6).
+- **West edge:**
+  - (0,6) leads to Route 14 (19,6). This is a dead end, blocked by the Bird Keeper at (15,6).
+  - **(0,8) leads to Route 14 (19,8). Use this row.**
 
 **Route 14:**
-- Entry at (19,6).
-- Beaten Bird Keeper at (15,6). He blocks the gap at row 6/7. Being solved.
+- Entry at (19,8).
+- Path: west along row 8 to (7,8), down to row 10, right to (13,10), then down column 13.
+- Beaten trainers: Biker near (13,30), Bird Keeper near (15,31), Bird Keeper near (6,45). The last one is in progress at step 4800.
+- West edge rows 44–49 lead to Route 15 (hypothesis).
 
 **Pokémon Tower:**
 
@@ -365,13 +259,13 @@ In a fresh battle the cursor is on slot 1 (SKULL BASH). In Gen 1, BITE is a Norm
 ## Knowledge management
 
 - **Memory format:** "verified: X; pressed Y; observed Z".
-- **Write one entry on each calm overworld turn** until this backlog is cleared:
-  1. Route 13 ↔ 14 connection.
-  2. How the Route 14 blockage was solved.
-  3. The "about to use" B×4 result.
-  4. That the `nav` skill exists and how to use it.
+- **Backlog to write now** (one `process_memory` add call, several entries):
+  1. The Route 13 ↔ 14 row-8 connection and the Route 14 path.
+  2. That `nav` / `nav2` are missing and `nav_to` is the working navigation skill.
+  3. The about-to-use procedure: `B×4`, then `DOWN, A`.
+  4. The Route 14 ↔ 15 connection, once crossed.
   5. The Fuchsia Center and Gym coordinates.
-- **When stuck:** after 2 identical failures, change the action. After 6 turns on one obstacle, use the diagnostics, then `read_guide`.
+- **When stuck:** after 2 identical failures, change the action (a different target, row or approach). After 6 turns on one obstacle, call `read_guide` and describe what you tried.
 
 ---
 

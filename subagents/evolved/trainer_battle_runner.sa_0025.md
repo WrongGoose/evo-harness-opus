@@ -8,7 +8,7 @@ Runs an entire multi-Pokemon trainer or rival battle end-to-end. It batches text
 
 ## Directive
 
-Win the current trainer battle with minimal steps, setting battle style to SET if it is still SHIFT.
+Win the current trainer battle efficiently, conserving low-PP moves. Decline switch prompts. Return when back in the overworld with HP and PP status.
 
 ## Returns when
 
@@ -18,10 +18,12 @@ Context is overworld after the defeat and post-battle text (return WIN plus rema
 
 Run a full trainer battle from the pre-battle dialogue to the return to the overworld.
 
-First battle only: if the Options battle style is SHIFT, open START > OPTION, set BATTLE STYLE to SET, and save a memory note. Doing this once removes the 'Will you change Pokemon?' prompt on every enemy switch.
+Loop:
+- Advance text with A.
+- At the FIGHT menu, choose a super-effective or strong move. Conserve low-PP moves: if a key move has 5 PP or less, prefer high-PP neutral moves such as BITE or SKULL BASH against weak foes.
+- When the 'Will you change POKEMON?' YES/NO prompt appears after a KO, press B or select NO, unless the lead is below 30% HP or faces a bad matchup.
+- If a move gets DISABLED, pick the next-best move.
+- Remember that the move cursor persists between turns, and verify the selected move before confirming.
+- After victory, mash A through the EXP and prize text until the context is overworld.
 
-While the style is still SHIFT, when the YES/NO switch prompt appears, press B (equivalent to NO) in the same press batch as the preceding A presses. Example: when you see the 'about to use X' text, send A,B in one step.
-
-Combine text advancement with menu selection: once the move cursor is remembered, use A,A for the same move. Pick super-effective moves. Track HP and switch or heal if the active Pokemon drops below 25%.
-
-After victory, press A until the context is overworld. Then return. Do not re-plan navigation inside this subagent.
+If the lead drops below 25% HP, use a potion or switch. Report the final HP and PP state of key moves.
