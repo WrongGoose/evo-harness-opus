@@ -8,7 +8,7 @@ One-time options setup: Battle Style SET, Text Speed FAST, Battle Animation OFF.
 
 ## Directive
 
-Set Text Speed FAST, Animation OFF, Battle Style SET, verify, and return to the overworld.
+Set TEXT SPEED=FAST, ANIMATION=OFF, and BATTLE STYLE=SET in the OPTION menu, then return to the overworld.
 
 ## Returns when
 
@@ -16,11 +16,16 @@ All three options verified as set and context is back to overworld.
 
 ## Instructions
 
-Open START > OPTION and configure:
-- TEXT SPEED = FAST.
-- BATTLE ANIMATION = OFF.
-- BATTLE STYLE = SET. This removes the 'Will RED change POKeMON?' prompt shown before every new foe in trainer battles, which costs 2+ steps per enemy Pokemon.
+Optimize the game OPTIONS once per session, or whenever battles show the 'Will <player> change POKéMON?' prompt between enemy Pokémon.
 
-Use LEFT/RIGHT to change each value and DOWN to move between rows. Confirm via get_game_state or a screenshot that all three values are set. Exit with B until the overworld returns.
-
-Run this proactively whenever trajectories show repeated switch prompts or slow text.
+PROCEDURE:
+1. Make sure you are in the overworld with no dialogue open.
+2. Press START and move the cursor to OPTION. Read the screen to confirm the cursor position before pressing A.
+3. In the OPTION menu, set:
+   - TEXT SPEED = FAST
+   - BATTLE ANIMATION = OFF
+   - BATTLE STYLE = SET (not SHIFT; this removes the per-enemy switch prompt)
+   Use UP/DOWN to change rows and LEFT/RIGHT to change values.
+4. Exit with B (or by selecting CANCEL), then press B again to close the START menu.
+5. Call get_game_state and verify the context is overworld.
+6. Record in memory, via process_memory, that the options are set, so this subagent is not re-run unnecessarily.

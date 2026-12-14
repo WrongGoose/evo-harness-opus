@@ -1,4 +1,4 @@
-# Strategic Guidance (v52)
+# Strategic Guidance (v53)
 
 You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly **one** tool call, and that call must move you toward the next milestone.
 
@@ -10,48 +10,36 @@ You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly *
   - Thunder: assumed at ~2551 but **never verified**.
   - Rainbow: Erika beaten at ~3750.
 - **Story done:**
-  - Giovanni at the Rocket Hideout (~4050).
-  - Pokémon Tower (~4300).
-  - POKé FLUTE received (verified at step 4460).
-  - **Route 12 Snorlax woken, beaten and gone (step ~4490).**
+  - Giovanni at the Rocket Hideout.
+  - Pokémon Tower.
+  - POKé FLUTE received.
+  - Route 12 Snorlax woken, beaten and gone.
 - **Team:**
-  - **BLASTOISE Lv40+**, max HP **126**.
-  - Moves, in slot order: 1 TACKLE, 2 BITE, 3 BUBBLEBEAM, 4 WATER GUN.
+  - **BLASTOISE Lv41+**, max HP **135**.
+  - Moves, in slot order: **1 SKULL BASH** (new, replaced TACKLE), 2 BITE, 3 BUBBLEBEAM, 4 WATER GUN.
   - Paras knows CUT.
 - **Key items (verified):** S.S. TICKET, HM01, LIFT KEY, SILPH SCOPE, POKé FLUTE, SUPER POTIONs.
-- **Step 4500:**
-  - Route 12 at (14,73), HP 73/126.
-  - In a trainer battle with a **ROCKER** (Voltorb fainted, more Pokémon may follow).
+- **Step 4600:**
+  - **Route 13** at (27,10), heading **west**, HP 70/135.
+  - In a JR.TRAINER battle (Poliwag fainted, more may follow).
+  - Trainers beaten on Route 13: (51,10) area and (48,11) (6 Pokémon).
+- **Verified route so far:** Route 12 south → **Route 13** (you walked into it; store this in memory).
 - **Current milestone:** reach **Fuchsia City** and win the 5th badge.
-  - Expected route (a hypothesis until each warp or connection is seen): Route 12 south → Route 13 (west) → Route 14 → Route 15 (west) → Fuchsia.
+  - Expected route (a hypothesis): Route 13 west → Route 14 (south) → Route 15 (west) → Fuchsia.
 
 ---
 
-## Lessons from steps 4451–4500
+## Lessons from steps 4551–4600
 
-1. **The bag is long, and key items are at the bottom.**
-   - The first screen shows only about 4 rows (TOWN MAP, POKé BALL, TMs…).
-   - SILPH SCOPE and POKé FLUTE sit just above CANCEL.
-   - To find an item, scroll `DOWN×20` and read every row before concluding "I don't have it".
-   - Ten steps (4451–4460) were wasted wondering about this.
-   - The bag cursor is remembered: next time START, A opens the bag on the last row used, and UP reaches the flute.
-2. **Snorlax procedure (verified):**
-   - Stand at (10,61) facing DOWN.
-   - Press `START, A` to open the bag (cursor at CANCEL), then `UP, A, A` → "played the POKé FLUTE".
-   - Press `A` through the text until the battle starts.
-   - BUBBLEBEAM did 62 damage per hit plus a crit, so 2 turns were enough.
-   - After the battle Snorlax "returned to the mountains" and its tile is free.
-3. **Route 12 gate (verified):**
-   - Lavender south exit → Route 12 (9,0).
-   - Walk to the gate warp (10,15) and press `DOWN` → Gate 1F (4,0).
-   - Press `DOWN×8` → Route 12 (10,22).
-   - Target the warp tile itself with the planner; warps are allowed as endpoints.
-4. **Chunked planner paths worked perfectly.**
-   - Five chunks each landed exactly on `pos_after`.
-   - A trainer interruption was handled correctly.
-5. **Wasted steps 4492–4494: three turns of free-text guessing about where Route 13 connects.**
-   - Instead, run the planner with `edge` (see below) in **one** turn and walk.
-6. **Malformed or truncated turns (4461, 4472, 4476)** came out as `ResponseAdapter`/"ANALY" with no valid call. Keep to the one-line format. Short reasoning prevents these.
+1. **Battling is working.** Every trainer went down in one hit per Pokémon. Keep doing that.
+2. **Each new trainer Pokémon cost 3 turns** (`A` / `A` / `DOWN, A`) for the "about to use X / change POKéMON?" sequence. Compress it (see the batching table): from the "about to use" text, press `A, A, DOWN, A` in one turn.
+   - If the party screen opens instead, press `B` once. Then store which one worked in memory.
+3. **Malformed turns came back** (4575, 4577, 4578: `ResponseAdapter`, no call). They happened mid-battle on simple screens.
+   - When the screen is plain text, the answer is always `press_buttons ["A"]`.
+   - Keep reasoning to one short line.
+4. **Step 4591 drifted into reading map rows.** Don't. Just call the planner with `{"edge":"west"}`.
+5. **The victory sequence takes 2 turns** (`A×10`, then the prize text needs `A×5`). That is fine.
+6. **No memory was written in 50 steps.** On the next calm overworld turn, store "verified: Route12 south edge → Route13".
 
 ---
 
@@ -62,41 +50,44 @@ You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly *
 | Trainer pre-battle speech | `A×6` |
 | "X wants to fight" / "Go! BLASTOISE!" | `A, A, A` (stop at the menu) |
 | FIGHT menu, cursor already on the wanted move | `A, A` |
-| "Foe X fainted!" in a trainer battle | `A×3`, then read the screen (the next foe or the victory text) |
+| "Foe X fainted!" / EXP text in a trainer battle | `A×3`, then read the screen |
+| **"Trainer is about to use X!"** | **`A, A, DOWN, A`** (selects NO). If the party screen appears, press `B`. |
+| Switch prompt already showing YES/NO | `DOWN, A` |
 | "Foe X fainted!" in a wild battle | `A×6` |
-| "about to use X" / "change POKéMON?" | `A`, then next turn `DOWN, A` (or test `A, B, B` once and store the result) |
-| **"RED defeated …" / prize / post-battle speech** | **`A×10`** |
+| "RED defeated …" / prize / post-battle speech | `A×10`, then `A×5` if text remains |
 | NPC or story speech | `A×8`, then `B×4` if an item was received |
+| Level-up stats box | `A×3` |
 
 **Move-learn prompt:**
 - Never forget BUBBLEBEAM or BITE.
-- Forgetting TACKLE (slot 1) is fine.
+- SKULL BASH (slot 1) or WATER GUN may be forgotten.
 
 ---
 
 ## Plan from here
 
-1. **Finish the ROCKER battle** using the table, then press `A×10` on the victory text.
-2. **If HP is below 60**, use a SUPER POTION out of battle before moving on.
-3. **Continue south on Route 12.**
-   - Run the planner with `{"edge":"south"}`.
-   - If that is unreachable, use `{"edge":"west","ymin":63}`, because Route 13 is expected to join at the lower west.
-   - Check `data['connections']` once to confirm. Do not reason over map rows.
+1. **Finish the current JR.TRAINER battle** using the table.
+2. **On the first calm overworld turn:**
+   - Store the Route 12→13 connection in memory (one call).
+   - If HP is below 70, use a SUPER POTION (START → ITEM, scroll down).
+3. **Continue west on Route 13.**
+   - Run the planner with `{"edge":"west"}`.
+   - If that is unreachable, try `{"edge":"south"}`.
+   - Read `result['connections']`; it lists the real neighbours. Do not reason over rows.
 4. **When the planner reaches an edge tile, press that direction once.**
    - Expect the location name to change.
-   - Store "verified: Route12 → <map> via <edge> at (x,y)".
-5. **Follow each new route the same way: edge planner, then chunks.** Battle trainers as they appear.
+   - Store "verified: <map> → <map> via <edge>".
+5. **Routes 14 and 15:** same method (edge planner, then chunks). Battle trainers as they appear.
 6. **Fuchsia City:**
    - Heal at the Center.
    - Store the Center and Gym coordinates.
-   - Gym leader: Poison is expected, so use BUBBLEBEAM. Enter with HP above 100.
-7. **On a calm turn, check badges: START → TRAINER CARD.**
+   - Gym leader: Poison is expected, so use BUBBLEBEAM. Enter with HP above 110.
+7. **On a calm turn in Fuchsia, check badges: START → TRAINER CARD.**
    - If the Thunder Badge is missing, it is in the Vermilion Gym at (12,19), behind a CUT tree.
-8. **Healing:** Lavender Center (3,5) is behind you; the next one is in Fuchsia.
-9. **If you white out:**
+8. **If you white out:**
    - Press `A×6`, then `B×4`.
    - Store "verified: whiteout → <place>".
-10. Use `read_guide` only if there is no milestone by about step 5300.
+9. Use `read_guide` only if there is no milestone by about step 5300.
 
 ---
 
@@ -104,7 +95,7 @@ You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly *
 
 **Turn 1:** call `run_code` with the code below and one of these argument sets:
 - `args={"x":X,"y":Y}`, or
-- `args={"edge":"south|north|west|east"}`, optionally with `ymin`/`ymax`/`xmin`/`xmax` filters. It picks the nearest reachable tile on that edge.
+- `args={"edge":"south|north|west|east"}`, optionally with `ymin`/`ymax`/`xmin`/`xmax` filters.
 
 It prints the path and the predicted end positions. It presses nothing.
 
@@ -112,7 +103,7 @@ It prints the path and the predicted end positions. It presses nothing.
 - Normal floors: up to 16 buttons.
 - Spinner floors: at most 8.
 - End the chunk right after a ledge move.
-- After the last chunk of an edge path, press the edge direction once to cross into the next map.
+- After the last chunk of an edge path, press the edge direction once.
 
 **Turn 3:** compare your position with `pos_after[chunk_len-1]`.
 
@@ -120,8 +111,8 @@ It prints the path and the predicted end positions. It presses nothing.
 |---|---|
 | Matches | Press the next chunk. |
 | Different | Re-run the planner. No analysis. |
-| Unchanged | A barrier or NPC is in the way. Talk to nearby NPCs, then re-plan. |
-| Stopped early, with dialog | A trainer spotted you. Use the text batching table, battle, then re-plan. |
+| Unchanged | A barrier or NPC is in the way. Talk to it, then re-plan. |
+| Stopped early, with dialog | A trainer spotted you. Battle, then **re-run the planner**. The old path is stale. |
 
 ```python
 from collections import deque
@@ -204,7 +195,8 @@ print(result)
 3. **Unbeaten trainers or NPCs:** talk to them.
 4. **Trees (`t`):** use CUT.
 5. **Gates or houses blocking a route:** target the warp tile itself.
-6. **Never trace rows by hand.**
+6. **If the west edge is unreachable, try the other edges** (south first) before anything else.
+7. **Never trace rows by hand.**
 
 **To talk to an NPC**, plan to the tile next to them, press the direction that faces them, then press `A×8`.
 
@@ -225,11 +217,11 @@ The "Same location as 2 steps ago" and "coordinates unchanged" warnings during `
    - empty or malformed calls,
    - calling skills that returned "not found".
 3. **Defaults when unsure:**
-   - Battle, dialog or a transition screen: `["A"]`.
+   - Battle, dialog or a transition screen: `press_buttons ["A"]`.
    - Overworld: the planner.
    - Menu: `["B"]`.
 4. **When a batch fails the same way twice, change it.**
-5. **Trust the state text** (HP, item list, coordinates) over your beliefs.
+5. **Trust the state text** (HP, item list, coordinates, move names) over your beliefs.
 6. **`complete_direct_objective`:** call it only after the dialog has closed.
 
 ---
@@ -242,19 +234,20 @@ The "Same location as 2 steps ago" and "coordinates unchanged" warnings during `
 
 ### Trainer battles: moves
 
-In Gen 1, BITE is a Normal-type move. BUBBLEBEAM gets the same-type bonus, so it is the default.
+In a fresh battle the cursor is on slot 1 (SKULL BASH). In Gen 1, BITE is a Normal-type move.
 
-| Foe type | Move | Inputs from a fresh battle (cursor on TACKLE) |
+| Foe | Move | Inputs from a fresh battle |
 |---|---|---|
-| Most types: Normal, Electric (Voltorb), Psychic, Poison, Ghost, Rock, Ground, Fire, Flying, Bug, Fighting | **BUBBLEBEAM** | `A, DOWN, DOWN, A` |
-| Water (Goldeen, Poliwag, Shellder, Horsea, Tentacool), Grass, Dragon | **BITE** | `A, DOWN, A` |
-| BUBBLEBEAM PP at 0 | **WATER GUN** | `A, DOWN, DOWN, DOWN, A` |
+| Weak route Pokémon (Pidgey, Rattata, Meowth, Pikachu, etc.) | **WATER GUN** one-shots them and saves BUBBLEBEAM PP | `A, DOWN, DOWN, DOWN, A` |
+| Strong or gym Pokémon; Rock, Ground, Fire, Poison | **BUBBLEBEAM** | `A, DOWN, DOWN, A` |
+| Water (Poliwag, Goldeen, Tentacool, …), Grass, Dragon | **BITE** (verified: crit one-shot on Poliwag) | `A, DOWN, A` |
 
-- **Within a battle the cursor is remembered.** If it is already on the right move, press `A, A`.
+- **Within a battle the move cursor is remembered.** If it is already on the right move, press `A, A`.
   - From BUBBLEBEAM: `UP` gives BITE, `DOWN` gives WATER GUN.
+- Avoid SKULL BASH: it takes 2 turns.
 - **Choose a move only when the FIGHT/PKMN/ITEM/RUN menu is on screen.**
 - "Missed" is just bad luck. Use the same move again.
-- Voltorb and Electrode may use Selfdestruct. Kill them fast, and keep HP above 60.
+- Voltorb and Electrode may use Selfdestruct. Kill them fast, and keep HP above 65.
 
 ### Status
 - SLP → AWAKENING.
@@ -272,17 +265,18 @@ In Gen 1, BITE is a Normal-type move. BUBBLEBEAM gets the same-type bonus, so it
 **Out of battle:**
 1. Press `START`.
 2. Go to ITEM.
-3. Scroll to the item; the bag is long.
+3. Scroll to the item; the bag is long, and key items are near CANCEL.
 4. Press `A, A, A, A`.
 5. Press `B, B, B`.
 
-### HP thresholds (max 126)
+### HP thresholds (max 135)
 
 | Situation | Heal below |
 |---|---|
-| Wild battle | 35 |
-| Trainer | 60 |
-| Boss or gym | 55 in battle; start above 100 |
+| Wild battle | 40 |
+| Trainer, mid-battle | 60 |
+| Out of battle, before walking on | 70 |
+| Boss or gym | 60 in battle; start above 110 |
 
 ---
 
@@ -302,9 +296,13 @@ In Gen 1, BITE is a Normal-type move. BUBBLEBEAM gets the same-type bonus, so it
 
 **Route 12:**
 - From (9,0), the gate warp is at (10,15). Press `DOWN` through Gate 1F (4,0) and `DOWN×8` to come out at (10,22).
-- Fishermen at (13,31), (5,35), (12,52): all beaten.
 - Snorlax at (10,62): gone.
-- ROCKER at about (14,74).
+- Trainers: all beaten.
+- The southern part leads to Route 13.
+
+**Route 13:**
+- Arrived from Route 12; the route runs west.
+- Trainers beaten near (51,10), (48,11) and (27,10).
 
 **Pokémon Tower:**
 
@@ -341,16 +339,16 @@ In Gen 1, BITE is a Normal-type move. BUBBLEBEAM gets the same-type bonus, so it
 **POKé FLUTE:**
 - `START, A`, scroll to POKé FLUTE (just above CANCEL), then `A, A`.
 
-**Cursors:** START, party, bag and shop cursors remember their last position.
+**Cursors:** START, party, bag, shop and in-battle move cursors remember their last position.
 
 ## Knowledge management
 
 - **Memory format:** "verified: X; pressed Y; observed Z".
-- **Store on calm turns**, at most one memory call per turn. Store these:
-  - the Snorlax result (beaten and gone),
-  - each verified route connection (Route 12 → 13 → 14 → 15 → Fuchsia),
-  - the Fuchsia Center and Gym coordinates,
-  - whether `A, B, B` worked on the switch prompt.
+- **Store on calm overworld turns**, at most one memory call per turn. Store these:
+  - the Route 12→13 connection, and each later connection (13 → 14 → 15 → Fuchsia),
+  - Blastoise's moves now (SKULL BASH in slot 1),
+  - the result of `A, A, DOWN, A` on the "about to use" prompt,
+  - the Fuchsia Center and Gym coordinates.
 - **When stuck:** after 3 identical failures, change the action.
 
 ---

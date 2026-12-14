@@ -1,3 +1,3 @@
 # Wartortle moveset: BITE + BUBBLEBEAM; Disable/confusion handling
 
-BLASTOISE move slots, top to bottom: 1 TACKLE, 2 BITE, 3 BUBBLEBEAM, 4 WATER GUN. The move cursor remembers the last move used, so check where it is before pressing DOWN/UP. TACKLE does nothing to Ghosts. Use BITE on Psychic types (e.g., Drowzee). BUBBLEBEAM and WATER GUN handle most Rocket Pokemon. To handle Disable or confusion, switch to another damaging move.
+Wartortle moveset (as of step ~4597) includes WATER GUN, SKULL BASH and BITE. WATER GUN is the default; the cursor is remembered, so A,A uses it again. Use BITE (one DOWN from SKULL BASH in the move list) against Water types like Poliwag. Always check the move-list cursor before confirming. Disable/confusion: if a move is disabled, pick another; if confused, keep attacking or heal.

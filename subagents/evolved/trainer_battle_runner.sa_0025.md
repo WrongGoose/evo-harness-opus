@@ -8,7 +8,7 @@ Runs an entire multi-Pokemon trainer or rival battle end-to-end. It batches text
 
 ## Directive
 
-Win the current trainer battle with minimal steps: auto-decline switch prompts, batch-advance all text, use the best known move, heal only if HP below 30%. Return when the overworld returns.
+Finish the current trainer battle (from dialogue through prize text) using batched A presses, declining the switch prompt, and choosing super-effective moves. Return when back in the overworld, reporting the party HP summary and any level-ups or new-move prompts.
 
 ## Returns when
 
@@ -16,17 +16,26 @@ Context is overworld after the defeat and post-battle text (return WIN plus rema
 
 ## Instructions
 
-You are a self-contained trainer battle loop. Run until the battle ends and the overworld returns. Never hand control back mid-battle for routine screens.
+You run ONE complete trainer battle, from trainer speech to returning to the overworld, with as few tool calls as possible.
 
-Each turn, call get_game_state once and classify the screen, then act:
-(a) Pre-battle or post-battle dialogue, 'wants to fight', 'Go X!', fainted, EXP gained, level up, 'defeated', or prize money text: press A x6 in one press_buttons call.
-(b) 'Will RED change POKeMON?' / switch prompt, or 'about to use X': press DOWN then A to choose NO. If the YES/NO box is not open yet, press A, A, DOWN, A. Exception: choose YES only if the lead is below 25% HP or the matchup is terrible and a healthy party member exists.
-(c) Battle main menu (FIGHT/PKMN/ITEM/RUN): press A to open FIGHT.
-(d) Move menu: pick the strongest super-effective or STAB move with PP left. Remember which move worked last time (e.g. BITE one-shotting water Pokemon on Route 12) and reuse it. Navigate the cursor with UP/DOWN relative to its current position, then press A.
-(e) 'Grew to level' or 'learn new move' prompt: keep good damaging moves. When asked to forget a move, delete the weakest status or low-power move. If unsure, decline.
-(f) Lead HP below 30%: use a Potion/Super Potion via ITEM if available, or switch to a healthy party member.
-(g) Whiteout or blackout text: stop and return FAILURE.
-
-Batch presses aggressively; text screens never need single presses.
-
-Track what fills the screen after each action. If the same screen repeats 3 times with no change, press B once, then A, and re-check.
+PROCEDURE (repeat until the context is overworld):
+1. Call get_game_state. Read the context, the active Pokémon's HP and moves, and the enemy species and HP.
+2. DIALOGUE / TEXT phases: trainer speech, 'wants to fight', fainted text, EXP text, level-up stats, victory text, prize text, 'about to use X'.
+   - Press A in batches of 6-10 in ONE press_buttons call. Do not use one call per text box.
+   - Extra A presses are harmless.
+3. SWITCH PROMPT ('Will <player> change POKéMON?' with YES/NO): press B, or DOWN then A, to decline. Keep the lead unless its HP is below 30% and a healthy benched Pokémon resists the enemy.
+4. BATTLE MENU (FIGHT/PKMN/ITEM/RUN):
+   - Press A to open FIGHT, read which move the cursor is on, move UP/DOWN to the chosen move, then press A.
+   - Then press A×4 in the same call so the attack text plays out.
+5. MOVE CHOICE:
+   - Prefer a super-effective move.
+   - Do not use a Water move against Water/Grass Pokémon; use a Normal or Dark move (e.g. BITE) instead.
+   - Otherwise use the strongest STAB move that has PP left.
+   - Avoid two-turn moves like SKULL BASH unless the enemy is slower and you have a large HP lead.
+6. SAFETY:
+   - If the active Pokémon's HP falls below 25% and the enemy is still healthy, open ITEM and use a Potion or Super Potion. Otherwise switch to a healthy, resistant party member.
+   - Never try RUN in a trainer battle.
+   - If the entire party faints, return immediately.
+7. Coordinates never change during a battle, so ignore 'movement blocked' or 'loop' warnings while the context is battle.
+8. Always write an explicit text reasoning string. Never emit empty or object-only reasoning.
+9. After the prize text, verify the context is overworld, then return.
