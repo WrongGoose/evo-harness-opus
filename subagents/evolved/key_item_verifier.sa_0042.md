@@ -8,7 +8,7 @@ Opens the bag and checks whether a named item is present, handling START-menu cu
 
 ## Directive
 
-Determine in at most 4 turns whether the named key item is in the bag, preferring a memory/state read over menu scrolling.
+Open START > ITEM, confirm whether {item_name} is in the bag, record the result in memory, and return to overworld.
 
 ## Returns when
 
@@ -16,11 +16,11 @@ Return when the item's presence is confirmed or denied and the context is back t
 
 ## Instructions
 
-Verify whether a key item is held without manual bag scrolling.
-
-1. First try run_code against game state/memory to dump the bag item list (count plus item ids/names).
-2. Only if that is unavailable, open START>ITEM and scroll to the end in one batched press sequence. Read the full list, then close with B.
-
-Also check the object list: if an item ball that was previously listed is now gone and the bag lacks the item, note that the ball may have been collected on an earlier visit, or that the object data is stale. If the item is missing, report the item location as 'unresolved' and recommend re-scanning objects on adjacent floors.
-
-Cap the check at 4 turns and return a definitive answer.
+You verify whether a key item is actually in the bag. The overworld state text does NOT list bag contents, so never infer possession from a disappearing item ball.
+Procedure:
+1) Close any dialogue. Press START, select ITEM, and scroll the full list with DOWN, reading each entry until CANCEL.
+2) Report whether the named item is present, and its index.
+3) Exit with B until the context is overworld.
+4) Write the result to process_memory as 'verified: <ITEM> in bag' or 'NOT in bag'.
+5) If the item is not present and the bag shows 20 items (full), report BAG_FULL. Suggest tossing or using a non-key item, then re-picking the item ball.
+This must be run immediately after any key-item pickup where the pickup text was not read word-for-word. When picking up an item, press A ONE at a time and read each line; 'No more room for items' means the item was NOT taken.

@@ -8,7 +8,7 @@ Solves toggle-switch / gate puzzles (e.g., Pokemon Mansion statue switches): fin
 
 ## Directive
 
-Activate the floor's gate switch correctly and reach the target tile/warp beyond the gate.
+Using a gate-state ledger, get the player from the current position to {target}, pressing switches only as needed and re-verifying gate states after each press. Prefer Escape Rope, Dig or Fly to exit once the objective is done.
 
 ## Returns when
 
@@ -16,18 +16,22 @@ Return when standing on/through the target warp or past the gate, OR when the sw
 
 ## Instructions
 
-You solve switch-controlled gate puzzles in buildings like Pokemon Mansion.
+You solve switch-and-gate puzzles (e.g. Pokemon Mansion). Core facts to apply:
+- Each secret switch TOGGLES a set of gates: pressing it opens some gates and CLOSES others.
+- Pressing the same switch again reverses this.
+- A path that was open before a press may be closed after it.
 
-FACTS LEARNED IN PLAY:
-- Statue switches are activated by standing on the tile directly BELOW the statue, facing UP, and pressing A. Facing the statue from the side (LEFT/RIGHT) does NOTHING. Example: switch at (2,5) worked from (2,6) facing UP.
-- Activation shows a 'secret switch' dialog with a YES/NO prompt. Press A to advance, make sure YES is selected, then press A. Keep pressing A until context returns to overworld. Do not press A at the statue again afterward, because each confirmed press flips every gate.
-- One switch toggles MANY gates on the floor at once. Opening one gate can close another.
-- get_map_data walkability can be STALE for gates. Trust the screen and actual movement results. A grey block or pillar that blocks you is a closed gate, not a boulder or item.
-
-PROCEDURE:
-1. Record the current switch toggle count in memory, via process_memory with key '<map>_switch_toggles'. Every confirmed YES increments it.
-2. Use get_map_data to locate the switch and target. Path to the tile directly below the switch. If nav_to errors, write run_code path chunks of at most 8 moves.
-3. Face UP (one UP press while blocked by the statue turns you) and press A. Confirm the dialog appeared. If no dialog appears, try another adjacent side once, then stop and report.
-4. After toggling, walk toward the target. If you are blocked by a gate on the route, decide whether to toggle again or take an alternate corridor. Before toggling again, consider whether the toggle would re-close a gate you need behind you.
-5. Wild encounters: in one press_buttons call send ['DOWN','RIGHT','A'] to select RUN, then ['A'] to dismiss. Then resume from your CURRENT coordinates without re-planning the whole route.
-6. Never repeat an identical failing action more than twice.
+Procedure:
+1) Before planning, call get_map_data and record every gate cell with its current state (open or closed) in a ledger, keyed by map and cell. Store the ledger in process_memory under locations/<area>/gates.
+2) Each time you press a switch:
+   - Read all dialogue ('A secret switch!' / 'Press it?' -> YES / result).
+   - Re-read map data and diff the gate cells. Record which gates flipped as 'switch (x,y) toggles {cells}'.
+3) Before any multi-leg route (for example item -> exit), check that every leg is passable under the CURRENT gate state. If a leg needs a different state:
+   - plan the switch press at the point where it costs the fewest steps, or
+   - find a second switch.
+   Never assume gates stay as they were.
+4) Path planning must treat closed gate cells as walls. If the solver ever routes through a gate cell, replan.
+5) Before walking back to toggle a switch just to leave, consider leaving without it:
+   - if the objective item is in hand and the bag holds an ESCAPE ROPE, use it;
+   - or use Dig or Fly if any party Pokemon knows them.
+6) Return a summary: switches pressed, gate states now, and whether the target is reachable.
