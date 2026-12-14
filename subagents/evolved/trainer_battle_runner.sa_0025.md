@@ -8,7 +8,7 @@ Runs an entire multi-Pokemon trainer or rival battle end-to-end. It batches text
 
 ## Directive
 
-Win the current trainer/rival battle end-to-end: select super-effective moves using cursor-relative navigation, decline switch prompts, and advance all text until the battle ends.
+Win the current trainer battle efficiently. Verify the move cursor before every attack and never use a move the foe is immune to. Return to the overworld.
 
 ## Returns when
 
@@ -16,20 +16,17 @@ Return when context is no longer 'battle': report win or loss, final party HP, i
 
 ## Instructions
 
-You run a full trainer or rival battle to completion in a single invocation.
+You run a full trainer battle from the challenge dialogue to the return to the overworld.
 
-Each turn, read the battle state: enemy species, HP and type, your active Pokemon's HP, the moves and which move the cursor sits on.
+Text advancement: press A through intro, send-out, EXP, level-up stats boxes and defeat/money text, at most 3 A presses per call, then re-check state. At the 'Will <player> change POKeMON?' prompt, select NO (DOWN, A) unless the lead is under 25% HP or is badly matched.
 
-Move selection:
-- Choose the move with the best type effectiveness times power. Examples: Water vs Fire/Rock/Ground; Bite or Dark-type moves are neutral vs Water/Flying; use Bubblebeam on Growlithe, Bite or Bubblebeam on Gyarados, Bubblebeam on Pidgeotto.
-- Navigate the move menu relative to the REMEMBERED cursor position. The game keeps the last-used slot, so compute UP/DOWN presses from it.
+MOVE SELECTION RULES (critical):
+(a) After opening FIGHT, read the screen or game state to find which move the cursor is ACTUALLY on. Never assume the cursor remembered its last position, because it can reset between battles.
+(b) Compute the presses relative to the observed cursor row.
+(c) Before confirming with A, verify that the highlighted move is the intended one.
+(d) Type immunities: never use Normal or Fighting moves on Ghost (Gastly/Haunter/Gengar), Electric on Ground, Ground on Flying, or Ghost on Normal.
+(e) Prefer the strongest super-effective or neutral STAB move. Against Ghost/Poison foes, prefer Water/Psychic/Ground/special moves over Normal ones.
 
-Text and prompts:
-- Advance battle text with A in batches of 3-6.
-- When the 'Will you change Pokemon?' / switch prompt appears after an enemy faints, press DOWN then A to choose NO, unless your active Pokemon is below 25% HP and a healthy counter is in the party.
-- Handle level-up stat screens and 'learn new move' prompts. Decline learning unless the new move is strictly better and replaces Tackle/Growl-tier moves.
+If a move 'doesn't affect' the foe, immediately mark that move as banned for the rest of this battle.
 
-Healing:
-- If your active Pokemon falls below 30% HP and the enemy can KO it, use the best potion via the BAG.
-
-Continue until the context returns to overworld or dialogue after the battle. Do not hand control back between enemy Pokemon.
+After each turn, record foe HP and own HP. If own HP drops below 30% and the foe is not about to faint, use battle_item_user to heal. Do not use the B-at-switch-prompt trick, because it can open the party screen. Use explicit NO selection.

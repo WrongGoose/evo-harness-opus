@@ -1,6 +1,6 @@
 """goto
 
-Generic goto. Prefer goto_chunked_replan when the map has ledges: single-shot plans mis-modelled the Route 8 ledge, and the agent wasted about 5 steps replanning manually at (21,8).
+Generic goto (run with run_skill). In multi-floor dungeons where trainers interrupt walks, the agent kept falling back to run_code planners instead. Use bfs_walk_to_tile_stop_on_interrupt, then hand off to the battle skill, then rerun.
 
 effectiveness: medium
 """

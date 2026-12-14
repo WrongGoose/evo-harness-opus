@@ -1,4 +1,4 @@
-# Strategic Guidance (v48)
+# Strategic Guidance (v49)
 
 You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly **one** tool call, and that call must move you toward the next milestone.
 
@@ -9,81 +9,82 @@ You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly *
   - Cascade (~1958).
   - Thunder: assumed at ~2551 but **never verified**.
   - Rainbow: Erika beaten at ~3750.
-- **Rocket Hideout (steps 4000–4050, inferred):**
-  - You beat Giovanni and healed at the Celadon Pokémon Center. HP was 119/119 at step 4051, and the poison was gone.
-  - **The SILPH SCOPE is not yet confirmed.** Check the state's item list on the next calm turn.
-  - If it is missing, record that in memory and go back to Hideout B4F (25,2).
+- **Rocket Hideout:** Giovanni was beaten around step 4050.
+- **SILPH SCOPE is held.** Verified indirectly: ghosts in the Tower show up as "GASTLY", so they can be identified.
+- **Rival:** beaten on Pokémon Tower 2F, around step 4150.
 - **Team:**
-  - **BLASTOISE**, about Lv39 after the level-up at step 4085. Max HP is **123**.
-  - Moves: TACKLE (slot 1), BITE (slot 2), BUBBLEBEAM (slot 3), plus one more.
+  - **BLASTOISE Lv40**, max HP **126**.
+  - Moves: TACKLE (slot 1), BITE (slot 2), BUBBLEBEAM (slot 3), plus a 4th.
   - Paras knows CUT.
-- **Key items:** S.S. TICKET, HM01 CUT, TM01, TM21, LIFT KEY, and SILPH SCOPE (needs verifying).
-- **Healing items:** POTION ×5 or fewer, about 2 SUPER POTIONs, PARLYZ HEAL ×3, AWAKENING ×2. The state's item list is the truth.
-- **Step 4100:** Pokémon Tower 2F at (15,5), in the **rival battle**.
-  - His Pidgeotto, Gyarados and Growlithe have fainted. Blastoise has 102/123 HP.
-  - Hypothesis for what is left: Kadabra, then Ivysaur. Use **BITE on both**. BUBBLEBEAM is weak against Grass.
-- **Current milestone:** finish the rival battle, then climb the Pokémon Tower to rescue Mr. Fuji at the top.
+- **Key items:** S.S. TICKET, HM01 CUT, TM01, TM21, LIFT KEY, SILPH SCOPE.
+- **Healing items:** a few POTIONs, about 2 SUPER POTIONs, PARLYZ HEAL ×3, AWAKENING ×2. The state's item list is the truth.
+- **Step 4200:**
+  - Position: Pokémon Tower **6F** at (15,5), with HP 99/126.
+  - The Channeler at (15,5) area is beaten.
+  - Target: the stairs to 7F at **(9,16)**.
+  - The planner said **unreachable** for that target. A Poké Ball item at (6,8) is the likely blocker; see "When `reachable` is false" below.
+- **Current milestone:** reach 7F, beat the Rockets, rescue Mr. Fuji, and get a new key item (hypothesis: POKé FLUTE).
 
 ---
 
-## What worked in steps 4051–4100 (keep doing it)
+## What worked in steps 4151–4200 (keep doing it)
 
-- **Planner chunks gave clean travel all the way.** The route was Celadon → Route 7 → Underground Path → Route 8 → Lavender → Tower 2F, about 25 turns in total.
-- **Proven route, Celadon → Lavender:**
-  1. Celadon east edge (row 10) → Route 7 (0,2).
-  2. Gate building → stairs (4,4) → Underground Path West–East.
-  3. Walk along row 4, then row 2, to the exit at (47,2).
-  4. Route 8 building: walk DOWN to the exit.
-  5. Route 8 (13,4) → east edge at row 8 → Lavender (0,8).
-  6. Lavender: UP×2, then RIGHT×14 along row 6 to (14,6), then UP into the Tower.
-  - **Store this in memory if it is not stored yet.**
-- **Tower stairs:** the 1F→2F stairs are at (18,9). On 2F, the stairs to 3F are near (3,9). That is a hypothesis from the map; verify it.
-- **Battle choices were good.** BUBBLEBEAM one-shot Growlithe. BITE was used on Gyarados. Reading the move cursor on screen worked.
+- **Planner and then one chunk** climbed four floors in about 35 turns. Each floor took about 3 turns.
+- **The 5F purified zone healed fully.** Standing on (11,9) on 5F restored HP 59→123. This is verified.
+- **BUBBLEBEAM one-shots Channeler Gastly.**
+- **The move cursor is remembered within a battle.** Step 4165 reused it on BUBBLEBEAM.
+- **At "Will RED change POKéMON?", `DOWN, A` = NO works.** This is verified.
+- **Wild battle RUN works.** Sequence: `A`, then `DOWN, RIGHT, A`, then `A`.
 
 ## What wasted steps (fix these)
 
-1. **Three empty or malformed turns (4065, 4076, 4091).** Every turn must contain exactly one real tool call.
-   - Unsure in battle: `["A"]`.
-   - Unsure in the overworld: run the planner.
-2. **Map-reading turns on Route 8 (4063–4064).** You traced rows by hand after the position missed the prediction. **Never do this.** Re-run the planner straight away.
-3. **The planner missed its prediction at a ledge.**
-   - **Rule:** on normal maps, **end each chunk right after any ledge move** (the `↓`, `←` or `→` tiles). Then compare positions and re-plan.
-   - Ledges may move you 2 tiles, which the planner does not model.
-4. **Battle text advanced one `A` at a time (4082, 4086, 4087, 4096, 4097).**
-   - Single A presses were used to avoid saying YES to "Will you switch?".
-   - **Hypothesis to test once:** in Gen 1, `B` also advances text and picks **NO** at a YES/NO prompt. After a foe faints, press `B×5`. Expect the battle menu against the next foe, with no party screen.
-   - If this is verified, store it and use `B×5` after every faint.
-   - If the party screen opens, press `B` once to return.
+1. **Seven empty or malformed turns.** They happened at 4155, 4159, 4173, 4180, 4198, 4199 and 4200, and are logged as "ResponseAdapter" or "tool_calls" with no action.
+   - **Every one followed long reasoning or map-tracing.**
+   - **Rule:** write at most 30 words, then make the call.
+   - If you notice yourself tracing rows or tiles, STOP and call the planner, or press `["A"]` / `["B"]`.
+2. **Hand-reading the map when the planner said unreachable (4187, 4199).** Use the `blockers` output of the planner instead. It now lists the items and NPCs that seal off your target.
+3. **TACKLE used on Gastly (4190).**
+   - Step 4190 sent `A, FIGHT…, DOWN, DOWN, A` while text was still showing. The first A was eaten by the text, so the cursor landed on TACKLE.
+   - **Verified: Normal moves do NOT affect Ghosts.**
+   - **Rule:** never combine text-advance and move selection in one press. Choose a move only when the battle menu (FIGHT/PKMN/ITEM/RUN) is visible on screen.
+4. **Battle text pressed one `A` per turn.** Steps 4160–4170 took 11 turns for one 2-Pokémon battle.
+   - **Rule:** use `A×3` for battle text.
+   - If you land on "Will RED change POKéMON?", press `DOWN, A`.
+   - If you land on the party screen, press `B` once. Either way it costs only 1 extra turn, which is cheaper than single presses.
 
 ---
 
 ## Plan from here
 
-1. **Finish the rival battle.**
-   - Text showing: `A×6`, or `B×5` after a faint.
-   - Kadabra or Ivysaur: **BITE**, which is FIGHT and then the slot 2 cursor. Read the cursor first.
-   - Any other species: BUBBLEBEAM.
-   - Heal with a SUPER POTION below 60 HP.
-   - After the win, press `A×6` and store "verified: rival Tower 2F beaten, his team was …".
-2. **Verify the SILPH SCOPE** in the item list, then store the result.
-3. **Climb the Tower.** For each floor:
-   1. Run the planner to the next stairs warp. Pick the warp whose `dest_map` is the floor above.
-   2. **Store the stairs coordinates in memory** for each floor.
-4. **Ghosts (hypothesis):**
-   - With the SILPH SCOPE, ghosts become identifiable (likely Gastly or Haunter).
-   - **Normal moves (TACKLE, and probably BITE in Gen 1) may do nothing to Ghosts.** Use **BUBBLEBEAM**.
-   - Wild ghosts: RUN.
-   - Channelers are trainers: fight them with BUBBLEBEAM.
-   - If "It doesn't affect" appears, store it as verified.
-5. **Healing:**
-   - Hypothesis: a floor in the middle of the Tower has a purified zone that heals you. Step on it and watch for HP going back to full.
-   - Otherwise go back to the Lavender Center at (3,5) if HP drops below 50 and you have no SUPER POTION.
-6. **Top floors:**
-   - Expect a special ghost blocking the path, then Rocket grunts, then Mr. Fuji.
-   - Talk to everyone, press `A×6`, and watch the item list for new key items (hypothesis: a POKé FLUTE).
-   - Store each result.
-7. **Badge check** on a calm turn: START → TRAINER CARD. If the Thunder Badge is missing, Vermilion Gym (12,19) is a later target.
-8. **If you white out:**
+1. **Reach the 7F stairs from 6F (9,16).**
+   1. Run the planner (the updated code below) to (9,16).
+   2. If it is unreachable, read `blockers`. For an item ball:
+      1. Run the planner to the listed stand tile.
+      2. Press the face direction and then `A`.
+      3. Press `B×4` to close the text.
+      4. Check that the item list grew.
+      5. Re-plan to (9,16).
+   3. If the only blocker is an unbeaten Channeler, walk into her line of sight or talk to her.
+2. **Ghost Marowak (hypothesis).**
+   - Near the 6F→7F stairs, a ghost that is identified as MAROWAK may block the way. You probably cannot run from it.
+   - Use **BUBBLEBEAM**, which is strong against Ground.
+   - Heal if HP drops below 55.
+   - Store the result.
+3. **7F.**
+   - Expect Rocket grunts, then Mr. Fuji.
+   - Fight the grunts with BUBBLEBEAM. Use BITE on Psychic types.
+   - Talk to Fuji and press `A×6`.
+   - Expect to be warped to Fuji's house in Lavender. Talk to everyone there.
+   - **Watch the item list for a new key item (POKé FLUTE?).** Store it as "verified: …".
+4. **Healing while in the Tower:**
+   - The 5F purified zone at (11,9) heals fully. To get there, take the 6F stairs at (18,9) down to 5F.
+   - The other option is the Lavender Center at (3,5).
+5. **After Fuji:**
+   - On a calm turn, check badges: START → TRAINER CARD.
+   - If the Thunder Badge is missing, go to the Vermilion Gym at (12,19).
+   - Otherwise, a POKé FLUTE probably wakes the sleeping Pokémon that blocks a route (hypothesis). Look for an NPC or blocker you could not pass before, and try the flute next to it.
+   - Use `read_guide` only if there is no milestone by about step 4950.
+6. **If you white out:**
    - Press `A×6`, then `B×4`.
    - Store "verified: whiteout → <place>".
    - Heal, then return using the stored routes.
@@ -106,7 +107,7 @@ You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly *
 | Matches | Press the next chunk. |
 | Different | Re-run the planner. No analysis. |
 | Unchanged | A barrier, gate or trainer is blocking you. Talk to nearby unbeaten trainers or NPCs, then re-plan. |
-| Stopped early, with dialog | A trainer spotted you. Press `A×6`, battle, then re-plan. |
+| Stopped early, with dialog | A trainer spotted you. Press `A×3` per turn, battle, then re-plan. |
 
 ```python
 from collections import deque
@@ -159,12 +160,29 @@ if T in prev:
         pr,b=prev[n]; p.append(b); pos.append(n); n=pr
     p=p[::-1]; pos=pos[::-1]
 result={'pos':[sx,sy],'spin':spin,'reachable':p is not None,'path':p,'pos_after':pos}
+if p is None:
+    names={(o['x'],o['y']):str(o.get('name',o.get('sprite','?'))) for o in d.get('objects',[]) if 'x' in o and 'y' in o}
+    cands=set(objs)|{(x,y) for y in range(H) for x in range(len(g[y])) if g[y][x] in 'ON'}
+    bl=[]
+    for (ox,oy) in cands:
+        for b,(dx,dy) in M.items():
+            st=(ox-dx,oy-dy)
+            if st in prev:
+                bl.append({'obj':(ox,oy),'name':names.get((ox,oy),tile(ox,oy)),'stand':st,'face':b}); break
+    result['blockers']=bl
 print(result)
 ```
 
 **When `reachable` is false:**
-- Try another candidate, such as another warp or a tile next to the target. NPC tiles are blocked.
-- If every candidate fails, go back to the stairs you came from.
+1. Look at `blockers`. Each entry gives an object you can reach, the `stand` tile and the `face` direction.
+2. Item balls (`O`, or names containing BALL) can be picked up to clear the path:
+   1. Plan to `stand`.
+   2. Press `face`, then `A`.
+   3. Press `B×4`.
+   4. Re-plan.
+3. Unbeaten trainers: talk to them and battle.
+4. Otherwise try a tile next to the target, or another warp.
+5. **Never trace rows by hand.**
 
 **Warnings:** the "Same location as 2 steps ago" warning after a `run_code` turn is expected. Ignore it.
 
@@ -191,7 +209,8 @@ print(result)
    - After 3 failures, change approach.
 5. **Trust the state text** (HP, item list, coordinates) over your beliefs.
 6. **Dialog:**
-   - Speeches and battle text: `A×6`.
+   - Speeches: `A×6`.
+   - Battle text: `A×3`.
    - After receiving an item: `B×6`.
 7. **Ignore** the "coordinates unchanged" and "possible loop" warnings during battles, dialog and menus.
 8. **`complete_direct_objective`:** call it only after the dialog has closed.
@@ -210,20 +229,23 @@ print(result)
 
 | Foe | Move |
 |---|---|
-| Rock, Ground, Fire or Poison | **BUBBLEBEAM** (slot 3). Also the default for anything else. |
-| Ghost | **BUBBLEBEAM** only. Never use Normal moves. |
+| Ghost (Gastly, Haunter, ghost Marowak) | **BUBBLEBEAM** (slot 3) only. **Verified: TACKLE does nothing to Ghosts.** |
+| Rock, Ground, Fire or Poison | **BUBBLEBEAM**. Also the default for anything else. |
 | Grass, Water or Psychic | **BITE** (slot 2) |
 
-- "Missed" is just bad luck. Press `A×6` and use the same move again.
+- "Missed" is just bad luck. Press `A×3` and use the same move again.
 
 **Move cursor:**
-- The cursor resets to TACKLE at the start of each battle. From TACKLE: BITE is `DOWN, A`; BUBBLEBEAM is `DOWN, DOWN, A`.
+- **Choose a move only when the FIGHT/PKMN/ITEM/RUN menu is on screen.** Never prefix move inputs with text-advance A's.
+- At the **start of each new battle** the cursor is on TACKLE:
+  - BUBBLEBEAM is `A, DOWN, DOWN, A`.
+  - BITE is `A, DOWN, A`.
 - Within a battle the cursor is remembered. Read it on screen before pressing.
 - After using an ITEM, press `UP` to get back to FIGHT.
 
 **After a foe faints:**
-- Press `B×5`. This is a hypothesis: B should advance text and answer NO to "Will you switch?". Test it once, then store the result.
-- If you are at the switch prompt itself, press `DOWN, A`.
+- Press `A×3`.
+- At "Will RED change POKéMON?", press `DOWN, A` to answer NO (verified).
 
 **Status:**
 - SLP → AWAKENING.
@@ -241,51 +263,64 @@ print(result)
 3. Scroll to the potion.
 4. Press `A, A, A, A`.
 5. Press `B, B, B`.
-- This takes about 4 turns.
 
 **After a battle:**
 1. Press `A×6`.
 2. If HP < 65, or for SLP/PAR, use an item.
 
-**Evolution:** press `A` only.
+**Evolution and level-up stat boxes:** press `A`.
 
 **Move-learn prompt:** never forget BITE or BUBBLEBEAM. Forgetting TACKLE is fine.
 
-### HP thresholds (max 123)
+### HP thresholds (max 126)
 
 | Situation | Heal below |
 |---|---|
 | Wild battle | 35 |
-| Trainer or rival | 60 |
-| Boss | 55 in battle; start above 100 |
+| Trainer | 60 |
+| Boss or ghost Marowak | 55 in battle; start above 100 |
 
 ---
 
 ## Verified locations and routes
+
+**Celadon → Lavender:**
+1. Celadon east edge (row 10) → Route 7 (0,2).
+2. Gate building → stairs (4,4) → Underground Path.
+3. Walk along row 4, then row 2, to the exit at (47,2).
+4. Route 8 building: walk DOWN to the exit.
+5. Route 8 (13,4) → east edge at row 8 → Lavender (0,8).
+6. Lavender: UP×2, then RIGHT×14 along row 6 to (14,6), then UP into the Tower.
 
 **Lavender Town:**
 - Center (3,5).
 - West exit (0,7–8) → Route 8.
 - Tower door is UP from (14,6).
 
-**Pokémon Tower:**
-- 1F: you arrive at (10,17). Stairs up at (18,9).
-- 2F: the rival was at (14,5). Stairs up near (3,9) (needs verifying).
+**Pokémon Tower (stairs):**
+
+| Floor | Arrive at | Stairs up |
+|---|---|---|
+| 1F | (10,17) | (18,9) |
+| 2F | — | near (3,9) |
+| 3F | — | (18,9) |
+| 4F | (18,9) | (3,9), reached from (4,11) by `UP, LEFT, UP` |
+| 5F | (3,9) | (18,9) |
+| 6F | (18,9) | (9,16), but blocked: see `blockers` |
+
+- **5F purified zone:** (11,9) heals fully.
+- Wild Gastly appear on 5F.
 
 **Celadon:**
 - **Doors:**
-  - Pokémon Center door (41,9). You exit to (41,10).
-  - Game Corner door (28,19). Enter with UP from (28,20).
+  - Pokémon Center door (41,9).
+  - Game Corner door (28,19).
   - The east edge at row 10 leads to Route 7.
-- **Mart 2F clerk:** stand at (5,5), face UP, press A.
-  - SUPER POTION ¥700.
-  - PARLYZ HEAL and AWAKENING ¥200 each.
-- **Trees regrow** when the map reloads.
+- **Mart 2F clerk:** stand at (5,5), face UP, press A. SUPER POTION ¥700.
 
 **Rocket Hideout:**
 - Entrance: the poster at (9,4), faced from (9,5).
 - B3F stairs (19,18) lead to B4F (19,10).
-- The B4F gate opens only after both guard Rockets are beaten.
 
 **Other cities:**
 - **Cerulean City:** Center (19,17), Mart (25,25).
@@ -310,18 +345,15 @@ print(result)
 
 - **Memory format:** "verified: X; pressed Y; observed Z".
 - **What to store now, on calm turns:**
+  - the Tower stairs table,
+  - the 5F heal tile,
+  - "Ghosts immune to Normal",
+  - "DOWN,A = NO at switch prompt",
   - the Celadon→Lavender route,
-  - the Tower stairs on each floor,
-  - the rival's team,
-  - whether the SILPH SCOPE is held,
-  - the result of the B-at-switch-prompt test,
-  - any Ghost immunity you observe.
-- **Optional, at most once:** save the planner as a skill.
-  1. Call `process_skill add` with `id:"bfs_path"` and the code.
-  2. On the next turn, read it back and confirm the `code` field exists.
-  3. If it is missing, keep using `run_code`.
+  - whatever the 6F blocker turns out to be,
+  - Fuji's reward.
+- Store at most one memory call per calm turn. Never do it in the middle of a battle.
 - **When stuck:** after 3 identical failures, change the action.
-- Use `read_guide` only if there is no new milestone by about step 4800.
 
 ---
 

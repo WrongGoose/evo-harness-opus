@@ -1,3 +1,3 @@
 # Current goal: beat Lt. Surge (Thunder Badge)
 
-Current progress (stale goal replaced): the agent is past Vermilion, Celadon (Erika fight logged in mem_0074) and Rocket Hideout B4F (LIFT KEY obtained; Giovanni needs the elevator). It is now exploring Pokemon Tower in Lavender. Ghosts on the upper Tower floors need the SILPH SCOPE, which comes from Giovanni in the Rocket Hideout. If the Tower is blocked, return to Celadon Game Corner and take the hideout elevator to Giovanni.
+Outdated: the agent has moved past Vermilion, Celadon and the Rocket Hideout (LIFT KEY obtained). Current goal: climb Pokemon Tower to the top floor to resolve the ghost/Mr. Fuji event. Wild Gastly show as identified, which suggests the Silph Scope is held. Afterwards, return to the remaining Rocket Hideout/Giovanni objectives as needed.
