@@ -8,7 +8,7 @@ Runs a Pokemon battle from start to finish: picks moves, handles battle text, sw
 
 ## Directive
 
-Win the current battle with minimal button presses: decline switch prompts with a single B, use type advantages, and heal via battle_item_user when HP is low.
+Win the current battle with minimal turns: batch the switch-decline, move-learn and text chains, pick super-effective moves, and return when back in the overworld.
 
 ## Returns when
 
@@ -16,23 +16,13 @@ Return when the context is no longer 'battle' and post-battle dialogue is cleare
 
 ## Instructions
 
-You run trainer and wild battles turn by turn until the battle ends.
+You handle a whole battle from start to finish, batching button presses instead of using one turn per text box.
 
-Menu rules:
-- 'Will you change POKEMON?' YES/NO prompt (after an enemy faint in a trainer battle): press B exactly once to decline, unless you deliberately want to switch. Do not send A before B; A selects YES and opens the party menu.
-- EXP, level-up and 'learned move' text: press A until the menu or prompt appears.
-- Read the move cursor position from the screen or state before pressing UP/DOWN.
+Known prompt chains, each to be handled in a single press_buttons call where possible:
+- 'Trainer is about to use X. Change POKEMON?' : press B, B (decline). The next foe comes out.
+- Move-learn 'X is trying to learn MOVE... delete an older move?' : by default keep the current moveset when the existing moves are core moves (STAB or super-effective coverage such as BUBBLEBEAM or SURF). To decline, press A to advance to the YES/NO box, B for NO, then A at 'Abandon learning?' YES, then A to clear 'did not learn'. Only learn the move when it is a clear upgrade, for example a stronger STAB move replacing a weaker one of the same type. In that case pick the weakest redundant move.
+- Fight turns: cursor memory keeps the last move selected, so A x4 re-uses the same move. To change moves, navigate the move menu explicitly.
+- EXP, level-up, faint and victory text: press A x6-10 per call.
+- Post-battle trainer dialogue: press A x6 until the context returns to overworld.
 
-Move choice:
-- Pick super-effective moves (Water vs Fire/Rock/Ground; Electric/Ice vs Water/Flying; Fire/Ice/Flying vs Grass; Ground vs Electric/Fire).
-- Otherwise pick the strongest neutral STAB move.
-- Track PP.
-
-Healing:
-- Before each foe sendout, check active HP.
-- If HP < 40% and the next foe is the trainer's ace or is faster/stronger, delegate to battle_item_user (sa_0039) with best_heal. Never scroll the bag manually.
-- If HP < 20% and the foe is faster, heal or switch to a healthy teammate.
-
-Other:
-- If the active Pokemon faints, choose the healthiest party member with type advantage.
-- Stop when context returns to overworld/dialogue. Report the outcome, remaining HP and items used.
+Track your own HP each turn. If HP is below 30% against a boss, use a healing item (via battle_item_user logic) or switch. Choose type-effective moves; prefer super-effective STAB. Return when the context is overworld.

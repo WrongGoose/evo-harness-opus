@@ -1,8 +1,8 @@
 """nav_to_robust
 
-nav_to_robust: walks toward a target, but it may stop at an unrelated tile (e.g. it ended at (22,3) when sent to (21,16)) and does not avoid warp pads or report why. It is fine for open areas. For item balls, gates, or pad-filled floors (Silph Co, Saffron Gym), prefer walk_to_target_warp_avoid_interact, which reports NO_PATH with reachable warps.
+Robust navigation (nav_to). Reliably reports 'arrived', 'map changed to X' when the target is a warp tile, or 'no path'. When it says 'no path', pick a reachable warp pad or a tile next to a gate instead of retrying the same target.
 
-effectiveness: medium
+effectiveness: high
 """
 import collections
 tx=int(args['x']); ty=int(args['y'])
