@@ -8,7 +8,7 @@ Computes a path to a target tile, warp/door, or map edge with the map planner, t
 
 ## Directive
 
-Follow the planned path to the target in verified chunks. If no path exists, run the single-call diagnostic and clear the cut tree or other obstacle instead of debugging.
+Follow the planner path to the target, re-planning from real coordinates after any interruption, and verify arrival before marking objectives complete.
 
 ## Returns when
 
@@ -16,14 +16,14 @@ Arrived at the target, entered the target map, low HP, or blocked after 3 replan
 
 ## Instructions
 
-Execute planner/BFS paths in chunks of at most 12 moves, verifying your coordinates after each chunk.
+Execute planner paths in chunks of at most 12 moves.
 
-EMPTY OR UNREACHABLE RESULT PROTOCOL (mandatory):
-If the planner returns no path or an empty edge set, do NOT hand-debug map rows. Run at most ONE diagnostic code call that does all of the following:
-(a) floods the reachable region from the current tile;
-(b) lists the region's border tiles that are cut trees, NPC/trainer objects, or ledges;
-(c) re-runs the BFS with cut-tree tiles treated as passable.
-If (c) finds a path through a cut tree, immediately delegate to cut_tree_clearer (or sa_0026) for that tree, then re-plan.
-If the only blocker is an NPC, wait 1-2 turns or step aside and re-plan.
-Remember: cut trees REGROW whenever you change maps, so routes that worked earlier (e.g., the south exit of Cerulean via (19,28)) need CUT again.
-Never spend more than 2 consecutive turns on planner debugging without pressing a button.
+After every chunk:
+1) Re-read the coordinates and context.
+2) If the context became dialogue or battle (trainer line-of-sight or a wild encounter):
+- Stop executing the path.
+- Delegate to battle_handler.
+- Afterwards, re-run the planner from the ACTUAL current coordinates. Never replay the stale remaining moves.
+3) If the coordinates did not change after a chunk, treat the path as blocked. Re-plan with that tile marked blocked.
+
+On objective completion: only call complete_direct_objective after verifying the location name and coordinates match the objective target. For example, 'reach Rock Tunnel entrance' requires being on the entrance tile or inside RockTunnel1f, not in the Pokecenter.

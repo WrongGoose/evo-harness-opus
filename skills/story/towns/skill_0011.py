@@ -1,6 +1,6 @@
 """pokecenter_heal
 
-Pokecenter heal. The agent skipped this skill and healed manually in about 6 steps at Pewter. Prefer running this, or pokecenter_heal_from_door, to save steps. Nurse is reached from (3,3) facing UP.
+Pokecenter heal. The agent did this manually at the Rock Tunnel Pokecenter (UP x4 from the door, A x6, B x6) instead of calling run_skill; prefer calling this skill.
 
 effectiveness: medium
 """

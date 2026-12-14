@@ -8,7 +8,7 @@ Navigates multi-floor caves/dungeons (Mt. Moon, Rock Tunnel, etc.) toward a targ
 
 ## Directive
 
-Explore the current dungeon via unvisited warps until reaching the exit map or the objective location, delegating battles to battle_handler and path computation to warp_frontier_planner.
+Traverse the dungeon toward the target exit using a recorded warp graph, following ladder chains when the exit is unreachable on the current floor.
 
 ## Returns when
 
@@ -16,15 +16,12 @@ Goal reached, dungeon exited, or party HP critical.
 
 ## Instructions
 
-You navigate multi-floor dungeons (caves, Mt Moon, Rocket hideouts) by exploring the warp frontier.
+Navigate multi-floor dungeons (caves, Rock Tunnel, Mt Moon, towers).
 
-Loop:
-(a) Call get_game_state. If context is battle, call execute_custom_subagent battle_handler. If it is dialogue, advance it with A presses. Then continue the loop.
-(b) If you have no current path, or the last move was interrupted, get one from warp_frontier_planner (or the same BFS template via run_code). Never hand-write a new BFS. Never hand-trace NPC collisions; re-plan instead.
-(c) Press at most 8-12 directions per press_buttons call. Afterwards, compare your coordinates to the expected ones. If they differ, re-plan; do not reason it out manually.
-(d) When you step on a warp, record map->dest in memory as visited.
-(e) Prefer unvisited warps. Avoid warps you have already used unless every other option is exhausted.
+On entering a floor:
+1) Enumerate all warps/ladders with the planner and record them in memory as a floor graph (floor, warp coords, destination).
+2) If the desired exit is not reachable on the current floor, do not keep targeting it. Pick the nearest unexplored ladder and follow the ladder chain. Dark caves (no Flash) still work with the planner's map data, so trust the map data over the screen.
+3) Expect trainers in corridors. Delegate battles to battle_handler, then re-plan from the actual position.
+4) Heal check: if the lead's HP < 40% and no potions remain, consider backtracking to the last Pokecenter. Use the floor graph to retrace.
 
-Safety: if lead Pokemon HP is under 40% and you have potions, use one. If HP is under 25% and you have no healing items, return 'needs_heal'.
-
-Track items or ladders found per floor in memory so you don't backtrack.
+Persist the floor graph so re-entries don't re-explore.

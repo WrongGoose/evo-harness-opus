@@ -1,3 +1,3 @@
 # Current goal: deliver OAK's PARCEL
 
-DONE (stale): OAK's PARCEL was delivered long ago.
+DONE: OAK's PARCEL was delivered long ago. This goal is obsolete.
