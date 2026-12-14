@@ -10,7 +10,7 @@ Model: `claude-opus-5-5`
 | `skills/` | code it wrote to do things in the game (155) |
 | `subagents/` | helpers it defined for itself (63) |
 | `memory/` | what it decided was worth remembering (118) |
-| `milestones.md` | how far it has got (34 reached) |
+| `milestones.md` | how far it has got (35 reached) |
 | `evolution_log.jsonl` | one line per evolution pass: what was created, changed or retired |
 
 Everything here was written by the model. Nothing is edited by hand.
