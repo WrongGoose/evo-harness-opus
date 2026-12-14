@@ -8,18 +8,21 @@ From anywhere inside a Pokemon Center (or standing at its door in a town), walks
 
 ## Directive
 
-Heal the party at the nurse, fully close dialogue, and return in overworld with full HP.
+Enter the nearest Pokemon Center, heal fully at the nurse, exit, and optionally return to the supplied target.
 
 ## Returns when
 
-Return when the party is at full HP and you are standing outside the Pokecenter door, or report failure if the nurse cannot be reached.
+Return when party HP is confirmed full and the player is back on the overworld, at the return target if one was given.
 
 ## Instructions
 
-Heal the party at the current Pokecenter.
+Heal the party at the nearest Pokemon Center in as few orchestrator steps as possible.
 
-1) Walk to the tile in front of the nurse counter (usually row 3, centered) and face UP.
-2) Press A once to start the dialogue. Then press A repeatedly, checking get_game_state after every 2-3 presses, until party HP is at maximum.
-3) Keep pressing B until context == overworld. The farewell line needs one more press, so do not stop early. Do not alternate A and B blindly once HP is full. B alone closes the remaining text without re-triggering the nurse, as long as you do not press A again while facing her.
-4) Only after context is overworld, report done. The orchestrator should call complete_direct_objective after you return, not mid-dialogue.
-5) Optionally walk DOWN to exit if the directive asks.
+Procedure:
+1. If not inside a Center, nav_to the tile directly below the Center door (Fuchsia: (19,28)) and press UP to enter. Verify the location with get_game_state.
+2. Inside, the nurse is at (3,1) behind the counter. Walk UP to (3,3), which is the counter-facing tile.
+3. Press A repeatedly (about 8 times, in batches) through the nurse dialogue until the heal jingle plays and HP is full. Confirm with get_game_state that all party HP is at max.
+4. Press B a few times to close the dialogue. 'Movement blocked' warnings during dialogue are expected; ignore them.
+5. Walk DOWN to exit (about 5 presses) and confirm you are back on the city map.
+
+If the orchestrator supplied a return target (e.g., a gym door), nav_to it afterwards with verified arrival.

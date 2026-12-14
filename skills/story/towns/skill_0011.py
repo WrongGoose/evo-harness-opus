@@ -1,8 +1,8 @@
 """pokecenter_heal
 
-Pokecenter heal. Do not mix B presses into the heal dialogue, because B cancels at the YES/NO prompt. Prefer pokecenter_nurse_heal_A_only.
+Pokecenter heal. Verified at Fuchsia: enter the door, go UP to the counter front at (3,3), then press A×8 and A×3/B×4 to close the dialogue, which restores full HP.
 
-effectiveness: low
+effectiveness: high
 """
 P = tools['press_buttons']
 loc = str(tools['get_game_state']().get('location', ''))
