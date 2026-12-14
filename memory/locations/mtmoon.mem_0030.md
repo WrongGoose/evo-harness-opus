@@ -1,0 +1,3 @@
+# Mt Moon B2F route from B1F warp (21,17) to warp (5,7) (observed)
+
+Arrive on B2F at (21,17) via the B1F warp at (21,17). The planner path to the unvisited warp (5,7) goes: east along row 16 to about (36,16), south to (34,26)-(34,29), west along row 31 to about (12,31), then north up the x=11/12 column. A Team ROCKET trainer stands in the x=11 column around y=16-19. He was DEFEATED at step ~1296 (team: Rattata Lv13, then Zubat). Use WATER GUN on Zubat. A Super Nerd stands near (12,8) next to warp (5,7); expect a battle and possibly the fossil choice. Wild Geodude appear here: WATER GUN one-shots them and TACKLE is not very effective. If a run_code planner errors (e.g. 'name v not defined'), fix the variable and rerun once instead of looping.

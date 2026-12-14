@@ -1,0 +1,3 @@
+# Cerulean center/Mart -> east exit to Route 9 (planner says unreachable)
+
+Coming from Route 9, the east edge (39,16) leads into the center via ledges, at about (32,21) then (22,19). This is one-way: from the Mart door (25,26) the planner finds no path back to (39,16), (36,21) or (32,29). Do NOT debug the planner; a 14-step loop was wasted on this. Workaround being tried: go to (19,27), face DOWN, and CUT the tree at (19,28) with PARAS. Then take the southern corridor (rows 29-30, open across), go east to columns x=36-37, and head north to row 16, then east off (39,16). Status: unverified; confirm and update.

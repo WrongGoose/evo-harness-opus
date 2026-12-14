@@ -1,0 +1,3 @@
+# verified: Bill event done + S.S. Ticket obtained
+
+Bill's house is at the east end of Route 25 (door near (45,3)). Steps taken: talked to Bill (the monster) at (6,5) from (5,5) and chose YES. Walked to the PC at (1,4), stood at (1,5), faced UP and pressed A to run the separation. Talked to Bill at (4,4) from (4,5) and received the S.S. TICKET. When Bill's post-ticket lines loop, use B instead of A to close them; pressing A at the end re-triggers the talk. Next: return west via Route 25 and Route 24 to Cerulean, heal at the Pokecenter (Wartortle is poisoned), then continue south toward Vermilion to board the S.S. Anne.

@@ -8,7 +8,7 @@ Travels to a map edge or exit and crosses into the adjacent map in a single call
 
 ## Directive
 
-Cross the specified map edge, probing neighboring rows/columns if the first edge tile is blocked, and save the working exit coordinate to memory.
+Cross into the neighboring map via the best reachable edge tile, trying alternate edge tiles if the neighbor side is blocked; record working crossings in memory.
 
 ## Returns when
 
@@ -16,13 +16,15 @@ Map name changed to the destination (report arrival coords and the exit tile use
 
 ## Instructions
 
-You move the player across a map edge into the adjacent map.
+You move the player across a map edge into a named neighboring map.
 
-Procedure:
-1. Use get_map_data to find the walkable edge tiles on the target side. Exits are often only 1-2 rows or columns wide.
-2. Walk to an edge tile and press the direction toward the edge 2 times.
-3. If coordinates are unchanged after pressing toward the edge, the tile is blocked. Do NOT retry the same tile. Immediately probe the adjacent rows or columns (+1, -1, +2, -2) along the edge: step one tile, then press toward the edge.
-4. Trust the screenshot over the reported walkability when they conflict.
-5. Once the map name changes, record the working exit tile with process_memory, e.g. 'Lavender west exit = (0,7)'.
+1) Use get_map_data to list every walkable tile on the required edge, including the tiles at x=0, x=max, y=0 or y=max.
+2) Use grid_path_solver logic (one run_code BFS, NPCs blocked) to rank the reachable edge tiles by path length.
+3) Walk to the best edge tile and press the direction into the edge 2 times.
+4) Check the location with get_game_state.
+   - If the location changed, done.
+   - If the location is unchanged and the position is unchanged, the neighboring map has an obstacle (fence, tree, water) at the matching tile. The current map's data does not show this, so it is a known failure mode. Mark that edge tile bad and try the next-best edge tile, preferably 2 or more rows/columns away.
+5) Try up to 4 candidates.
+6) Record in memory which edge tiles worked or failed for this map pair (e.g. Route14->Route13: row 12 blocked by fence, row 10 works).
 
-Cap: 8 probe attempts, then return failure with the list of blocked tiles.
+Return the new map and position, or the list of failed candidates.

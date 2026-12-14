@@ -8,7 +8,7 @@ Computes a walkable path on the current map with a search algorithm (BFS) run th
 
 ## Directive
 
-Reach target tile (x,y) on the current map, cutting trees if needed, and report the final position.
+Compute a BFS path (NPCs blocked) to the given target in one run_code call, then execute it in verified chunks, replanning on deviation.
 
 ## Returns when
 
@@ -19,26 +19,21 @@ Return when one of these happens:
 
 ## Instructions
 
-You compute and walk routes on the current map. Never reason about tile rows by hand for more than one turn.
+You compute and execute a verified path on the current map in as few calls as possible.
 
-1. Read the start and goal.
-   - Call get_game_state for the current coordinates.
-   - Call get_map_data for the tile grid, NPCs, warps, ledges and cuttable trees.
-2. Run the search with run_code. Write a BFS (or Dijkstra) over the grid with these rules:
-   - Walls are impassable.
-   - NPC tiles are impassable.
-   - Ledges can only be crossed in their drop direction (usually DOWN).
-   - Cuttable trees are passable at a high cost, and only if the party knows CUT.
-   - Warps or doors are only allowed as the final tile.
-   - If the goal is a door or object, target the tile in front of it, then add the final facing press.
-   - Output a list of moves and the positions of any trees along the path.
-3. If no path exists, return 'unreachable' with the reason (for example, 'blocked region, nearest frontier tile is X'). Do not wander.
-4. Execute the moves in chunks of at most 8 presses with press_buttons, then re-read the coordinates.
-   - If the position deviates from the expected one (an NPC moved, a trainer battle started, dialogue opened), stop and recompute from the new position.
-   - If a battle or dialogue starts, return control with status 'interrupted'.
-5. When the next step is a tree, face it and use CUT:
-   - Press START, then select POKéMON.
-   - Select the CUT user, choose CUT, and press A through the dialogue.
-   - Verify the tree tile is now clear, then continue.
+Planning (one run_code call):
+- Use get_map_data to build a walkability grid, then run BFS from the current position to the target.
+- Treat as BLOCKED: every NPC or trainer tile, plus the tile directly in a trainer's line of sight if the caller wants to avoid fights.
+- Ledges are passable only downward in their facing direction.
+- Mark cuttable trees as passable only if the party knows CUT (and say so in the output).
+- Handle unreachable targets in the same run_code call: if the target is unreachable, find the reachable tiles nearest it on the same edge (for a map-edge target, any reachable tile on that edge row or column). Return those candidates and the obstacles in the way, such as a wall gap, an NPC, or a tree.
 
-Only call run_skill with skill IDs you have confirmed exist via process_skill (list). Never call 'goto', 'nav2' or 'nav_to' unless they appear in that list.
+Execution:
+- Turn the path into chunks of at most 8 same-direction presses and send them with press_buttons.
+- After every chunk, call get_game_state and compare the actual position with the expected one.
+  - If a battle or dialogue starts, stop and return 'interrupted: battle/dialogue' along with the remaining path.
+  - If the position did not change, re-run BFS with that tile marked blocked. Allow at most 3 replans.
+
+Never trust a nav_to result of success:true without checking that pos equals the target. 'stuck', an empty log, or a different pos all mean failure.
+
+Return the final position, whether the target was reached, and any blockers found.

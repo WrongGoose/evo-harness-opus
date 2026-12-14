@@ -1,0 +1,3 @@
+# Route 5 -> Underground Path -> Route 6 (observed)
+
+Route 5 <-> Underground Path <-> Route 6, verified both ways. Northbound from Vermilion: exit Vermilion north at x=18 into Route6 (8,35). Planner path goes to (13,28), then RIGHT to x=14, then UP to about (14,17), then RIGHT×3 and UP to the Underground door at (17,13). Inside UndergroundPathRoute6 at (3,7), press UP,UP,RIGHT,UP to warp. UndergroundPathNorthSouth starts at (2,41): go RIGHT×3, then straight UP along x=5 to the exit warp at (5,4). This leads to UndergroundPathRoute5 (4,4); press DOWN×4 to reach Route5 (17,28). Go LEFT×2 to x=15, then UP along the clear column off the north edge, arriving in Cerulean at (25,34).

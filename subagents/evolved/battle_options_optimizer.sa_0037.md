@@ -8,7 +8,7 @@ One-time options setup: Battle Style SET, Text Speed FAST, Battle Animation OFF.
 
 ## Directive
 
-Ensure Options are FAST text, animations OFF, battle style SET (check memory first; apply and verify if not set).
+Set text speed FAST, animations OFF, battle style SET; verify and record in memory.
 
 ## Returns when
 
@@ -16,15 +16,17 @@ All three options verified as set and context is back to overworld.
 
 ## Instructions
 
-Goal: set Options to TEXT SPEED FAST, BATTLE ANIMATION OFF, BATTLE STYLE SET. SET style removes the 'Will you change POKEMON?' prompt after each enemy faint, saving ~2 actions per faint.
+Open START > OPTION and set:
+- TEXT SPEED = FAST
+- BATTLE ANIMATION = OFF
+- BATTLE STYLE = SET
+
+SET removes the 'Will you change POKéMON?' prompt after every enemy faint, saving one action per enemy Pokemon.
 
 Steps:
-1) Only run in overworld with no dialogue open. Press START and select OPTION (usually the last entry above EXIT: SAVE then OPTION).
-2) The OPTION screen has 3 rows:
-- TEXT SPEED: press LEFT until FAST is selected.
-- BATTLE ANIMATION: press DOWN, then RIGHT to OFF.
-- BATTLE STYLE: press DOWN, then RIGHT to SET.
-3) Exit with B (or select CANCEL), then B to close the START menu.
-4) Verify with get_game_state or a screenshot. Then write memory 'settings/options' = 'FAST/OFF/SET verified'.
+1) Press START and move the cursor to OPTION, then press A.
+2) On each row, use LEFT/RIGHT to choose the value, and DOWN to move to the next row.
+3) Press B (or select CANCEL) and close the menu.
+4) Verify by reopening OPTION, or by watching the next trainer fight for the absence of the switch prompt.
 
-If memory already says verified, return immediately without pressing anything.
+Only run outside of battle. Run it once, then record in memory that the options are set so it is not repeated.

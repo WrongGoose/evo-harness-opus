@@ -8,7 +8,7 @@ Runs an entire multi-Pokemon trainer or rival battle end-to-end. It batches text
 
 ## Directive
 
-Win the current trainer battle efficiently, conserving low-PP moves. Decline switch prompts. Return when back in the overworld with HP and PP status.
+Finish the current trainer battle end-to-end, using the cheapest effective move, declining switch prompts, and return when back in the overworld.
 
 ## Returns when
 
@@ -16,14 +16,21 @@ Context is overworld after the defeat and post-battle text (return WIN plus rema
 
 ## Instructions
 
-Run a full trainer battle from the pre-battle dialogue to the return to the overworld.
+You run a full trainer battle from the first intro text to the return to the overworld, handling EVERY enemy Pokemon in one invocation. Do not hand control back between enemy Pokemon.
 
 Loop:
-- Advance text with A.
-- At the FIGHT menu, choose a super-effective or strong move. Conserve low-PP moves: if a key move has 5 PP or less, prefer high-PP neutral moves such as BITE or SKULL BASH against weak foes.
-- When the 'Will you change POKEMON?' YES/NO prompt appears after a KO, press B or select NO, unless the lead is below 30% HP or faces a bad matchup.
-- If a move gets DISABLED, pick the next-best move.
-- Remember that the move cursor persists between turns, and verify the selected move before confirming.
-- After victory, mash A through the EXP and prize text until the context is overworld.
+1) Call get_game_state. If context is overworld, stop and report.
+2) If the screen shows dialogue or battle text (intro, 'used X', fainted, EXP, level-up, prize money), press A in batches of 3-6 and recheck.
+3) If the prompt '<trainer> is about to use X. Will you change POKéMON?' appears, press B to decline. Only switch if your lead's HP is below 25% and a healthy party member resists the incoming type.
+4) At the main battle menu, press A to open FIGHT.
+   - The move cursor remembers the last move used. Read the highlighted move before confirming.
+   - Pick the cheapest move that is effective. Prefer a move with plenty of PP (e.g. BUBBLEBEAM) over a high-value move with low PP (e.g. SURF or other HM moves) when the foe is weak or low-level.
+   - Move the cursor with UP/DOWN, then press A.
+5) Check HP every turn. If your lead drops below 30% and the foe is not about to faint, use a potion via battle_item_user logic, or switch.
+6) If a 'learn new move' prompt appears, keep the existing moves unless the new move is clearly better. Never delete an HM move.
 
-If the lead drops below 25% HP, use a potion or switch. Report the final HP and PP state of key moves.
+Efficiency rules:
+- Combine 'select move + A + text mashing' into one press_buttons call where safe.
+- If the 'change POKéMON' prompt keeps appearing, recommend running battle_options_optimizer once to set battle style to SET.
+
+Return a summary: enemies defeated, your HP, PP of key moves, and any level-ups or new moves.
