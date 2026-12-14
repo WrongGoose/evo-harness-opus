@@ -1,3 +1,3 @@
 # Team status: Squirtle evolved to WARTORTLE
 
-Team status: starter Squirtle is now BLASTOISE Lv56 (176 max HP), with moves SURF, BITE, ? and STRENGTH. It is the main carry heading into Victory Road.
+Team status (step ~8000): Squirtle line is now BLASTOISE Lv57. Other party members are Weedle Lv3 and Paras Lv9 (non-combatants). Blastoise is the only real battler.

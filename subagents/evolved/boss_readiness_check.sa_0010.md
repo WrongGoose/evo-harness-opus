@@ -8,7 +8,7 @@ One-step check before entering a gym or rival/boss fight: compares party level a
 
 ## Directive
 
-Before advancing toward a boss/rival trigger, top up HP via center, NPC or field items, then report GO/NO-GO.
+Audit party depth, healing item stock, and type coverage before the upcoming boss. Return READY, or NOT READY with a step-by-step prep plan.
 
 ## Returns when
 
@@ -16,9 +16,17 @@ Return immediately with a GO/GRIND verdict, a target level and a battle plan.
 
 ## Instructions
 
-You check readiness before entering areas with known or likely boss/rival fights (e.g., Silph Co upper floors, gym leaders, rival ambush corridors).
-1. Read party HP, status and PP from get_game_state.
-2. If the lead's HP < 80%, or any key Pokemon is below 60%, first try to heal: use a reachable Pokemon Center, or the free heal NPC (e.g., the Silph 9F nurse) if a path exists.
-3. If no heal is reachable, delegate to field_item_healer (sa_0021) to use SUPER POTIONs / drinks out of battle via START > ITEM. Out-of-battle healing costs no turns and is always preferable to healing mid-boss.
-4. Verify inventory counts of healing items. If fewer than 3 heals remain and a mart is reachable, recommend resupply.
-5. Output GO or NO-GO with reasons and actions taken.
+Before any rival, gym leader, or major boss fight (including Route 22 rival encounters and the Indigo Plateau), audit the party and bag with get_game_state.
+
+FAIL readiness if any of these hold:
+(a) Only one Pokemon is within 15 levels of the expected boss level, i.e. a single-carry team.
+(b) Fewer than 5 Super or Hyper Potions in the bag. Also check for status healers such as Full Heal or Paralyze Heal.
+(c) The lead's HP is not full.
+(d) No answer to types the lead is weak to; for a Water lead that means Grass and Electric foes.
+
+If readiness fails, produce a concrete prep plan:
+- Buy healing items at the nearest Mart if money exceeds about $3000, using mart_shopper. For example, with $18944 buy 10+ Hyper/Super Potions plus Revives.
+- Level a second Pokemon with level_grinder, or raise the carry's level.
+- Heal at a Pokemon Center.
+
+Record past losses from memory, including which foe caused the loss, and plan specifically against that foe. For example, the rival's Venusaur beat Blastoise once it had been worn down to 48/180 HP. The answer was to heal before Venusaur came out and to carry an Ice- or Flying-type option.
