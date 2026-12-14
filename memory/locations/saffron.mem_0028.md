@@ -1,3 +1,0 @@
-# verified: Silph 7F rival beaten + pads
-
-verified step 6210: Rival BLUE beaten on Silph 7F at (3,3) (Pidgeot,Gyarados,Growlithe,Alakazam,Venusaur). STRENGTH crit on Venusaur worked. CARD KEY owned; opened 3F gate (17,9) by facing it + A. Pads: 3F (11,11)->7F (5,3); 7F (5,3)->3F; 7F (5,7)->11F (map JSON); 9F (17,15)->5F (9,15); 5F (27,3)<->7F (21,15); 5F near (9,14)->3F (3,3). Beaten rocket 5F (28,4) blocks col 28. Elevator panel (3,1): DOWN x4=5F, DOWN x8=9F. 9F nurse (3,14) heals. Trainer switch prompt: press B once. In battle never scroll bag blind. process_skill add/update has no effect; only nav_to works.

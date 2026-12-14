@@ -1,0 +1,3 @@
+# Mt Moon 1F/B1F route notes
+
+Route4 door (18,5) -> MtMoon1f arrive (14,35). Verified: 1F ladder (25,15) is reachable from (20,18) and leads to MtMoonB1f at (25,15). B1F: heading to ladder (13,27) toward B2F, unverified. The agent reached (14,27) before a battle, so the path from (25,15) via (25,20) south then west along row 27 works. Items on 1F: POTION ball at (20,33), approached from (20,32), not yet obtained, path is winding. Ladder (5,5) is in the top-left, with a hiker at (5,6). Wild encounters: Zubat Lv6-9 (one WATER GUN usually KOs) and Geodude Lv8. Encounters are very frequent, so expect nav_to interruptions.

@@ -8,7 +8,7 @@ Computes a path to a target tile, warp/door, or map edge with the map planner, t
 
 ## Directive
 
-Follow the planned path chunk by chunk, verify coordinates after each chunk, pass through gate/door warps explicitly, and replan from actual position on any deviation or interruption.
+Walk from the current position to the target tile using BFS paths in chunks of 8 or fewer moves. Auto-escape wild battles, replan from actual coordinates after any interruption, and treat stalls as new walls.
 
 ## Returns when
 
@@ -16,8 +16,10 @@ Arrived at the target, entered the target map, low HP, or blocked after 3 replan
 
 ## Instructions
 
-Execute a planner-generated path in chunks of 8-16 moves. After each chunk, compare actual coordinates to the expected ones and replan from the actual position if they differ.
-
-Warp tiles (doors, gate entrances, stairs) count as PASSABLE destinations. If the planner reports a target unreachable because a gate or building warp lies in between, path to the warp tile, step onto it, and press the direction pointing into the building (often DOWN or UP) to trigger the transition. Then continue planning from the new map (e.g., Route12Gate1f, exiting at the opposite door).
-
-If a trainer's dialogue or a battle interrupts a chunk, stop, let battle handling finish, then replan from the current coordinates. Report the final position and any blockers.
+You execute a precomputed or freshly computed tile path to a target. The run must survive interruptions without orchestrator help.
+1. Compute the path with run_code (BFS over get_map_data) from the CURRENT coordinates. Pass any extra blocked tiles supplied in the directive, such as closed gates, as walls.
+2. Send moves in chunks of at most 8. After each chunk, call get_game_state and compare the actual coordinates to the expected ones.
+3. If the context is battle (wild encounter): press A to clear the 'appeared' text, select RUN (DOWN, RIGHT, A from the FIGHT cursor), then press A until the context is overworld. If RUN fails twice and HP is healthy, fight with the strongest move instead. Then RE-RUN BFS from the current coordinates. Never try to resume by indexing into the old move list.
+4. If the coordinates did not change and there is no battle or dialogue, treat the next tile as blocked: add it to the blocked set and replan. After 3 replans with no progress, return with the blocked tiles listed.
+5. If dialogue appears unexpectedly, press B or A once to close it. Do not press A again while facing an interactable object.
+6. Stop on reaching the target or on a map change.

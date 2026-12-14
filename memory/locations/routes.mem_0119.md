@@ -1,0 +1,3 @@
+# Route 2 north->south to Viridian requires CUT tree at (12,68) (verified)
+
+From Route2Gate's south exit, you arrive on Route 2 at about (15,40). nav_to straight to the south edge (8,71) returns 'no path' because the tree at (12,68) blocks the way. Fix: nav_to (13,68), face LEFT, then START -> POKeMON -> Paras -> CUT -> A,A, and close the dialog with B,B. Then nav_to (8,71) and press DOWN x2 to enter Viridian City at about (18,1). From Viridian, nav_to (20,35) and press DOWN to reach Route 1 at (10,1). On Route 1, nav_to sometimes fails with a 'grid' error; walk DOWN manually to Pallet, about (10,33) then DOWN x4. Trees regrow, so expect to CUT again.
