@@ -1,6 +1,6 @@
 """advance_dialogue
 
-advance_dialogue: ONLY presses A/B to clear dialogue text. It ignores x/y args and does NOT navigate; passing coordinates returns 'dialog_ended' with 0 presses (misused at step 3582). For movement use goto / nav_to_robust (skill_0005).
+Advance dialogue. Caution: after an NPC's text ends, extra A presses re-trigger the conversation; this happened with the Safari Secret House guru. Finish with B presses rather than A.
 
 effectiveness: medium
 """

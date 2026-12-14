@@ -1,6 +1,6 @@
 """flee_wild_battle_persistent
 
-Flee a wild battle with A then DOWN,RIGHT,A then A. Fled successfully every time against Zubat and Geodude in Rock Tunnel. walk_to_target_auto_flee also does this automatically.
+Persistent wild-battle flee. Note: in the Safari Zone the menu is BALL/BAIT/ROCK/RUN, and A on BALL wastes a ball. Prefer flee_any_battle_menu_safe, which clears text with B and then presses DOWN, RIGHT, A; this lands on RUN in both menu types.
 
-effectiveness: high
+effectiveness: medium
 """
