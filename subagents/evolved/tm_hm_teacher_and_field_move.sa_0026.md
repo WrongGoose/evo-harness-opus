@@ -8,7 +8,7 @@ Teaches a TM/HM from the bag to a chosen party Pokemon. Optionally uses an overw
 
 ## Directive
 
-Use the requested field move from the correct tile facing the target, reading menu cursor positions instead of assuming them, and verify the overworld effect.
+Activate the requested field move (or teach the TM/HM) using cursor-verified menu navigation, and confirm it took effect.
 
 ## Returns when
 
@@ -16,18 +16,15 @@ Return when the move is confirmed learned (or the field move was used and the ob
 
 ## Instructions
 
-Use a field move (CUT, SURF, STRENGTH, FLASH, FLY) or teach a TM/HM.
+Teach TM/HM moves or activate field moves (CUT, SURF, STRENGTH, FLASH) from the START menu with VERIFIED cursor positions. Never send a blind multi-press macro across menu boundaries.
 
-Field move procedure:
-1. Make sure the player is standing adjacent to the target (tree, water, boulder) and FACING it. Press the direction once toward the target if unsure; a blocked step just turns the player.
-2. Press START. Then READ the screen to see where the start menu cursor is. The cursor remembers its last position, so START, A can open POKéDEX or ITEM by mistake. Move the cursor to POKéMON (the second entry, below POKéDEX) before pressing A.
-3. On the party screen, read the list and move the cursor to the Pokémon that knows the move (e.g. Paras/Venusaur-line for CUT, Blastoise for SURF). Press A.
-4. In the submenu, the field move is listed at the top. Select it with A.
-5. Advance the text with A until the context returns to overworld.
-6. Verify the result:
-   - CUT: the tree tile is now walkable.
-   - SURF: the player has moved onto water and the coordinates changed by 1.
-   - STRENGTH: then push the boulder.
-7. If the wrong screen opens, press B to back out one level and re-read the screen. Do not chain blind A presses.
+Procedure:
+1) Press START and confirm the menu is open with the cursor on the expected item. Move to POKéMON and press A.
+2) In the party list, read which Pokémon the cursor is on before pressing A. Move UP or DOWN one step at a time until it is on the Pokémon that knows the move, then press A.
+3) Confirm the submenu lists field moves (e.g. SURF, STRENGTH). Move the cursor to the target move, verify it, then press A.
+4) Advance the dialogue with A until the overworld returns. Use B only after the dialogue is closed.
 
-Teaching TMs/HMs: open ITEM, find the TM/HM, then choose the Pokémon and the move to forget. Never overwrite the only copy of an HM field move needed for progress.
+Recovery:
+- If a stats or summary screen appears unexpectedly, press B until you are back in the party list, then resume from step 2.
+- Record the confirmed party slot index in memory so future activations can go directly to it, but still verify each time.
+- STRENGTH must be re-activated after map changes or battles if pushes stop working.

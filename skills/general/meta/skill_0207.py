@@ -1,6 +1,6 @@
 """failed_move_is_edge_not_cell
 
-A failed move marks the EDGE (from to dir), not the destination cell, as blocked. Caveat: if the move triggered or was followed by a wild battle (the context became battle), the failure is NOT evidence. Re-probe with probe_edge_battle_aware before recording it. Battle-interrupted moves on VR1F produced false blockers at (5,8) and (7,8) that made the boulder solver unsolvable for 50+ steps.
+A failed move is an edge, not a cell. Probes interrupted by a wild battle (coordinates unchanged while in battle context) are NOT evidence of a blocked edge. Re-probe from the overworld with probe_edge_once_then_commit. On VR1F, (6,9)->(6,8) is a confirmed elevation edge.
 
-effectiveness: medium
+effectiveness: high
 """
