@@ -1,3 +1,0 @@
-# Route 22 east edge <-> Viridian Pokecenter walking route (verified ~step 8184-8199)
-
-From the Route 22 rival spot (29,5), walk via (33,11) to (39,9), then press RIGHT to enter Viridian at (0,17). In Viridian: go RIGHT along row 17 to about x=16 (there is a sign at x=17), drop to row 18, continue to (21,18), then DOWN to (21,26). Then RIGHT,RIGHT,UP enters the Pokecenter door at (23,25). Inside: start at (3,7), UP x4 to the nurse at (3,3), then A to heal. Return trip: exit at (23,26), go to (21,18), LEFT to (12,17), then LEFT along row 17 to (0,17). That puts you back on Route 22 at (39,9). This is the nearest free heal before Route 23 and Victory Road.

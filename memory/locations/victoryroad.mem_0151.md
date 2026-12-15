@@ -1,3 +1,0 @@
-# VR1F floor reset + STRENGTH re-activation flow (verified ~step 8481-8514)
-
-VR1F floor reset + STRENGTH re-activation (verified ~8481-8514). To reset the boulders: leave via (8,17) to Route23, then go UP into the door. To re-activate STRENGTH: press START. The cursor position is remembered between uses, so read it on screen before pressing anything; blind DOWN,A once opened Weedle's stats. Select POKEMON, then A. The party cursor may sit on Weedle, so press UP to reach Blastoise, then A. In the submenu the cursor starts on SURF: press DOWN, then A for STRENGTH. Press A to clear the dialog, then B,B to close the menus.
