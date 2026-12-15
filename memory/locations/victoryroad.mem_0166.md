@@ -1,0 +1,3 @@
+# VR2F NW boulder (5,5) push + VR3F crossover to VR2F middle (verified steps 9464-9492)
+
+VERIFIED: 1) On VR2F, activate STRENGTH, then from (4,3) go RIGHT to (5,3), DOWN to (5,4), DOWN again to push the (5,5) boulder to (5,6). The NW region then connects to the west main area, including (0,8) toward VR1F (139 reachable tiles). The east warps are NOT reachable from there. 2) Crossover route: VR2F NW ladder near (1,1) leads to VR3F (2,0). Walk east along rows 1-2 to (22,2). A boulder at VR3F (22,3) blocks DOWN, so step RIGHT to (23,2) and go DOWN x5 to the (23,7) hole/warp, arriving at VR2F (23,7) in the middle-east section. Do not re-derive this route; just walk it. Expect frequent wild encounters (Machop, Machoke, Onix): RUN.

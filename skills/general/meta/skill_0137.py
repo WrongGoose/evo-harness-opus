@@ -1,6 +1,6 @@
 """anti_stall_commit_rule
 
-Anti-stall: after 2 failed attempts at the same move or push, commit to a different plan (another route, another boulder, or another exit) and do not return to the failed one. Do not re-open menus to re-activate STRENGTH.
+Anti-stall commit rule. This trajectory showed repeated no-tool 'tool_calls' turns, at steps 9456, 9472, 9473, 9475 and 9484. After one deliberation turn, commit: run the stored REACH/PROBE skill, or use walk_moves_verified_flee for a known path.
 
 effectiveness: medium
 """
