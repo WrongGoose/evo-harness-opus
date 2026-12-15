@@ -1,3 +1,3 @@
 # Team status: Squirtle evolved to WARTORTLE
 
-Team status: Squirtle evolved to Wartortle, and is now BLASTOISE Lv55 (as of step ~7797). Main attacker; SURF one-shots Giovanni's whole team.
+Team status (step ~8000): Squirtle line is now BLASTOISE Lv57. Other party members are Weedle Lv3 and Paras Lv9 (non-combatants). Blastoise is the only real battler.

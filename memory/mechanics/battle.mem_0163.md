@@ -1,0 +1,3 @@
+# VR wild encounter run flow + poison/heal note
+
+To run from a wild battle with the cursor on FIGHT, press DOWN, RIGHT, A, then press A once more to dismiss 'Got away safely'. Encounters with Zubat and Geodude are very frequent on VR3F; consider using a REPEL if the bag has one. Blastoise stayed poisoned across steps 9251-9300, and poison drains HP while walking. Use an ANTIDOTE or FULL HEAL if available. If none, keep HP above about 90 and heal at the Indigo Plateau Pokecenter. In the bag, POTION was in slot 4. Scrolling for HYPER POTION wasted about six steps; if it is not visible within one scroll pass, use whatever potion is shown.

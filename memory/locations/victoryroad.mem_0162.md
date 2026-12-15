@@ -1,0 +1,3 @@
+# VR3F route progress north side toward (23,10) (steps 9251-9300)
+
+From the VR3F west area at (9,8), the working path goes north to rows 2-5 around x=9-10, then east along row 2 to (14,2), then on to about (17,3). A trainer fight triggers near (17,3); their team included Parasect and Dewgong, and Blastoise beat them with STRENGTH (move slot 4). Moving UP from row 2 near x=8-10 appears blocked; treat this as unconfirmed. The next goal is (23,10), next to the boulder at (24,10). After wild-battle interruptions, re-run PATH from the current coordinates rather than re-deriving earlier moves. Press short chunks and check coordinates after each one.

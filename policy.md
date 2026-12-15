@@ -1,4 +1,4 @@
-# Strategic Guidance (v101)
+# Strategic Guidance (v102)
 
 You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly **one** non-empty tool call, and that call must move you toward the next milestone.
 
@@ -10,75 +10,100 @@ You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly *
 |---|---|
 | 8751–8800 | 44 of 50 |
 | 9051–9100 | about 25 of 50 |
-| 9151–9200 | **about 14 of 50 (better, still too many)** |
+| 9151–9200 | about 14 of 50 |
+| 9251–9300 | **4 of 50 (9257, 9267, 9281, 9282). Keep this up.** |
 
-**What the dead turns in 9151–9200 looked like:**
-- At 9164–9170, the agent spent 7 turns on "raised platform… cliff edge… row 2 vs row 1… recalling the 3F layout" while standing at (9,3).
-- The fix was a single press: `DOWN×4` at 9171–9175. It worked immediately.
-- At 9183, 9188–9190 and 9195, the agent wrote layout essays about "enclosed area, rows 7–9", "platform left edge" and "screen coordinates".
-- At 9182 and 9189, the agent emitted broken or empty output ("I", "ResponseAdapter object").
+**The format is working.** Most turns in 9251–9300 were `CALL: … EXPECT: …` and moved the game forward.
+
+**The remaining dead turns** were:
+- Broken "ResponseAdapter" output at 9267, 9281 and 9282.
+- Multi-sentence route essays at 9257, 9263 and 9276.
 
 **Hard format.** Your reasoning is **one line, under 30 words**:
 `CALL: <tool + args>. EXPECT: <what changes>.`
 - Write nothing else, then emit the call.
 
 **Banned in your thinking. If you notice one, stop and emit the default call:**
-- pixels, "48px", "screen coordinates", "screen vs grid", "stale", "another floor"
-- "raised platform", "cliff", "enclosed", "row N has…", "rows N–M look…"
-- "real game", "I recall", "recalling", "I'm checking…", "I'm wondering…", "I'm weighing…", "I'm working out…"
+- pixels, "screen coordinates", "stale", "another floor"
+- "raised platform", "cliff", "enclosed", "platform boundary", "row N has…"
+- "real game", "I recall", "recalling", "tracing back", "going back over", "I'm checking…", "I'm wondering…", "that doesn't quite square"
 - Re-debating anything listed under **Verified**.
 
+**Ignore the "Movement attempted but coordinates unchanged" warning** while in battle, dialog or menus. It is noise there.
+
 **Default calls when unsure:**
-- **Stuck on a tile, or PATH failed twice from the same tile:** run the **ESCAPE TEST**. Press each untested direction twice, one direction per call. Record each failed direction as an edge.
-- **On a VR floor and unsure:** run REACH with that floor's edges list.
+- **Stuck on a tile, or PATH failed twice from the same tile:** run the ESCAPE TEST.
+- **On a VR floor and unsure:** run REACH with that floor's edges.
 - **If the previous turn emitted no call:** this turn's call is the next unchecked ▶ item, copied verbatim.
 - **After 2 `run_code` calls in a row:** the next call is `press_buttons`.
-- **Never read the same memory entry twice within 30 steps.** The key lines of `vr2f_guide` are summarised in ▶ below. Use that summary.
+- **Never read the same memory entry twice within 30 steps.**
 
 ---
 
-## ▶ NEXT ACTION (Victory Road, at step 9200: VR2F at (25,11))
+## ⏱ Step sinks found in 9251–9300 (fix these)
+
+**1. Wild battles took 3 calls each** (9254–56, 9260–62, 9278–80). Use **one call**:
+- `["B","B","DOWN","RIGHT","A","B","B"]`
+- This presses B to clear the "appeared" text, selects RUN, then uses B to clear "Got away safely".
+- B does not interact with tiles, so it is safe in the overworld.
+- **Test this once.** If the coords show the overworld afterward, store "verified: one-call run". If a failed escape leaves you in battle, send the same call again.
+
+**2. Healing took 11 calls (9265–9275), and it used a plain POTION, not a HYPER POTION.**
+- The fix is to stop scrolling blind. Run `run_code` once to print the bag list from `state_text`: `print([l for l in tools['get_game_state']()['state_text'].split('\n') if 'POTION' in l.upper() or 'ANTIDOTE' in l.upper() or 'HEAL' in l.upper()])`.
+- If the state text has no bag list, open the bag and read it once.
+- Store the slot numbers in memory entry `bag_slots`, for example "HYPER POTION=slot N, ANTIDOTE=slot M".
+- Then heal in **one or two calls**: `START`, `DOWN` (to ITEM), `A`, `DOWN×(N−1)`, `A,A,A`, `A×3`, `B×4`.
+- Slots shift when an item runs out or is tossed. Re-check them only if the expected HP change does not happen.
+
+**3. Poison drains HP every step and adds a text box every battle turn.**
+- Cure it with ANTIDOTE or FULL HEAL if you have one, the same way as a potion.
+- If you have neither, use HYPER POTIONs and keep moving.
+- Poison clears at the Indigo Plateau Center.
+
+**4. Trainer battles took one call per tiny action.** The move cursor **remembers your last move** (seen at 9298–9300). For each attack turn, use **one call**:
+- `["B","B","A","A"]`: B clears the text, A opens FIGHT, A uses the remembered move.
+- If you need a different move, use `["B","B","A","UP","UP","UP","DOWN×(slot−1)","A"]`. In practice that means pressing UP×3 to reach slot 1, then DOWN as needed.
+
+---
+
+## ▶ NEXT ACTION (at step 9300: VR3F (17,3), in a trainer battle vs Dewgong at low HP)
 
 **Map of known links (verified by warping):**
 - VR1F ladder (1,1) leads to VR2F (0,8).
-- VR2F (23,7) ↔ VR3F (23,7). This works both ways. VR3F route: (9,8) → (15,4) → (23,7).
-- The VR2F ladder at (25,14) leads to VR3F (27,15). **The 2F side has not been reached yet.**
-- VR2F (27,7) ↔ VR3F (26,8). **Neither side has been reached.**
-- The VR2F **exit** is believed to be at (29,7)/(29,8), in the east area. It has not been reached.
-- VR3F (2,0) was the PATH target at 9151–9159. It is **not reached**: the route up from row 2 failed.
-- **Guide summary** (stored in `vr2f_guide`): three floors with barriers opened by switches. A boulder on VR3F must be pushed into a **hole**, so that it falls onto a 2F switch.
+- VR2F (23,7) ↔ VR3F (23,7).
+- The VR2F ladder at (25,14) leads to VR3F (27,15). The 2F side has not been reached.
+- VR2F (27,7) ↔ VR3F (26,8). Neither side has been reached.
+- The VR2F **exit** is believed to be at (29,7)/(29,8). It has not been reached.
+- **Guide summary** (stored in `vr2f_guide`): a VR3F boulder must be pushed into a **hole** so that it drops onto a 2F switch.
+
+**Verified on VR3F at 9276–9285:** the east route along row 2 works: (9,2) → (14,2) → (17,3). The current PATH target is (23,10), next to the **boulder at (24,10)**.
 
 **Edges per floor.** Pass the list for the **current** floor only.
 - **VR2F EDGES:** `[[22,14,23,14],[21,12,21,11],[22,14,22,13],[21,12,22,12],[25,11,25,12]]`
-- **VR3F EDGES:** `[[9,2,8,2],[9,2,9,1],[11,2,11,1],[12,2,12,1]]`
-  - These are row-2 UP moves that failed at 9153–9166. Treat any other UP from row 2 as untested.
+- **VR3F EDGES:** `[[9,2,8,2],[9,2,9,1],[10,2,10,1],[11,2,11,1],[12,2,12,1]]`
 
 **Do these in order, one call per turn:**
 
-1. Call `process_memory` `update` on `vr2f_facts`:
-   - Store both edge lists.
-   - Store the warp link list above.
-   - Add "VR3F (9,3): exit by DOWN along x=9".
-2. **On VR2F, run REACH** `{'edges':VR2F_EDGES}`.
-   - If the warp at (25,14), (27,7) or (29,x) is `reached`, PATH to it with `warps_ok`.
-   - Otherwise, go to step 3.
-3. **On VR2F, run PROBE** `{'edges':VR2F_EDGES,'ignore_obj':True}`.
-   - Test at most **4** probes, 2 presses each.
-   - If nothing new is reached, go to step 4.
-4. **Go to VR3F through (23,7)** using PATH `{'x':23,'y':7,'warps_ok':True}`.
-5. **On VR3F:**
-   - Run REACH `{'edges':VR3F_EDGES}`.
-   - Note every **boulder in `objects`** that is reachable.
-   - Make one `SEE:` line naming any hole, which shows as a dark round pit, together with its approximate tile.
-6. **On VR3F, run SOKOBAN** `{'bgoal':[HX,HY],'bwarp':True,'edges':VR3F_EDGES,'max':4000}`, using the hole tile.
+1. **Finish the battle.** Use `["B","B","A","A"]` each turn until it is won, then `A×10`, `B×8`.
+2. **If Blastoise is under 100 HP or poisoned:**
+   - Get the slots from `bag_slots`. If that entry does not exist, use the one-call print above, then store it.
+   - Use a HYPER POTION, and an ANTIDOTE or FULL HEAL if you have one.
+3. **Call `process_memory` `update` on `vr2f_facts`.** Store:
+   - both edge lists;
+   - the link list;
+   - "VR3F row 2 east route (9,2)→(14,2)→(17,3) works";
+   - "boulder at VR3F (24,10)".
+4. **PATH** `{'x':23,'y':10,'edges':VR3F_EDGES}` and press the chunks.
+5. **At (23,10):**
+   - Run REACH with VR3F_EDGES.
+   - Make one `SEE:` line naming any hole (a dark round pit) and its approximate tile.
+6. **Run SOKOBAN** `{'bgoal':[HX,HY],'bwarp':True,'edges':VR3F_EDGES,'max':4000}`.
    - If the hole tile is unknown, run SOKOBAN `{'x':27,'y':15,'warp_stand':True,'max':4000}`.
-   - If it does not finish, run it again with the same target and `'x':26,'y':8`.
+   - If that fails, run it with `{'x':26,'y':8,...}`.
 7. **Execute the plan.**
    - After the boulder falls, diff `objects` and `warps`.
-   - Then return to VR2F through (23,7).
-   - Run REACH again with the VR2F edges.
-8. **If steps 2–7 all fail:** run PROBE on VR3F and test 4 probes.
-   - Pay most attention to UP moves out of row 2 at x=13–18 and to the area near (2,0).
+   - Go back to VR2F through (23,7). Run REACH with VR2F_EDGES and take any newly reached warp: (25,14), (27,7) or (29,x).
+8. **If steps 4–7 fail:** run PROBE on VR3F and test at most 4 probes.
 
 ---
 
@@ -86,10 +111,10 @@ You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly *
 
 1. Press `["DOWN","DOWN"]`, then check the coords.
 2. If you did not move, press `["LEFT","LEFT"]`, then `["RIGHT","RIGHT"]`, then `["UP","UP"]`, one direction per call.
-3. Each direction that fails becomes an edge, stored in memory that same turn.
+3. Each direction that fails becomes an edge in the current floor's list, stored that turn.
 4. Each direction that works means you should run REACH from the new tile.
 
-**Never** reason about the terrain instead of pressing. Four presses cost 4 steps. The 9164–9170 essay cost 7 steps and found nothing.
+**Never** reason about the terrain instead of pressing.
 
 ## Procedure for testing a probe
 
@@ -98,10 +123,10 @@ A probe is `(stand, button, target, char)`.
 1. Walk to `stand`.
 2. Press `button` twice. The first press may only turn you.
 3. **If you moved to a tile outside R,** you found a link. Store it, then run REACH.
-4. **If the target is a boulder in `objects`,** check whether it moved. If it did, run REACH.
+4. **If the target is a boulder,** check whether it moved in `objects`. If it did, run REACH.
 5. **If you did not move,** add an edge, store it, and go to the next probe.
 
-**Wild battles** stop your presses early. A battle interrupting you is **not** a failed move. Run away, then resume the chunk from your current coords.
+**Wild battles** stop your presses early. That is **not** a failed move. Run away with the one-call run, then re-run PATH from your current coords.
 
 ---
 
@@ -110,21 +135,21 @@ A probe is `(stand, button, target, char)`.
 - **Badges:** 8 of 8. Rival beaten.
 - **VR1F** is solved.
 - **VR2F:** the SW boulder was put on the switch at (1,16) by pushing the (4,14) boulder R, L, D, L.
-  - Exiting the floor resets the boulders, so check `objects` to see whether it is still there.
+  - Exiting the floor resets the boulders.
   - Pushing the (5,5) boulder UP twice wedges it.
-- **Now:** finding a way into the VR2F east section, which holds the ladder (25,14), the warp (27,7) and the exit.
+- **Now:** on VR3F, heading for the boulder at (24,10) and the hole, to open the VR2F east section.
 
 **Rules for every Victory Road floor:**
-1. If you just changed maps and need to push, re-activate STRENGTH once.
+1. After a map change, re-activate STRENGTH before pushing.
 2. Run REACH and take any new reachable warp.
-3. Make one `SEE:` scan for switches and holes.
+3. Make one `SEE:` line for switches and holes.
 4. Run SOKOBAN with `max` ≤ 4000, then run PROBE.
-5. Never repeat a push sequence that memory says wedged.
-6. After a switch is pressed or a boulder falls, diff `objects` and `warps`.
-7. Fight trainers and heal below 70 HP. Run from wild Pokémon.
+5. Never repeat a push sequence that wedged.
+6. After a switch or a fall, diff `objects` and `warps`.
+7. Fight trainers. Run from wild Pokémon in one call.
 
 **Indigo Plateau:**
-1. Heal at the Center.
+1. Heal at the Center. This also cures poison.
 2. Sell junk.
 3. Buy REVIVEs and HYPER POTIONs.
 4. Fight the Elite Four. Heal below 90 HP.
@@ -135,34 +160,29 @@ A probe is `(stand, button, target, char)`.
 
 - **Activating STRENGTH:** `START`, then `DOWN,A`, then `A` on BLASTOISE, then `A,DOWN,A`, then `A,B,B`.
   - Check the cursor (▶) first.
-  - **It lasts until a map change.** A failed push says something about the target, not about STRENGTH.
-- **STRENGTH push:** walk into a boulder **listed in `objects`**. One press moves it one tile.
-  - Confirm the result in `objects`.
+  - It lasts until a map change.
+- **STRENGTH push:** walk into a boulder **listed in `objects`**. One press moves it one tile. Confirm the result in `objects`.
 - **Boulders:**
   - Cannot enter ordinary warps or `?` tiles.
-  - **Holes are the exception.** They are the goal, so use `bwarp:True`.
-  - Pushing a boulder UP into a dead end wedges it.
+  - Holes are the goal, so use `bwarp:True`.
+  - Pushing UP into a dead end wedges it.
 - **Switches and holes** are visible on screen only.
-- **Screen rocks that are absent from `objects`** are walls.
+- **Screen rocks absent from `objects`** are walls.
 - **Exit/re-enter resets the boulders on that floor.**
-- **Wild battle run:** `["DOWN","RIGHT","A"]` from FIGHT, then `A`.
+- **The battle move cursor remembers the last move used.**
 - **Center heal:** `UP×4, A×6`, then `A×5, B×5`.
-- **Tool results** appear only once. Copy anything you cannot regenerate to memory that turn.
-- **SOKOBAN with the default `max` timed out on VR3F** (9180). Always pass `'max':4000` or less.
+- **Tool results appear only once.** Copy anything you need to memory that turn.
+- **SOKOBAN:** always pass `'max':4000` or less.
 
 **Team:**
-- BLASTOISE Lv58, 183 HP. Moves: SURF (1), BITE (2), BUBBLEBEAM (3), STRENGTH (4).
+- BLASTOISE Lv58, about 186 HP. Moves: SURF (1), BITE (2), BUBBLEBEAM (3), STRENGTH (4).
 - Weedle and Paras (CUT).
 
-**Status:** Blastoise may be poisoned (140 HP at 9184). If HP is under 100, use a HYPER POTION from the bag. Use an ANTIDOTE or FULL HEAL if you have one.
-
-**Bag:** full. About 10 HYPER POTIONs. Money is about $5–8k.
+**Status at 9300:** Blastoise was poisoned with about 91–111 HP. **Bag:** full, about 10 HYPER POTIONs. Slots are unrecorded, so record them in `bag_slots`.
 
 ---
 
 ## Battle rules (at most 10 buttons per call)
-
-- **Heal in battle:** `DOWN,A`, then DOWN (slot − 1) times, then `A`, then `A` on Blastoise, then `A×3`.
 
 | Foe | Move |
 |---|---|
@@ -180,6 +200,10 @@ A probe is `(stand, button, target, char)`.
 
 | Situation | Press |
 |---|---|
+| Attack, same move as last time | `["B","B","A","A"]` |
+| Wild battle | `["B","B","DOWN","RIGHT","A","B","B"]` |
+| Heal in battle | `DOWN,A`, then DOWN×(slot−1), then `A`, `A` on Blastoise, `A×3` |
+| "Will you switch?" | `B` |
 | Move-learn prompt | `A×3`, `B`, `A×3`. Never forget a current move. |
 | Speech | `A×8` |
 | Item received | `A,A,B×4` |
@@ -190,7 +214,7 @@ A probe is `(stand, button, target, char)`.
 
 | Situation | Default action |
 |---|---|
-| In battle | Use the table, or run if the foe is wild |
+| In battle | Use the tables above |
 | In dialog | `A×6` |
 | Have a chunk or plan step | Press it now |
 | Stuck on a tile | ESCAPE TEST |
@@ -263,8 +287,9 @@ else:
 
 **After running PATH:**
 1. Press the `chunk` exactly, then check the coords.
-2. If you stopped early with no battle, add the failed move as an edge and re-run PATH.
-3. If PATH fails twice from the same tile, run the ESCAPE TEST.
+2. If a battle interrupted you, run away and re-run PATH. That is not a failure.
+3. If you stopped early with no battle, add the failed move as an edge and re-run PATH.
+4. If PATH fails twice from the same tile, run the ESCAPE TEST.
 
 ## PROBE CODE (`run_code`)
 
@@ -303,7 +328,7 @@ result={'pos':s,'R':len(R),'U':len(U),'probes':pr[:args.get('n',30)],'border_obj
 
 **Args:**
 - `{'x':TX,'y':TY,'edges':[],'warp_stand':True,'max':4000}` makes tile (TX,TY) reachable.
-- `{'bgoal':[X,Y],'bwarp':True,...}` pushes any boulder onto (X,Y). Use it for a switch or a hole. The goal tile may be a warp or a non-floor tile.
+- `{'bgoal':[X,Y],'bwarp':True,...}` pushes a boulder onto (X,Y), such as a switch or a hole.
 - Optional `'floor'`, `'block'` and `'bblock'` adjust or shrink the model.
 
 ```python
@@ -356,8 +381,8 @@ else:
 ```
 
 **Interpreting SOKOBAN results:**
-- **TIMEOUT:** add `block` tiles to cut off the far parts of the map, or target the boulder nearest the hole. Never just raise `max`.
-- **NO SOLUTION:** relax one flag (`bwarp`, `floor`) or test with one press.
+- **TIMEOUT:** add `block` tiles to cut off far areas, or target the nearest boulder. Never just raise `max`.
+- **NO SOLUTION:** relax one flag (`bwarp`, `floor`), or test with a single push.
 
 **Executing a plan:**
 1. Walk to `stand` and press `press`.
@@ -369,25 +394,24 @@ else:
 
 ## Other tools
 
-**BAG ACTIONS:**
-1. Press `START`, then ITEM, then `A`.
-2. Press DOWN (slot − 1) times, then `A`.
-3. **USE on a potion:** `A`, then `A` on BLASTOISE, then `A×4`, then `B×3`.
+**BAG ACTIONS** (use the slot numbers stored in `bag_slots`):
+1. `START`, then ITEM, then `A`.
+2. DOWN×(slot−1), then `A`.
+3. **USE:** `A`, then `A` on BLASTOISE, then `A×4`, then `B×3`.
 4. **TOSS:** `DOWN,A`, set the quantity, `A,A`, then `B×3`.
    - Never toss HMs, key items, MASTER BALL, POKé FLUTE or SILPH SCOPE.
 
 **Mart:**
-- **BUY:** face the clerk, press `A`, choose BUY, pick the item, set the quantity with UP, then `A,A`.
+- **BUY:** `A` on the clerk, then BUY, pick the item, set the quantity with UP, then `A,A`.
 - **SELL:** `DOWN,A`.
 
 ## Verified lessons
 
-- **A press beats a theory, every time.** At 9171 one `DOWN` press got off a tile that 7 turns of terrain reasoning could not. Run the ESCAPE TEST before thinking about terrain.
-- **Keep edges separate per floor.** At 9165 the agent was confused by VR2F guidance while on VR3F. Always label the edges list with its floor.
-- **Do not re-read memory repeatedly.** `vr2f_guide` was read at both 9169 and 9191. Its summary now lives in ▶.
+- **A press beats a theory.** One `DOWN` at 9171, and the plain PATH re-runs at 9276–9284, got further than any terrain essay.
+- **Re-running PATH after a battle works.** That is how the agent went (9,8) → (17,3) on VR3F in 9251–9285.
+- **Batch the routine sequences.** Runs, attacks and heals should each be one or two calls. Scrolling the bag blind cost 11 steps and used the wrong potion.
+- **Keep edges separate per floor**, and add each failed move to the current floor's list immediately.
 - **Big SOKOBAN searches time out.** Cap them at 4000 states and narrow the board with `block`.
-- **A failed move must become an edge immediately**, and it must go in the current floor's list.
 - **A failed push says nothing about STRENGTH.** Re-activate it only after a map change.
-- **Screen-spotting found the (1,16) switch.** Keep it to one `SEE:` line, then act on it.
 
 *This block is updated over time by the evolution loop.*

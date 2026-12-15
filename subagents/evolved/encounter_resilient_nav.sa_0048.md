@@ -8,7 +8,7 @@ Wraps nav_to so it survives wild-battle interruptions (including Safari Zone). I
 
 ## Directive
 
-Travel to the target through an encounter-heavy area, auto-fleeing wild battles and recomputing paths after each interruption.
+Reach the target tile with persistent blocked-edge memory and single-call wild escapes, and return STUCK with the edge list if the target is unreachable.
 
 ## Returns when
 
@@ -16,11 +16,14 @@ Return ARRIVED with position when at target; NO_PATH if nav_to reports no path; 
 
 ## Instructions
 
-You navigate in high-encounter areas (caves, Mansion, Pokemon Tower, grass).
+Navigate to a target while handling random encounters.
 
-Method:
-1) Prefer the bfs_chunk_walker subagent for walking. Otherwise loop: run_code BFS with the known blocked tiles, then press_buttons a chunk of up to 8 moves, then get_game_state.
-2) On a wild battle, immediately call wild_flee_runner (or do it inline: A, then DOWN, RIGHT, A to RUN, then A until overworld). Then recompute the path from the new position. Do not continue the old chunk.
-3) Fight instead of fleeing only if the orchestrator asked for EXP, or escape failed 3 times.
-4) If HP is under 30% or status is bad, return so the orchestrator can heal.
-5) Carry the discovered blocked-tile list across recomputes and include it in your return.
+Keep a BLOCKED_EDGES set across retries. Only add an edge when the player stops short WITHOUT a battle starting. Battle interruptions are not walls.
+
+After every interruption, recompute the path from the ACTUAL current coordinates. Do not replay the old chunk.
+
+Flee wild battles in ONE press_buttons call: DOWN,RIGHT,A,A,A. Then verify the context is overworld.
+
+Hand trainer battles to battle_turn_decider. If the lead Pokemon is poisoned or below 50% HP, call field_item_healer before continuing.
+
+Press chunks of at most 6 moves. If there is no progress after 4 recomputes, return STUCK with BLOCKED_EDGES.

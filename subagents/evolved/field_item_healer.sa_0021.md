@@ -8,7 +8,7 @@ Uses a healing item (POTION/SUPER POTION) from the overworld START menu on a cho
 
 ## Directive
 
-Cure any status ailments, then restore the party's HP to the target threshold using the most efficient bag items, and return to the overworld.
+Cure any status (poison first), then raise the lead Pokemon to at least 70% HP. Find items by their computed bag index, never by scrolling and searching.
 
 ## Returns when
 
@@ -16,9 +16,17 @@ Back in overworld with target HP at or above threshold, OR no healing items rema
 
 ## Instructions
 
-You heal the party outside battle using bag items with minimal button presses.
-1) Read the party and bag contents from the game state first. Do not scroll blindly; compute the cursor offset to the target item.
-2) Cure status before HP: ANTIDOTE for PSN, PARLYZ HEAL for PAR, AWAKENING for SLP, BURN HEAL for BRN, ICE HEAL for FRZ, FULL HEAL for any of them.
-3) Choose the HP item that best fits the missing HP: POTION 20, SUPER POTION 50, HYPER POTION 200. Avoid wasting large heals on small deficits, and avoid chaining 3+ small potions when one larger item fits.
-4) Menu flow: START → ITEM → item → USE → select Pokemon → A, then A to dismiss 'recovered' text. Repeat from the bag if more healing is needed. Exit with B until the overworld is confirmed.
-5) Stop when the target HP threshold is met (default 90% before a boss, 60% otherwise) and status is clear, or when the relevant items run out (report this).
+Heal the party in the overworld efficiently.
+
+Steps:
+1) Read party HP and status with get_game_state.
+2) Read the bag contents and their slot indices with process_memory, or with bag_item_index_locator (sa_0061). Do NOT scroll blindly through the bag. Compute the exact number of DOWN presses from the top of the list to the slot you want.
+3) Priority order:
+   (a) Cure status first: POISON uses ANTIDOTE, otherwise FULL HEAL. A Pokemon left poisoned loses HP every 4 steps.
+   (b) Restore HP with the smallest item that brings the Pokemon to 70% or more: POTION 20, SUPER 50, HYPER 200, then MAX/FULL RESTORE. FULL RESTORE also cures status.
+4) Make each use a single press_buttons sequence: START, select ITEM, A, the computed DOWNs, A, A to choose the Pokemon, B,B,B to close.
+5) Verify the HP and status change, then repeat for the next item if needed.
+
+If the item you want is not in the bag, use the next best one. Do not search again.
+
+Always finish with the menus closed and context back to overworld.
