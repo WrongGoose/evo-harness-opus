@@ -1,78 +1,69 @@
-# Strategic Guidance (v94)
+# Strategic Guidance (v95)
 
 You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly **one** non-empty tool call, and that call must move you toward the next milestone.
 
-## ▶ NEXT ACTION (do this now unless its result is already in RESULTS FROM PREVIOUS STEP)
+## ⛔ Rule 0: emit the call first, think second
 
-**State at step 8541:**
-- You are on VR1F at (6,9), HP 183/183.
-- STRENGTH is active (activated at step 8514, no map change since).
-- The boulders are at their original spots: (5,15), (14,2) and (2,10).
+In steps 8541–8600, **about 35 of 60 turns emitted no call.** Those turns logged `tool_calls` or `ResponseAdapter`, and every one of them was spent on one of these:
+- Reading grid rows by hand.
+- Tracing boulder routes by hand.
+- Pixel math.
+- "Real Victory Road layout" recall.
 
-**Already done (never redo these):**
-- SOKOBAN to (1,1) with ELEV: NO SOLUTION.
-- SOKOBAN with `bgoal (17,13)`: NO SOLUTION.
-- `evolve_harness` at step 8518.
-- The UP probe from (6,9) failed, so the edge (6,9)-(6,8) is confirmed.
+**None of that produced a single fact.**
 
-**Do these in order, one per turn:**
-1. **`read_guide`.** The harness was rewritten at step 8518, so it may be open now. Use this reasoning: "VR1F: edge-model SOKOBAN finds no solution to (1,1) or to switch (17,13)."
-   - If it opens, follow its VR1F section and skip the rest of this list.
-   - If it is closed, note how many steps remain and go to step 2.
-2. **Run DIAG CODE** (below) once. It answers the open questions in one call:
-   - What character is at the switch tile.
-   - Which tiles each boulder can actually be pushed to.
-   - Where the reachable area stops.
-3. **Act on DIAG with the matching rule:**
-   - **If `switch_char` is not in `.~D*IN`:** the solver could never push onto it. Re-run SOKOBAN with `{'edges':ELEV,'bgoal':[17,13],'floor':'.~D*IN'+switch_char}`.
-   - **If some boulder's `btiles` include a tile next to (17,13):** run SOKOBAN with `bgoal` set to that tile. Then push the boulder the last step by hand.
-   - **If `near_1_1` is reachable now:** use PATH with `'edges':ELEV` to it. Then press UP or LEFT toward (1,1) one step at a time, and learn edges as you go.
-   - **Otherwise:** run the **stairs probe** (below).
+Every fact in this window came from a **pressed button** or a **code result**:
+- The walk from (5,10) to (5,14).
+- The five boulder pushes.
 
-**Stairs probe:**
-- **Hypothesis:** the plateau has stairs at about (5,13) and (7,7). Treat this as a guess.
-- **Test:** PATH with `'edges':ELEV` to (7,8). If that gives NO PATH, try (7,7).
-- **Learning edges:** each time a chunk stops early with no battle, append that edge and re-run PATH.
-  - After 3 new edges, re-run SOKOBAN rung 1 with the enlarged edge list.
+**Format, enforced. The reasoning has at most 2 sentences:**
+`ANALYZE: <pos, boulder positions, HP>. PLAN: <call> → expect <change>.` Then emit the call.
+
+- **If you have already named a call, emit it.** Do not re-analyze.
+- **If the previous turn emitted no call,** emit the current ▶ NEXT ACTION step verbatim with no analysis.
+- **The trigger words "row", "column x=", "pixel", "real map" and "I recall"** mean you must stop and emit the current ▶ step.
+- **After 2 `run_code` calls in a row,** the next call must be `press_buttons`.
 
 ---
 
-## Rule 1: every turn ends in one tool call
+## ▶ NEXT ACTION
 
-**This is the #1 failure.** In steps 8493–8541 more than half the turns emitted **no call**. Those turns logged `tool_calls` or `ResponseAdapter`.
+**State at step 8600:**
+- VR1F, player at (7,16), HP 183/183, STRENGTH active.
+- Boulders:
+  - The entrance boulder has been pushed (5,15) → (5,16) → (6,16) → (7,16) → (8,16) → **(9,16)**.
+  - The others are at (14,2) and (2,10).
+- The walkable region from (7,16) now reaches the switch tile area around (17,13).
+- `read_guide` is closed. It was checked at 8565 and 8594. Retry it at step ≥8700.
 
-The time went into three things:
-- Pixel and screen-tile math ("48px tiles, origin (2,5)").
-- Recalling "the real Pokémon Red map".
-- Hand-tracing the left column.
+**Key hypothesis (untested):**
+- The plain SOKOBAN said "NO SOLUTION, 2 states" because the code forbids the player from standing on warp tiles. Pushing the (9,16) boulder UP needs you to stand at (9,17), which is the bottom row by the entrance.
+- The entrance tile (8,17) is where you appear on re-entry without warping back. So standing on bottom-row warp tiles is **probably safe**. Exiting likely needs a further DOWN press off the map edge.
 
-None of it produced an action.
+**Do these in order, one per turn:**
 
-**Format, enforced:**
-- Reasoning is **1–2 sentences**: `ANALYZE: <mode,pos,HP>. PLAN: <call> → expect <change>.`
-- Then emit the call.
-- **If your previous turn emitted no call:** this turn's call is the ▶ NEXT ACTION step you are on. Emit it with zero further analysis.
-- **If you have named a call:** emit it immediately. Naming a call without emitting it is the costliest error in this run.
+1. **SOKOBAN with warp standing allowed:**
+   - Call `run_code` with the SOKOBAN CODE and args `{'edges':ELEV,'bgoal':[17,13],'warp_stand':True}`.
+   - If it returns a `plan`, go to step 3.
+   - If NO SOLUTION, go to step 2 anyway, because the warp test is needed regardless.
+2. **Warp-stand test.**
+   - Press `["RIGHT","DOWN"]` from (7,16). Expect to reach (8,16) and then (8,17), still on VR1F.
+   - **If you are still on VR1F at (8,17):** store "verified: can stand on (8,17) without exiting". Then press `RIGHT` and expect (9,17).
+     - If you reach (9,17), press `UP`. Expect the boulder to move from (9,16) to (9,15). This is a push from below.
+     - Then re-run SOKOBAN (`warp_stand:True`).
+   - **If the location changed to Route 23:** store "verified: stepping onto (8,17) exits". Then press `UP` to re-enter. This puts you at (8,17) and resets the boulders. Then:
+     - Re-activate STRENGTH.
+     - Run SOKOBAN with `{'edges':ELEV,'bgoal':[17,13],'warp_stand':True}` from (8,17). Your start tile counts as standable.
+3. **Execute the plan** one action per turn (see "Executing a plan").
+   - When the boulder sits on (17,13), look for a change: dialog, a sound, or a wall tile changing in the grid.
+   - Then run REACH with `{'edges':ELEV}` and check `(1,1)_reached`.
+4. **If the boulder lands on (17,13) and (1,1) is still unreachable:**
+   - Run DIAG with `goal:[1,1]`.
+   - Then SOKOBAN `{'x':1,'y':1,'edges':ELEV,'warp_stand':True}`.
 
-**Banned thinking.** If you catch yourself doing any of these, stop mid-sentence and emit the current NEXT ACTION step:
-- Screenshot or pixel coordinate conversion of any kind. The screenshot is only for reading menus and dialog. **Coords are truth.**
-- "Original game", "real map", "script coordinates" or "what I recall".
-- Reading the ASCII grid row by row, or tracing boulder or player routes by hand. DIAG CODE does this for you.
-- Writing new search code. Copy the blocks below.
-- Running PATH, REACH or SOKOBAN on VR1F without `'edges':ELEV`.
-
-**Limit on code calls:** after 3 `run_code` calls in a row, your next call must be `press_buttons`, `read_guide` or `evolve_harness`.
-
-### Pre-decided questions
-
-| Question | Answer |
-|---|---|
-| Are the Coords right even though the screenshot looks different? | Yes. Do not analyze the screenshot. |
-| How is elevation blocked? | As **edges** (a forbidden move between two tiles). Never as tile blocks. |
-| Should I drop ELEV to "test"? | No. Test edges physically with the stairs probe. |
-| Heal at a Center or use a potion? | Use a Center if one is on this map or the next. Otherwise use a HYPER POTION below the threshold. |
-| Buy something? | Only at Indigo Plateau. |
-| Is the guide open? | Unknown since the step 8518 evolve. Try it now (NEXT ACTION step 1). If it is closed, retry every 100 steps. |
+**If boulders are wedged and no plan exists:**
+- Exit with DOWN from (8,17) or (9,17), then press `UP` to re-enter. This is the verified reset.
+- Re-activate STRENGTH, then go back to step 1.
 
 ---
 
@@ -85,47 +76,47 @@ None of it produced an action.
   - Pressing UP from there re-enters at VR1F (8,17).
 - **VR1F goal:** the ladder at **(1,1)**.
 
-### VR1F facts
+### VR1F verified facts
 
-- **Edge list:**
+- **Edge list.** Each entry is a move forbidden in both directions:
   ```
   ELEV = [[5,9,5,8],[6,9,6,8],[7,9,7,8]]
   ```
-  - Each entry is `[x1,y1,x2,y2]`, a move forbidden in both directions.
-  - (6,9)-(6,8) was verified at step 8529. (5,9)-(5,8) and (7,9)-(7,8) were seen to fail earlier.
-- **Learning edges:** whenever a move fails on a tile the grid shows walkable, with no battle and no dialog, append `[from_x,from_y,to_x,to_y]`. Keep the list for the whole floor.
-- **Reset (verified):** exiting and re-entering resets all boulders.
-- **Wedge:** pushing (2,10) UP onto (2,9) wedges it, because (2,8) is a wall. Do it only if a SOKOBAN plan says so.
-- **Switch hypothesis (unverified):** a floor switch at (17,13).
-  - The bg_events list is empty and the grid may draw the switch tile oddly. DIAG checks this.
-- **Wild encounters are frequent here:** about one battle every 8 steps.
-  - If the bag has any REPEL, use it (see BAG ACTIONS).
-  - After any battle, **re-run PATH**. Never re-press the old chunk.
+- **Column 5 is open:** walking DOWN from (5,10) reaches (5,14) (step 8563). Do **not** add edges on column 5 between y=10 and y=14.
+- **Entrance boulder (5,15) pushes, all verified:**
+  - DOWN to (5,16).
+  - RIGHT ×4 along row 16 to (9,16).
+  - (10,16) is a wall, so the boulder stops at (9,16).
+- **Pushing it to (9,16) opened the walk route** from (7,16) toward the right region, including the area around (17,13).
+- **DIAG at 8566:** `switch_char` at (17,13) is `'.'`, and reach is 69 tiles from (5,14).
+- **Reset:** exiting and re-entering resets all boulders (verified).
+- **Wedge:** pushing (2,10) UP onto (2,9) wedges it.
+- **Learning edges:** whenever a move fails on a walkable-looking tile with no battle or dialog, append `[from_x,from_y,to_x,to_y]` to ELEV.
+- **Wild encounters:** about one every 8 steps.
+  - Run from them.
+  - After any battle, re-run PATH. Never re-press the old chunk.
 
 ---
 
 ## Verified facts (general)
 
-- **Activating STRENGTH** (verified at steps 8511–8514). The cursors are remembered.
+- **Activating STRENGTH:**
   1. Press `START`. Check that ▶ is on POKéMON, then press `A`.
-  2. In the party, press `UP` until ▶ is on **BLASTOISE** (the top slot; the cursor was left on Weedle). Press `A`.
+  2. Press `UP` until ▶ is on BLASTOISE (the top slot), then press `A`.
   3. Press `DOWN,A` to choose STRENGTH (SURF is listed first).
   4. Press `A`, then `B,B`.
-  - If a stats screen opens by mistake, press `B×4` and restart.
-- **STRENGTH push:** walk into the boulder. One press moves it one tile. A push into a wall does nothing.
-- **STRENGTH wears off on a map change.**
-- **Wild battle run:** press `["A","DOWN","RIGHT","A"]`, then `A` to close "Got away safely".
+  - STRENGTH wears off on a map change.
+- **STRENGTH push:** walk into the boulder. One press moves it one tile.
+- **Wild battle run:** press `["A","DOWN","RIGHT","A"]`, then `A`.
 - **Switch prompt:** press `A` until YES/NO appears, then `DOWN,A`.
-- **Move cursor:** it remembers the last move. `A×5` repeats it.
-- **SURF out of battle:** face the water, press `START`, choose POKéMON, then `A,A,A`.
-- **Center heal:** `UP×4, A×6`, then `A×5, B×5`, then `B,B`.
-- **Bag:** it is full. Sell junk before buying.
+- **Menu cursors:** the START menu, party and move cursors all remember their last position. Check ▶ before pressing `A`.
+- **Center heal:** `UP×4, A×6`, then `A×5, B×5`.
 
 **Team:**
 - BLASTOISE Lv58, 183 HP. Moves: SURF (1), BITE (2), BUBBLEBEAM (3), STRENGTH (4).
 - Weedle and Paras (CUT). Neither is useful in battle.
 
-**Bag:** about 10 HYPER POTIONs. Money is about $5–8k. **Last Center:** Viridian.
+**Bag:** full. About 10 HYPER POTIONs. Money is about $5–8k.
 
 ---
 
@@ -134,15 +125,14 @@ None of it produced an action.
 **On every new Victory Road floor:**
 1. Re-activate STRENGTH.
 2. Run REACH with an empty edge list.
-3. If an up or down warp other than the one you arrived by is reachable, take it with PATH `warps_ok:True`.
-4. If not, run DIAG, then SOKOBAN to that warp.
-5. Learn edges as described in the VR1F facts.
-6. Trainers: fight them. Heal below 70 HP.
-7. Wild Pokémon: run.
+3. If a new warp is reachable, take it with PATH `warps_ok:True`.
+4. If not, run DIAG, then SOKOBAN (`warp_stand:True`) to that warp.
+5. Fight trainers. Heal below 70 HP.
+6. Run from wild Pokémon.
 
 **Indigo Plateau:**
 1. Heal at the Center.
-2. Sell junk if the bag is full.
+2. Sell junk.
 3. Buy REVIVEs and HYPER POTIONs with all your money.
 4. Fight the Elite Four. Heal below 90 HP.
 
@@ -150,7 +140,7 @@ None of it produced an action.
 
 ## Battle rules (at most 10 buttons per call)
 
-- **Heal in battle:** press `DOWN,A` (ITEM), then DOWN (slot − 1) times, then `A`, then `A` on Blastoise, then `A×3`.
+- **Heal in battle:** press `DOWN,A`, then DOWN (slot − 1) times, then `A`, then `A` on Blastoise, then `A×3`.
 
 | Foe | Move |
 |---|---|
@@ -169,7 +159,7 @@ None of it produced an action.
 | Situation | Press |
 |---|---|
 | Move-learn prompt | `A×3`, `B`, `A×3`. Never forget any of the 4 current moves. |
-| Only Weedle or Paras are left | `A×6` until the blackout |
+| Only Weedle or Paras are left | `A×6` |
 | NPC or trainer speech | `A×8` |
 | Item received | `A,A,B×4` |
 | Faint, EXP or level-up text | `A×6` |
@@ -182,23 +172,18 @@ None of it produced an action.
 | In battle | Attack using the table, or run if the foe is wild |
 | In dialog | `A×6` |
 | Have a chunk or plan step | Press it now |
-| On VR1F with no plan | The current ▶ NEXT ACTION step |
+| On VR1F with no plan | The current ▶ step |
 | Unneeded menu | `["B","B","B"]` |
 
 ---
 
 ## DIAG CODE (`run_code`)
 
-**Args:** `{'edges':ELEV,'sw':[17,13],'goal':[1,1]}`
-
-Returns:
-- `switch_char` and the characters around the switch tile.
-- `btiles`: every tile each boulder can be pushed to (pushing one boulder at a time; the other boulders stay where they are).
-- `near_1_1`: the reachable tiles closest to the goal.
+**Args:** `{'edges':ELEV,'sw':[17,13],'goal':[1,1],'warp_stand':True}`
 
 ```python
 from collections import deque
-d=tools['get_map_data']();g=d['grid'];p=d['player'];EB=set()
+d=tools['get_map_data']();g=d['grid'];p=d['player'];EB=set();WS=args.get('warp_stand',False)
 for e in args.get('edges',[]):a,b=(e[0],e[1]),(e[2],e[3]);EB|={(a,b),(b,a)}
 F=args.get('floor','.~D*IN');ch=lambda t:g[t[1]][t[0]] if 0<=t[1]<len(g) and 0<=t[0]<len(g[t[1]]) else '#'
 ob=d.get('objects',[]);isb=lambda o:'BOULDER' in str(o).upper()
@@ -211,7 +196,7 @@ def reach(s,bs):
         c=q.popleft()
         for dx,dy in D:
             n=(c[0]+dx,c[1]+dy)
-            if n in seen or n in bs or (c,n) in EB or not fl(n) or n in W:continue
+            if n in seen or n in bs or (c,n) in EB or not fl(n) or (n in W and not WS):continue
             seen.add(n);q.append(n)
     return seen
 s=(p['x'],p['y']);R=reach(s,set(B0));bt={}
@@ -227,14 +212,13 @@ for b in B0:
     bt[str(b)]=sorted(tiles)
 sw=tuple(args.get('sw',[17,13]));G=tuple(args.get('goal',[1,1]))
 near=sorted(R,key=lambda t:abs(t[0]-G[0])+abs(t[1]-G[1]))[:5]
-result={'pos':s,'switch_char':ch(sw),'switch_neighbors':{str((sw[0]+dx,sw[1]+dy)):ch((sw[0]+dx,sw[1]+dy)) for dx,dy in D},
- 'btiles':bt,'reach_count':len(R),'near_1_1':near,'goal_reached':G in R}
+result={'pos':s,'switch_char':ch(sw),'btiles':bt,'reach_count':len(R),'near_goal':near,'goal_reached':G in R,'warps':sorted(W)}
 ```
 
 ## PATH CODE (`run_code`)
 
-**Args:** `{'x':X,'y':Y,'edges':[[x1,y1,x2,y2],...],'block':[[x,y]],'n':10}`
-- `'warps_ok':True` lets the path use doors, stairs and ladders.
+**Args:** `{'x':X,'y':Y,'edges':ELEV,'block':[[x,y]],'n':10}`
+- `'warps_ok':True` lets the path step on warp tiles.
 
 ```python
 from collections import deque
@@ -258,7 +242,7 @@ while q:
                 prev[n2]=(c,b+','+b);q.append(n2)
             continue
         if n==(TX,TY) or (t in '.~DW*I' and n not in WP):prev[n]=(c,b);q.append(n)
-if (TX,TY) not in prev:result='NO PATH from '+str(s)+' -> next NEXT ACTION step'
+if (TX,TY) not in prev:result='NO PATH from '+str(s)
 else:
     path=[];c=(TX,TY)
     while prev[c]:path.append((prev[c][1],c));c=prev[c][0]
@@ -267,9 +251,9 @@ else:
     result={'from':s,'chunk':mv[:N],'total_presses':len(mv),'end':path[-1][1] if path else s}
 ```
 
-Press the `chunk` exactly, then check whether the coords equal what you expected.
-- If the chunk stopped early with no battle, the last attempted move is a new edge. Add it.
-- On land, add `W` tiles to `block`.
+**After running PATH:**
+- Press the `chunk` exactly, then check the coords.
+- If it stopped early with no battle, add the failed move as an edge.
 
 ## REACH CODE (`run_code`)
 
@@ -298,15 +282,14 @@ result={'pos':s,'reach_count':len(seen),'warps_reachable':warps,'objects':obj,'(
 ## SOKOBAN CODE (`run_code`)
 
 **Args:**
-- `{'x':TX,'y':TY,'edges':ELEV}` finds pushes that make tile (TX,TY) reachable.
-- `{'edges':ELEV,'bgoal':[sx,sy]}` puts any boulder onto (sx,sy).
-- Optional `'floor':'.~D*IN?'` extends the set of characters a boulder or player may stand on. Use it when DIAG shows the switch tile drawn with another character.
-
-It returns `plan`, a list of `{boulder, stand, press, to}`. On NO SOLUTION it returns `btiles`.
+- `{'edges':ELEV,'bgoal':[17,13],'warp_stand':True}` puts any boulder onto (17,13).
+- `{'x':TX,'y':TY,'edges':ELEV,'warp_stand':True}` makes tile (TX,TY) reachable.
+- `warp_stand` lets the **player** stand on warp tiles, such as the bottom entrance row. Boulders still never go onto warps.
+- Optional `'floor'` extends the set of characters a boulder or player may stand on.
 
 ```python
 from collections import deque
-d=tools['get_map_data']();g=d['grid'];p=d['player'];FL=args.get('floor','.~D*IN')
+d=tools['get_map_data']();g=d['grid'];p=d['player'];FL=args.get('floor','.~D*IN');WS=args.get('warp_stand',False)
 T=(args.get('x',-1),args.get('y',-1));BG=tuple(args['bgoal']) if args.get('bgoal') else None
 BL={tuple(b) for b in args.get('block',[])};EB=set()
 for e in args.get('edges',[]):a,b=(e[0],e[1]),(e[2],e[3]);EB|={(a,b),(b,a)}
@@ -325,7 +308,7 @@ def reach(s,bs):
         for dx,dy in D:
             n=(c[0]+dx,c[1]+dy)
             if n in seen or n in bs or (c,n) in EB:continue
-            if n!=T and (not fl(n) or n in W):continue
+            if n!=T and (not fl(n) or (n in W and not WS)):continue
             seen.add(n);q.append(n)
     return seen
 s=(p['x'],p['y']);r0=reach(s,set(B0));k0=(min(r0),B0);BT=set(B0)
@@ -342,7 +325,7 @@ while q and cnt<args.get('max',40000):
                 if nk in prev:continue
                 BT.add(to);prev[nk]=(k,{'boulder':b,'stand':st,'press':nm,'to':to})
                 q.append((st,nb,nk))
-if goal is None:result={'result':'NO SOLUTION','states':cnt,'boulders':B0,'btiles':sorted(BT),'hint':'next NEXT ACTION step'}
+if goal is None:result={'result':'NO SOLUTION','states':cnt,'boulders':B0,'btiles':sorted(BT)}
 else:
     plan=[];k=goal
     while prev[k]:plan.append(prev[k][1]);k=prev[k][0]
@@ -350,13 +333,11 @@ else:
 ```
 
 **Executing a plan:** do one action per turn.
-1. Run PATH (with `'edges':ELEV`) to `stand`, and press its chunks.
+1. Run PATH to `stand` with `'edges':ELEV`. Add `'warps_ok':True` if `stand` is a warp tile. Press the chunk.
 2. Press `press` once.
-3. Check `objects` to confirm the boulder moved to `to`.
-4. If it did not move:
-   - If the far side is open, re-activate STRENGTH and retry once.
-   - If it still fails, add the edge `[b, to]` and re-run SOKOBAN.
-5. If a boulder is wedged, exit and re-enter to reset the boulders, then re-run SOKOBAN.
+3. Check `objects` to confirm the boulder is at `to`.
+4. If it did not move, re-activate STRENGTH and retry once. If it still fails, add the edge `[b,to]` and re-run SOKOBAN.
+5. If anything is wedged, reset by exiting and re-entering, then re-run SOKOBAN.
 
 **The skill library does not accept changes. Do not add or update skills.**
 
@@ -372,26 +353,22 @@ else:
    - Never toss HMs, key items, MASTER BALL, POKé FLUTE or SILPH SCOPE.
 
 **Mart:**
-- **BUY:** face the clerk, press `A`, choose BUY, pick the item, set the quantity with UP, press `A`, then `A`.
+- **BUY:** face the clerk, press `A`, choose BUY, pick the item, set the quantity with UP, then `A,A`.
 - **SELL:** choose SELL with `DOWN,A`.
 
 ## Verified lessons
 
-- **Not emitting a call is the worst failure.** About 35 of the last 60 turns were lost to it, mostly to screenshot pixel math and "real map" recall. Neither ever produced an action.
-- The START menu, the party cursor and the move cursor all remember their last position. Check the ▶ before pressing `A`.
-- **Cave elevation is invisible in the grid. Model it as blocked edges, never blocked tiles.** Test edges physically by walking a PATH chunk and seeing where it stops.
-- Re-entering a floor resets its boulders.
-- A NO SOLUTION result from SOKOBAN means the grid model is wrong; an unusual switch character or an unknown edge are typical causes. Run DIAG instead of hand-tracing.
-- **Run the empirical probe after `evolve_harness`.** It produced the only new fact in this window, the confirmed (6,9) edge.
+- **Physical tests produce facts; hand-tracing produces nothing.** The 5 pushes in steps 8580–8592 did more than 40 analysis turns.
+- **A NO SOLUTION result usually means the model forbids something the game allows.** Examples are warp tiles, edges, or unusual floor characters. Relax one assumption with a flag, or test it with a single button press. Do not trace by hand.
+- Cave elevation goes into the model as edges, never as blocked tiles.
+- Re-entering a floor resets its boulders, so experimenting with pushes is cheap.
 
 ## Knowledge management
 
-Write memory only in calm turns, one entry per turn, and never store the same fact twice. Store these next:
-
-1. "verified: VR1F edge (6,9)-(6,8) blocked (UP probe, step 8529); edges (5,9)-(5,8) and (7,9)-(7,8) also failed".
-2. "verified: leaving and re-entering VR1F resets boulders to (5,15),(14,2),(2,10)".
-3. "verified: STRENGTH activation = START, POKéMON, UP to Blastoise, A, DOWN,A, A, B,B".
-4. The DIAG result (`switch_char`, `btiles` summary).
-5. The VR1F solution once it works.
+Write memory only in calm turns, one entry per turn. Store these next:
+1. "verified: VR1F col 5 walkable (5,10)→(5,14); edges (5-7,9)-(5-7,8) blocked".
+2. "verified: VR1F entrance boulder (5,15) can go DOWN to (5,16), then RIGHT to (9,16); (10,16) is a wall; this opens the walk route to the (17,13) area".
+3. The warp-stand test result for (8,17).
+4. The VR1F solution once it works.
 
 *This block is updated over time by the evolution loop.*
