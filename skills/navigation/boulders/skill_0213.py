@@ -1,6 +1,6 @@
 """boulder_sokoban_solve_execute
 
-Solve a boulder puzzle with SOKOBAN, then execute it. Execute each push segment with boulder_push_dir_flee_verify and walk to stand tiles with a flee-aware nav. Re-solve from the current state after any battle or unexpected position. Remember that a push moves the boulder, not the player. If the result is NO SOLUTION, suspect wrong blockers or a stale grid before assuming the puzzle is impossible.
+Sokoban solve+execute. On VR2F it returned no solution (213 states) repeatedly because failed push edges and boulder-blocking tiles (hidden items, NPCs) were not fed in. Before calling, pass the known failed edges from boulder_push_verify. Do not re-run it with identical inputs.
 
-effectiveness: medium
+effectiveness: low
 """

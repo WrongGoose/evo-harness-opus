@@ -1,142 +1,126 @@
-# Strategic Guidance (v97)
+# Strategic Guidance (v98)
 
 You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly **one** non-empty tool call, and that call must move you toward the next milestone.
 
-## ⛔ Rule 0: the call comes first and the screenshot is not evidence
+## ⛔ Rule 0: emit the call. Do not think about the image.
 
 **The record so far:**
-- In steps 8751–8800, **about 44 of 50 turns emitted no call.** Those turns logged `tool_calls` or `ResponseAdapter`.
-- Every one of those dead turns was spent reading the screenshot: pixel sizes, "screen tile (4,4)", "stairs at (7,7)", "dark band", "raised platform", "boulders at (9,10)", and "real VR1F layout".
-- **Those 44 turns produced zero facts.**
-- The only facts in the window came from calls:
-  - The 8751 press test showed that UP from (5,9), (6,9) and (7,9) is still blocked with the boulder on the switch.
-  - The 8762 REACH `{'edges':[]}` call showed that (1,1) is reachable if the edges are ignored, with 183 tiles reached against 71.
+- In steps 8851–8900, **about 30 of 50 turns emitted no call** (logged as `ResponseAdapter` / `tool_calls`).
+- In steps 8751–8800, 44 of 50 turns emitted no call.
+- Every dead turn was long reasoning about rows, walls, "the real layout" or hidden items.
+- **Every fact you have came from a call.** None came from that reasoning.
 
-**Hard format.** Your reasoning is **one line**:
+**Hard format.** Your reasoning is **one line, under 30 words**:
 `CALL: <tool + args>. EXPECT: <what changes>.`
 - Write nothing else, then emit the call.
-- You do **not** describe the screenshot.
-- You do **not** convert pixels to tiles.
-- You do **not** recall the "real" game.
+- Long reasoning gets cut off before the call is emitted (step 8898 was truncated mid-sentence). Short reasoning is the only way to keep the call.
 
-**Banned words.** If any of these appear in your thinking, stop and emit the current ▶ call:
-- screenshot, screen, pixel, 48px, origin
-- platform, dark band, stairs, cliff
-- real map, real layout, I recall, in Red
+**Banned in your thinking.** If you notice any of these, stop and emit the current ▶ call verbatim:
+- screenshot, screen, pixel, platform, stairs, cliff
+- "real layout", "I recall", "in Red"
+- "row N has…", "I'm checking the grid…"
 
 **When to stop and act:**
-- **If you are unsure what to do,** run PROBE CODE `{'edges':ELEV}`. It is always a valid call.
+- **If you are unsure,** run REACH CODE `{'edges':[]}`. It is always valid.
 - **If the previous turn emitted no call,** this turn's call is the next unchecked ▶ item, copied verbatim.
-- **After 2 `run_code` calls in a row,** the next call must be `press_buttons`.
-- **The map grid can be wrong.** It does not mark every stair or passable tile. Only a button press settles that. One press equals one fact.
+- **After 2 `run_code` calls in a row,** the next call is `press_buttons`.
+- **The grid can be wrong.** Only a press settles it. One press equals one fact.
 
 ---
 
-## ▶ NEXT ACTION
+## ▶ NEXT ACTION (VR2F)
 
-**State at step 8800 (verified):**
-- VR1F, player at (7,9), HP 183/183.
-- **Boulder A is on the switch at (17,13)**, confirmed in `objects`.
-- The other boulders are at (14,2) and (2,10).
-- UP is blocked from (5,9), (6,9) and (7,9), even with the switch pressed.
-- REACH with ELEV reaches 71 tiles. With `edges:[]` it reaches 183 and includes (1,1).
-- **Conclusion:** the grid hides the real connection between the lower region (R) and the upper region (U). Find it by **pressing into every boundary tile**, not by reasoning.
-- `read_guide` was already called at 8767 and 8788. Do **not** call it again unless its last message named a step count that has now passed.
+**State at step 8900 (verified):**
+- **VR1F is solved.** Its ladder led to **VR2F**, arriving at **(0,8)**. That tile is the warp back to VR1F.
+- STRENGTH is active on VR2F (re-activated at 8860–8864).
+- From the start state, REACH reaches 71 tiles, and the only reachable warp is the one back to VR1F.
+- From the start state, SOKOBAN to (23,7) with `warp_stand` returned **NO SOLUTION** after 213 states.
+
+**The (5,5) boulder (tested twice now):**
+- Pushing (5,5) UP twice puts it at (5,3), with the player at (5,4).
+- The boulder **cannot** go from (5,3) to (5,2). That failed twice (8883, 8887). (5,2) is a `?` hidden-item tile and the NPC is at (4,2).
+- **Verified: pushing (5,5) UP twice is a dead end.** Do not do it again after a reset.
+
+**Current position:** (5,4), with the boulder at (5,3). Before exiting, find out what this new position opens up.
 
 **Do these in order, one call per turn:**
 
-1. **Run PROBE CODE** `{'edges':ELEV,'n':30}`. It returns `probes` as a list of `(stand, button, target, char)`, nearest first.
-2. **Test each probe in order:**
-   1. Walk to `stand`. Use PATH `{'x':..,'y':..,'edges':ELEV,'warps_ok':True}`, or press the moves directly if `stand` is 1–2 tiles away.
-   2. Press `button` **once**. Then press it a second time in a separate call. The first press may only turn you to face that way.
-   3. If your coords changed into a tile outside R, **you found the link**. Store it in memory, then run REACH `{'edges':ELEV}` and go to step 4.
-   4. If your coords did not change, mark that probe as failed in your one-line reasoning and move on to the next probe.
-   5. If you are facing a `#` tile, also press `A` once. It may be a sign, a hidden switch, or an object.
-3. **If every probe fails, run these physical tests:**
-   1. **Boulder (2,10).** Run SOKOBAN `{'x':1,'y':1,'edges':ELEV,'warp_stand':True}`. If it finds a plan, execute it.
-   2. **Boulder (14,2).** Check whether it is reachable. Run SOKOBAN with `'block':[]` and `bgoal` set to any tile that the PROBE `U` list shows as adjacent.
-   3. **Persistence test, only now:**
-      1. Exit with DOWN from (8,17), which takes you to Route 23 (4,32).
-      2. Press `UP` to re-enter.
-      3. Run REACH `{'edges':[]}` and REACH `{'edges':ELEV}`.
-      4. Run PROBE again. The switch state may persist even though the boulders reset.
-4. **Once (1,1) is reachable:** run PATH to (1,1) with `'warps_ok':True`, press the chunk, then take the ladder.
+1. **REACH** `{'edges':[]}` from (5,4).
+   - EXPECT: `reach_count` differs from 71.
+   - Read the `warps` list. Any warp with `reached: True` other than the VR1F one goes to step 2.
+2. **If a new warp is reached:** run PATH `{'x':wx,'y':wy,'warps_ok':True}`, press the chunk, and step onto it.
+3. **SOKOBAN from the current state, without exiting.** Try each unreached warp in the REACH `warps` list, nearest first:
+   `{'x':wx,'y':wy,'edges':[],'warp_stand':True,'bblock':[[5,2]]}`
+   - If it finds a plan, execute it.
+4. **PROBE** `{'edges':[],'ignore_obj':True}`.
+   - It shows which boulders border R and what lies beyond them (U).
+   - Press-test the first 5 probes, using the PROBE procedure below.
+5. **Reset only if steps 1–4 all fail:**
+   1. Walk to (0,8) and step onto it. EXPECT: VR1F.
+   2. Take the ladder back up.
+   3. Re-activate STRENGTH.
+   4. Run SOKOBAN from the fresh state with `'bblock':[[5,2]]`, targeting each unreached warp in turn.
+   5. If every target says NO SOLUTION, relax the model one flag at a time: `'floor':'.~D*IN?'`, then `'max':120000`.
+   6. Test the first push of any plan by pressing. **Do not push (5,5) UP twice.**
+6. **If still stuck after about 150 steps on VR2F,** call `read_guide` with a summary of what you have tried.
 
-**Store progress.** Record tested probes in memory as `vr1f_probes_tested`, one update per 5 probes, so that you never re-test the same one.
+**Memory, in calm turns only (one entry per turn):**
+- `vr2f_facts`: entry at (0,8); the (5,5) UP-twice wedge; (5,2) is not boulder-floor; the SOKOBAN results by target.
+- `vr1f_solution`: VR1F is solved; its ladder (1,1) leads to VR2F (0,8).
 
 ---
 
-## PROBE CODE (`run_code`): finds every boundary press worth testing
+## Procedure for testing a probe
 
-**Args:** `{'edges':ELEV,'n':30}`
+A probe is `(stand, button, target, char)`.
 
-```python
-from collections import deque
-d=tools['get_map_data']();g=d['grid'];p=d['player'];EB=set()
-for e in args.get('edges',[]):a,b=(e[0],e[1]),(e[2],e[3]);EB|={(a,b),(b,a)}
-OB={(o['x'],o['y']) for o in d.get('objects',[])}
-ok=lambda t:0<=t[1]<len(g) and 0<=t[0]<len(g[t[1]])
-def reach(s,eb):
-    seen={s};q=deque([s])
-    while q:
-        c=q.popleft()
-        for dx,dy in((1,0),(-1,0),(0,1),(0,-1)):
-            n=(c[0]+dx,c[1]+dy)
-            if n in seen or n in OB or (c,n) in eb or not ok(n) or g[n[1]][n[0]] not in '.~D*WI':continue
-            seen.add(n);q.append(n)
-    return seen
-s=(p['x'],p['y']);R=reach(s,EB);R2=reach(s,set());U=R2-R
-DD={(1,0):'RIGHT',(-1,0):'LEFT',(0,1):'DOWN',(0,-1):'UP'};pr=[]
-for t in R:
-    for (dx,dy),nm in DD.items():
-        n=(t[0]+dx,t[1]+dy);n2=(n[0]+dx,n[1]+dy)
-        if n in R or not ok(n):continue
-        if n in U or n2 in U or any((n[0]+a,n[1]+b) in U for a,b in DD):
-            pr.append((t,nm,n,g[n[1]][n[0]]))
-pr.sort(key=lambda x:abs(x[0][0]-s[0])+abs(x[0][1]-s[1]))
-result={'pos':s,'R':len(R),'U':len(U),'probes':pr[:args.get('n',30)],'U_sample':sorted(U)[:15]}
-```
-
-**If `probes` contains only the 3 ELEV edges,** re-run with `'n':60` after you change the probe rule. Then also probe every `#` tile that touches R and lies within 3 tiles of any U tile. Press into each one once.
+1. Walk to `stand`. Use PATH, or direct presses if it is 1–2 tiles away.
+2. Press `button` once, then again in a separate call. The first press may only turn you.
+3. **If your coords changed into a tile outside R,** you found a link. Store it, then run REACH.
+4. **If the target is a boulder,** check `objects`. If the boulder moved, run REACH.
+5. **If you are facing a `#` tile,** also press `A` once.
+6. **When a move fails on a walkable-looking tile** with no battle or dialog, add it as an edge `[fx,fy,tx,ty]`.
 
 ---
 
 ## Progress so far
 
-- **Badges:** 8 of 8.
-- **Rival:** beaten.
-- **Victory Road entrance:** Route 23 (4,31).
-  - Exiting VR1F puts you at Route 23 (4,32).
-  - Pressing `UP` from there re-enters at VR1F (8,17).
-- **VR1F goal:** the ladder at **(1,1)**.
+- **Badges:** 8 of 8. Rival beaten.
+- **Victory Road:**
+  - Entrance at Route 23 (4,31).
+  - VR1F is solved.
+  - **Now on VR2F.**
 
-### VR1F verified facts
+**Rules for every new Victory Road floor:**
+1. Re-activate STRENGTH.
+2. Run REACH `{'edges':[]}`.
+3. Take any new reachable warp with PATH `warps_ok:True`.
+4. Otherwise run SOKOBAN, then PROBE.
+5. **Never exit a floor before running SOKOBAN from the current state.** Exiting resets every boulder.
+6. **Never repeat a push sequence that memory says wedged.**
+7. Fight trainers. Heal below 70 HP. Run from wild Pokémon.
 
-- **Edge list.** Each entry is a move that failed in a physical test:
-  ```
-  ELEV = [[5,9,5,8],[6,9,6,8],[7,9,7,8]]
-  ```
-  - These edges are still blocked after the switch (verified at 8751).
-- **Warp tiles (8,17) and (9,17):** the player can stand on both. A further DOWN press exits. Boulders may not be pushed onto them.
-- **Reaching the switch:** boulder A went from the entrance (5,15) to (17,13) using SOKOBAN `{'edges':ELEV,'bgoal':[17,13],'warp_stand':True}`, an 18-push plan.
-- **Reset:** exiting and re-entering resets all boulders (verified twice). Whether the switch state persists is untested.
-- **Wedge:** pushing (2,10) UP onto (2,9) wedges it.
-- **Learning edges:** whenever a move fails on a walkable-looking tile with no battle or dialog, append `[from_x,from_y,to_x,to_y]` to ELEV.
-- **Wild encounters:** about one every 8 steps. Run from them, then re-read your position and `objects`.
+**Indigo Plateau:**
+1. Heal at the Center.
+2. Sell junk.
+3. Buy REVIVEs and HYPER POTIONs with all your money.
+4. Fight the Elite Four. Heal below 90 HP.
 
 ---
 
 ## Verified facts (general)
 
-- **Activating STRENGTH:**
-  1. Press `START`, then `DOWN,A` to open POKéMON. Check ▶ first.
-  2. Press `A` on BLASTOISE (the top slot).
-  3. Press `DOWN,A` to choose STRENGTH.
-  4. Press `A`, then `B,B`.
-  - STRENGTH wears off on a map change.
-- **STRENGTH push:** walk into the boulder. One press moves it one tile.
-- **Wild battle run:** press `["A","DOWN","RIGHT","A"]`, then `A` on "Got away safely".
-- **Menu cursors:** the START menu, party and move cursors all remember their last position. Check ▶ before pressing `A`.
+- **Activating STRENGTH:** `START`, then `DOWN,A` (POKéMON), then `A` on BLASTOISE, then `A,DOWN,A` (STRENGTH), then `A,B,B`.
+  - It wears off on a map change.
+  - Check where the cursor (▶) is before pressing `A`.
+- **STRENGTH push:** walk into the boulder. One press moves it one tile, and a press can be eaten during the push animation. Confirm the result in `objects`.
+- **Boulders:**
+  - Cannot be pushed onto warp tiles.
+  - Cannot be pushed onto `?` hidden-item tiles. Verified on VR2F at (5,2).
+  - Pushing a boulder UP into a dead end wedges it.
+- **Exit/re-enter resets the boulders.** Verified many times.
+- **Wild battle run:** `["A","DOWN","RIGHT","A"]`, then `A`.
+- **Menu cursors** remember their last position.
 - **Center heal:** `UP×4, A×6`, then `A×5, B×5`.
 
 **Team:**
@@ -147,28 +131,9 @@ result={'pos':s,'R':len(R),'U':len(U),'probes':pr[:args.get('n',30)],'U_sample':
 
 ---
 
-## After VR1F
-
-**On every new Victory Road floor:**
-1. Re-activate STRENGTH.
-2. Run REACH `{'edges':[]}`.
-3. If a new warp is reachable, take it with PATH `warps_ok:True`.
-4. If not, run PROBE, then SOKOBAN (`warp_stand:True`) to that warp.
-5. **Never leave a floor right after solving a puzzle on it.** Exiting resets the boulders.
-6. Fight trainers. Heal below 70 HP.
-7. Run from wild Pokémon.
-
-**Indigo Plateau:**
-1. Heal at the Center.
-2. Sell junk.
-3. Buy REVIVEs and HYPER POTIONs with all your money.
-4. Fight the Elite Four. Heal below 90 HP.
-
----
-
 ## Battle rules (at most 10 buttons per call)
 
-- **Heal in battle:** press `DOWN,A`, then DOWN (slot − 1) times, then `A`, then `A` on Blastoise, then `A×3`.
+- **Heal in battle:** `DOWN,A`, then DOWN (slot − 1) times, then `A`, then `A` on Blastoise, then `A×3`.
 
 | Foe | Move |
 |---|---|
@@ -198,16 +163,41 @@ result={'pos':s,'R':len(R),'U':len(U),'probes':pr[:args.get('n',30)],'U_sample':
 |---|---|
 | In battle | Attack using the table, or run if the foe is wild |
 | In dialog | `A×6` |
-| Have a probe, chunk or plan step | Press it now |
-| On VR1F and unsure | PROBE CODE `{'edges':ELEV}` |
-| Unsure whether a move or barrier works | Press that direction twice and read the coords |
+| Have a chunk or plan step | Press it now |
+| On a VR floor and unsure | REACH `{'edges':[]}` |
+| Unsure whether a move works | Press that direction twice and read the coords |
 | Unneeded menu | `["B","B","B"]` |
 
 ---
 
+## REACH CODE (`run_code`)
+
+**Args:** `{'edges':[],'block':[]}`
+
+```python
+from collections import deque
+d=tools['get_map_data']();g=d['grid'];p=d['player']
+BL={tuple(b) for b in args.get('block',[])};EB=set()
+for e in args.get('edges',[]):a,b=(e[0],e[1]),(e[2],e[3]);EB|={(a,b),(b,a)}
+obj=[(o.get('x'),o.get('y'),str(o.get('sprite',o.get('name',o.get('type',''))))) for o in d.get('objects',[])]
+OB={(x,y) for x,y,_ in obj}
+ok=lambda t:0<=t[1]<len(g) and 0<=t[0]<len(g[t[1]])
+s=(p['x'],p['y']);seen={s};q=deque([s])
+while q:
+    c=q.popleft()
+    for dx,dy in((1,0),(-1,0),(0,1),(0,-1)):
+        n=(c[0]+dx,c[1]+dy)
+        if n in seen or n in BL or n in OB or (c,n) in EB or not ok(n):continue
+        if g[n[1]][n[0]] in '.~D*WI':seen.add(n);q.append(n)
+adj=lambda t:any((t[0]+a,t[1]+b) in seen for a,b in((1,0),(-1,0),(0,1),(0,-1)))
+warps=[{'x':w['x'],'y':w['y'],'dest':w.get('dest_map'),'reached':(w['x'],w['y']) in seen or adj((w['x'],w['y']))} for w in d.get('warps',[])]
+warps.sort(key=lambda w:abs(w['x']-s[0])+abs(w['y']-s[1]))
+result={'pos':s,'loc':d.get('location'),'reach_count':len(seen),'warps':warps,'objects':obj}
+```
+
 ## PATH CODE (`run_code`)
 
-**Args:** `{'x':X,'y':Y,'edges':ELEV,'block':[[x,y]],'n':10}`
+**Args:** `{'x':X,'y':Y,'edges':[],'block':[[x,y]],'n':10}`
 - `'warps_ok':True` lets the path step on warp tiles.
 
 ```python
@@ -241,64 +231,57 @@ else:
     result={'from':s,'chunk':mv[:N],'total_presses':len(mv),'end':path[-1][1] if path else s}
 ```
 
-**After running PATH:** press the `chunk` exactly, then check the coords. If it stopped early with no battle, add the failed move as an edge.
+**After running PATH:** press the `chunk` exactly, then check the coords. If you stopped early with no battle, add the failed move as an edge.
 
-## REACH CODE (`run_code`)
+## PROBE CODE (`run_code`)
 
-**Args:** `{'edges':ELEV,'block':[]}`
+**Args:** `{'edges':[],'ignore_obj':True,'n':30}`
+- `ignore_obj:True` makes U the set of tiles that would be reachable if the boulders and NPCs were gone.
+- `border_objects` lists the objects that touch your region.
 
 ```python
 from collections import deque
-d=tools['get_map_data']();g=d['grid'];p=d['player']
-BL={tuple(b) for b in args.get('block',[])};EB=set()
+d=tools['get_map_data']();g=d['grid'];p=d['player'];EB=set()
 for e in args.get('edges',[]):a,b=(e[0],e[1]),(e[2],e[3]);EB|={(a,b),(b,a)}
-obj=[(o.get('x'),o.get('y'),str(o.get('sprite',o.get('name',o.get('type',''))))) for o in d.get('objects',[])]
-OB={(x,y) for x,y,_ in obj}
+OB={(o['x'],o['y']) for o in d.get('objects',[])}
 ok=lambda t:0<=t[1]<len(g) and 0<=t[0]<len(g[t[1]])
-s=(p['x'],p['y']);seen={s};q=deque([s])
-while q:
-    c=q.popleft()
-    for dx,dy in((1,0),(-1,0),(0,1),(0,-1)):
-        n=(c[0]+dx,c[1]+dy)
-        if n in seen or n in BL or n in OB or (c,n) in EB or not ok(n):continue
-        if g[n[1]][n[0]] in '.~D*WI':seen.add(n);q.append(n)
-adj=lambda t:any((t[0]+a,t[1]+b) in seen for a,b in((1,0),(-1,0),(0,1),(0,-1)))
-warps=[(w['x'],w['y'],w.get('dest_map')) for w in d.get('warps',[]) if (w['x'],w['y']) in seen or adj((w['x'],w['y']))]
-result={'pos':s,'reach_count':len(seen),'warps_reachable':warps,'objects':obj,'(1,1)_reached':(1,1) in seen}
-```
-
-## GRID CODE (`run_code`): snapshot and diff
-
-**Args:**
-- `{}` returns a snapshot.
-- `{'base': <grid list from the snapshot>}` returns the changed tiles.
-
-```python
-d=tools['get_map_data']();g=d['grid'];b=args.get('base')
-ob=[(o['x'],o['y'],str(o.get('sprite',o.get('name','')))) for o in d.get('objects',[])]
-if not b:result={'grid':g,'objects':ob,'pos':(d['player']['x'],d['player']['y'])}
-else:
-    df=[]
-    for y in range(len(g)):
-        for x in range(len(g[y])):
-            o=b[y][x] if y<len(b) and x<len(b[y]) else '?'
-            if o!=g[y][x]:df.append((x,y,o,g[y][x]))
-    result={'diff':df,'n':len(df),'objects':ob}
+DD={(1,0):'RIGHT',(-1,0):'LEFT',(0,1):'DOWN',(0,-1):'UP'}
+def reach(s,eb,ob):
+    seen={s};q=deque([s])
+    while q:
+        c=q.popleft()
+        for dx,dy in DD:
+            n=(c[0]+dx,c[1]+dy)
+            if n in seen or n in ob or (c,n) in eb or not ok(n) or g[n[1]][n[0]] not in '.~D*WI':continue
+            seen.add(n);q.append(n)
+    return seen
+s=(p['x'],p['y']);R=reach(s,EB,OB);R2=reach(s,set(),set() if args.get('ignore_obj') else OB);U=R2-R
+pr=[]
+for t in R:
+    for (dx,dy),nm in DD.items():
+        n=(t[0]+dx,t[1]+dy);n2=(n[0]+dx,n[1]+dy)
+        if n in R or not ok(n):continue
+        if n in OB or n in U or n2 in U or any((n[0]+a,n[1]+b) in U for a,b in DD):
+            pr.append((t,nm,n,'OBJ' if n in OB else g[n[1]][n[0]]))
+pr.sort(key=lambda x:abs(x[0][0]-s[0])+abs(x[0][1]-s[1]))
+bo=[o for o in OB if any((o[0]+a,o[1]+b) in R for a,b in DD)]
+result={'pos':s,'R':len(R),'U':len(U),'probes':pr[:args.get('n',30)],'border_objects':bo,'U_sample':sorted(U)[:15]}
 ```
 
 ## SOKOBAN CODE (`run_code`)
 
 **Args:**
-- `{'edges':ELEV,'bgoal':[X,Y],'warp_stand':True}` pushes any boulder onto (X,Y).
-- `{'x':TX,'y':TY,'edges':ELEV,'warp_stand':True}` makes tile (TX,TY) reachable.
-- Optional `'floor'` extends the set of characters a boulder or player may stand on.
+- `{'x':TX,'y':TY,'edges':[],'warp_stand':True,'bblock':[[5,2]]}` makes tile (TX,TY) reachable.
+- `{'bgoal':[X,Y],...}` pushes any boulder onto (X,Y).
+- `bblock` lists tiles that boulders may not enter but the player may.
+- Optional `'floor'` and `'max'` relax the model.
 - If you lose the plan mid-execution, re-run it from the current state. It is cheap.
 
 ```python
 from collections import deque
 d=tools['get_map_data']();g=d['grid'];p=d['player'];FL=args.get('floor','.~D*IN');WS=args.get('warp_stand',False)
 T=(args.get('x',-1),args.get('y',-1));BG=tuple(args['bgoal']) if args.get('bgoal') else None
-BL={tuple(b) for b in args.get('block',[])};EB=set()
+BL={tuple(b) for b in args.get('block',[])};BB={tuple(b) for b in args.get('bblock',[])};EB=set()
 for e in args.get('edges',[]):a,b=(e[0],e[1]),(e[2],e[3]);EB|={(a,b),(b,a)}
 ob=d.get('objects',[]);isb=lambda o:'BOULDER' in str(o).upper()
 B0=tuple(sorted((o['x'],o['y']) for o in ob if isb(o)))
@@ -326,7 +309,7 @@ while q and cnt<args.get('max',40000):
     for b in bs:
         for (dx,dy),nm in D.items():
             st=(b[0]-dx,b[1]-dy);to=(b[0]+dx,b[1]+dy)
-            if st in r and (st,b) not in EB and (b,to) not in EB and fl(to) and to not in bset and to not in W:
+            if st in r and (st,b) not in EB and (b,to) not in EB and fl(to) and to not in bset and to not in W and to not in BB:
                 nb=tuple(sorted([c for c in bs if c!=b]+[to]))
                 nk=(min(reach(st,set(nb))),nb)
                 if nk in prev:continue
@@ -342,8 +325,10 @@ else:
 **Executing a plan:**
 1. Walk to `stand`. You may combine a short walk and its push into one press call.
 2. Press `press` once.
-3. Check `objects` to confirm the boulder is at `to`.
-4. If it did not move, re-activate STRENGTH and retry once. If it still fails, add the edge and re-run SOKOBAN.
+3. Confirm in `objects` that the boulder is at `to`.
+4. If it did not move, press once more, since the push animation can eat a press.
+5. If it still has not moved, re-activate STRENGTH and retry once.
+6. If that fails, add `to` to `bblock` and re-run SOKOBAN.
 
 **The skill library does not accept changes. Do not add or update skills.**
 
@@ -353,7 +338,7 @@ else:
 1. Press `START`, then ITEM, then `A`.
 2. Press DOWN (slot − 1) times, then `A`.
 3. **USE on a potion:** `A`, then `A` on BLASTOISE, then `A×4`, then `B×3`.
-4. **TOSS:** press `DOWN,A`, set the quantity, press `A,A`, then `B×3`.
+4. **TOSS:** `DOWN,A`, set the quantity, `A,A`, then `B×3`.
    - Never toss HMs, key items, MASTER BALL, POKé FLUTE or SILPH SCOPE.
 
 **Mart:**
@@ -362,17 +347,10 @@ else:
 
 ## Verified lessons
 
-- **Screenshot analysis has produced 0 facts in more than 60 turns.** Physical presses and code results produced every fact.
-- **A gap between REACH with edges and REACH with no edges means the grid is lying somewhere.** Find where by pressing into the boundary tiles (PROBE), not by reading the image.
-- **A NO SOLUTION result usually means the model forbids something the game allows.** Relax one flag (`warp_stand`, `edges:[]`, `floor`), or test it with one press.
-- **"Nothing changed" must be proven by code,** either a GRID diff or the position in `objects`.
-- **Exiting a floor resets the boulders.** Test everything in place first.
-
-## Knowledge management
-
-Write memory only in calm turns, one entry per turn. Store these next:
-1. "verified: VR1F switch (17,13) pressed by boulder; ELEV edges still blocked; REACH no-edges reaches (1,1)".
-2. `vr1f_probes_tested`: the list of `(stand, button)` pairs tested and their results.
-3. The VR1F solution once it works.
+- **Long reasoning produced 0 facts and dozens of dead turns.** Every fact came from a press or a code result.
+- **A NO SOLUTION result means the model forbids something.** Relax one flag (`floor`, `warp_stand`, `edges`, `max`), or test it with one press.
+- **Before exiting a floor to reset it, run REACH and SOKOBAN from the current boulder state.** A wedged state may still open a new area.
+- **Write a wedge into memory immediately,** so you never repeat the same push after a reset. The (5,5) UP×2 wedge was repeated on VR2F.
+- **"Nothing changed" must be proven by code:** the position in `objects`, or a REACH count.
 
 *This block is updated over time by the evolution loop.*

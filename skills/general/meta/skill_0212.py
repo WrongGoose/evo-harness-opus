@@ -1,6 +1,6 @@
 """solver_no_solution_means_bad_blockers
 
-Solver 'no solution' almost always means wrong blockers or edges in the model, not an unsolvable map. Immediately probe physically (probe_walk_direction_flee) and correct the model; do not re-run the solver with small tweaks.
+If the solver finds no solution, the blocker model is wrong. Fix the inputs (failed edges, item/NPC tiles) or reset the map; never re-run the solver unchanged. Confirmed again on VR2F.
 
 effectiveness: high
 """
