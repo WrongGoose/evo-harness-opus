@@ -1,6 +1,6 @@
 """no_action_two_turns_hard_rule
 
-RULE (hard): If the position has not changed for 3 consecutive turns, the next action MUST be an executable skill (probe_neighbors_report or bfs_goto_learn_failed_edges), not another analysis tool_call. This was violated for about 25 turns on VictoryRoad2F.
+Hard rule: no two consecutive non-action turns. This was frequently violated in Victory Road (6 or more consecutive analysis tool_calls). Enforce it: after one analysis step, the next must press buttons or run a navigation skill.
 
-effectiveness: low
+effectiveness: medium
 """

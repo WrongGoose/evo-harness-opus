@@ -1,0 +1,3 @@
+# VR2F east route from (22,14): stairs -> row 16 -> row 11 (verified steps 9560-9600)
+
+From (22,14), moving RIGHT onto the switch tile (23,14) is blocked; it failed more than 3 times, so do not retry. Working route: LEFT to (21,14), DOWN through the stairs at (21,15) to row 16, RIGHT to (28,16), UP to (28,12), then (28,11). Row 11 is open westward. (29,12) is a wall, and the exit near (29,7-8) cannot be reached from below because rows 9-10 are walled. At step 9599 the run_code REACH check said the ladder at (25,14) is reachable from (27,11); a PATH attempt was issued at step 9600. Record the result once known.

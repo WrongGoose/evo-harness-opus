@@ -8,7 +8,7 @@ Reads the player's bag inventory from game state or memory, finds the slot index
 
 ## Directive
 
-Find the bag index of the requested item (default: best_heal for the active Pokemon) and return an exact button sequence from the current cursor.
+Return the item's presence and index from game state plus a cursor-reset-safe button sequence; never open the bag to search.
 
 ## Returns when
 
@@ -16,15 +16,8 @@ Return a JSON object with item name, index, quantity, the precise button sequenc
 
 ## Instructions
 
-You locate items in the bag without scrolling visually.
-1. Call get_game_state and read the inventory list in bag order. If the inventory is not exposed there, use run_code or process_memory to read the bag item list from RAM.
-2. Resolve the target item.
-   - If the directive names an item (e.g. SUPER POTION), find its 0-based index.
-   - If it says 'best_heal', choose the smallest heal that covers the missing HP, from this list: POTION 20, FRESH WATER 50, SUPER POTION 50, SODA POP 60, LEMONADE 80, HYPER POTION 200, MAX POTION / FULL RESTORE full.
-   - If the HP deficit exceeds 100, prefer the largest heal available.
-3. Determine the current cursor index. The bag remembers the last cursor position within a battle. If unknown, assume index 0 and include an instruction to press UP enough times to clamp at the top first; the list does not wrap.
-4. Compute the delta and output: {item, index, count, buttons:[...UP/DOWN..., 'A','A'], fallback_item}.
-   - The first A selects the item.
-   - The second A confirms 'USE' if needed. In battle, healing items go straight to the party target selector; return 'A' to choose the active Pokemon.
-5. If the item is absent, say so explicitly and give the next-best item.
-Never recommend scrolling by guess.
+Locate an item's bag index WITHOUT browsing the bag.
+1. Call get_game_state and read the inventory list in order. If the item is absent, return 'NOT IN BAG' immediately and do not open any menu.
+2. If the item is present, return its 0-based index plus the exact button sequence: START → ITEM → A → UP×(bag_len+2) to reset the remembered cursor → DOWN×index → A.
+3. Warn the caller that the Gen 1 bag cursor persists between openings, so blind slot presses can select TMs or HMs.
+4. If a 'Teach <move>?' prompt appears, answer NO with B and back out.

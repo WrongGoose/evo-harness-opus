@@ -1,6 +1,6 @@
 """bfs_goto_learn_failed_edges
 
-Superseded for cave use by cave_goto_learn_edges_autoflee, which also flees battles and returns learned edges for reuse.
+BFS goto that learns failed edges. In VR2F, running a reachability-then-path check (REACH/PATH) was what broke a long stall of screen analysis. Prefer calling this immediately over manual tile reasoning when a move fails.
 
-effectiveness: low
+effectiveness: medium
 """

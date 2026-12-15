@@ -1,0 +1,3 @@
+# NO POTIONS LEFT in bag (verified step 9557 and 9591); bag cursor lands on TM28
+
+The bag has no POTIONs. The order is now ...HELIX FOSSIL, S.S.TICKET, TM28, HM01... Pressing START > ITEM > A reopens the bag at the last cursor position, which is TM28 (DIG). This triggers the 'Teach DIG?' prompt; answer NO and back out. This mistake happened twice (steps 9552-9557 and 9586-9592), wasting about 10 steps. Do NOT try to heal with a POTION from the bag again. Heal options are: pick up the FULL HEAL ball on VR2F (see mem_0167), or reach the Indigo Plateau Pokecenter. Blastoise was poisoned at about 61/186 HP at step 9591. Poison costs about 1 HP per 4 steps, so minimize walking and run from wild battles.
