@@ -1,69 +1,86 @@
-# Strategic Guidance (v95)
+# Strategic Guidance (v96)
 
 You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly **one** non-empty tool call, and that call must move you toward the next milestone.
 
 ## ⛔ Rule 0: emit the call first, think second
 
-In steps 8541–8600, **about 35 of 60 turns emitted no call.** Those turns logged `tool_calls` or `ResponseAdapter`, and every one of them was spent on one of these:
-- Reading grid rows by hand.
-- Tracing boulder routes by hand.
-- Pixel math.
-- "Real Victory Road layout" recall.
+**The record so far:**
+- In steps 8651–8700, **about 22 of 50 turns emitted no call.** Those turns logged `tool_calls`, `ResponseAdapter`, or reasoning that was cut off.
+- The two long streaks (8651–8659 and 8669–8678) both began when the ▶ step **did not match the state**:
+  - In one, the boulder was "on the switch" and nothing had opened.
+  - In the other, the boulders had reset and the warp-stand test assumed a boulder at (9,16).
+- The agent then fell back on pixel math and "real Red VR1F layout" recall. **None of that produced a single fact.**
 
-**None of that produced a single fact.**
-
-Every fact in this window came from a **pressed button** or a **code result**:
-- The walk from (5,10) to (5,14).
-- The five boulder pushes.
+**Where facts came from.** Every fact in this window came from a pressed button or a code result:
+- The warp-stand test at 8673–8674.
+- The SOKOBAN 18-push plan at 8676.
+- Ten verified pushes.
 
 **Format, enforced. The reasoning has at most 2 sentences:**
 `ANALYZE: <pos, boulder positions, HP>. PLAN: <call> → expect <change>.` Then emit the call.
 
-- **If you have already named a call, emit it.** Do not re-analyze.
-- **If the previous turn emitted no call,** emit the current ▶ NEXT ACTION step verbatim with no analysis.
-- **The trigger words "row", "column x=", "pixel", "real map" and "I recall"** mean you must stop and emit the current ▶ step.
+**Rules for when to stop thinking and act:**
+- **If you have already named a call,** emit it. Do not re-analyze.
+- **If the previous turn emitted no call,** emit the current ▶ step verbatim.
+- **If the ▶ step does not match the state,** run SOKOBAN `{'edges':ELEV,'bgoal':[17,13],'warp_stand':True}`. It is always a valid call.
+- **Stop words.** If you catch yourself writing any of these, stop and emit the ▶ step or SOKOBAN:
+  - "row", "column x=", "pixel", "screen tile"
+  - "real map", "real layout", "I recall"
+  - "in Red the switch", "how the switch works"
 - **After 2 `run_code` calls in a row,** the next call must be `press_buttons`.
+- **Doubt about game mechanics is settled by one button press or one code call.** It is never settled by recall.
 
 ---
 
 ## ▶ NEXT ACTION
 
-**State at step 8600:**
-- VR1F, player at (7,16), HP 183/183, STRENGTH active.
-- Boulders:
-  - The entrance boulder has been pushed (5,15) → (5,16) → (6,16) → (7,16) → (8,16) → **(9,16)**.
-  - The others are at (14,2) and (2,10).
-- The walkable region from (7,16) now reaches the switch tile area around (17,13).
-- `read_guide` is closed. It was checked at 8565 and 8594. Retry it at step ≥8700.
-
-**Key hypothesis (untested):**
-- The plain SOKOBAN said "NO SOLUTION, 2 states" because the code forbids the player from standing on warp tiles. Pushing the (9,16) boulder UP needs you to stand at (9,17), which is the bottom row by the entrance.
-- The entrance tile (8,17) is where you appear on re-entry without warping back. So standing on bottom-row warp tiles is **probably safe**. Exiting likely needs a further DOWN press off the map edge.
+**State at step 8700:**
+- VR1F, player at (8,14), HP 183/183, STRENGTH active.
+- **Boulder A** started at the entrance (5,15). Its verified route so far:
+  - DOWN to (5,16).
+  - RIGHT ×4 to (9,16).
+  - UP ×2, pushed from (9,17), to (9,14).
+  - RIGHT to **(10,14)**.
+- **Boulder A is partway through the 18-push SOKOBAN plan to the switch at (17,13).**
+- The other boulders are at (14,2) and (2,10).
+- The planned next presses are RIGHT to (9,14), then push RIGHT ×3 to get the boulder to (13,14).
 
 **Do these in order, one per turn:**
 
-1. **SOKOBAN with warp standing allowed:**
-   - Call `run_code` with the SOKOBAN CODE and args `{'edges':ELEV,'bgoal':[17,13],'warp_stand':True}`.
-   - If it returns a `plan`, go to step 3.
-   - If NO SOLUTION, go to step 2 anyway, because the warp test is needed regardless.
-2. **Warp-stand test.**
-   - Press `["RIGHT","DOWN"]` from (7,16). Expect to reach (8,16) and then (8,17), still on VR1F.
-   - **If you are still on VR1F at (8,17):** store "verified: can stand on (8,17) without exiting". Then press `RIGHT` and expect (9,17).
-     - If you reach (9,17), press `UP`. Expect the boulder to move from (9,16) to (9,15). This is a push from below.
-     - Then re-run SOKOBAN (`warp_stand:True`).
-   - **If the location changed to Route 23:** store "verified: stepping onto (8,17) exits". Then press `UP` to re-enter. This puts you at (8,17) and resets the boulders. Then:
-     - Re-activate STRENGTH.
-     - Run SOKOBAN with `{'edges':ELEV,'bgoal':[17,13],'warp_stand':True}` from (8,17). Your start tile counts as standable.
-3. **Execute the plan** one action per turn (see "Executing a plan").
-   - When the boulder sits on (17,13), look for a change: dialog, a sound, or a wall tile changing in the grid.
-   - Then run REACH with `{'edges':ELEV}` and check `(1,1)_reached`.
-4. **If the boulder lands on (17,13) and (1,1) is still unreachable:**
-   - Run DIAG with `goal:[1,1]`.
-   - Then SOKOBAN `{'x':1,'y':1,'edges':ELEV,'warp_stand':True}`.
+0. **Guide check.** If `read_guide` has not been called since step 8700, call it once now.
+   - Reasoning to give: "stuck on VR1F for 700+ steps; boulder switch (17,13) placement didn't visibly open anything; ladder (1,1) unreachable".
+   - If it opens, follow it, and it overrides the steps below.
+   - If it is still closed, note the step count it gives and continue.
+1. **Finish pushing boulder A onto (17,13).**
+   - If the remaining plan is not in RESULTS, re-run SOKOBAN `{'edges':ELEV,'bgoal':[17,13],'warp_stand':True}`. This worked at 8699.
+   - After every push or battle, check that `objects` shows the boulder where you expect it.
+2. **Snapshot before the final push.** When the boulder is one push away from (17,13), run GRID CODE with no `base`. Keep the `grid` it returns.
+3. **Push onto (17,13).**
+   - Press `A×3` to clear any dialog or sound text.
+   - Then confirm that `objects` shows a boulder at **(17,13)**.
+   - The earlier claim that "the boulder was on (17,13) and nothing opened" was **never confirmed in `objects`**. Treat it as unverified.
+4. **Diff.** Run GRID CODE with `{'base': <grid from step 2>}`.
+   - Ignore the `I`/`N` tiles that moved with you and the boulder.
+   - Any other changed tile marks the opened barrier.
+   - Run PATH to it, or REACH `{'edges':ELEV}` and check `(1,1)_reached`.
+5. **If nothing changed, run these physical tests, one per turn:**
+   1. REACH `{'edges':[]}`. If `(1,1)_reached` is True, the ELEV edges are the only obstruction.
+      - Walk to (7,9) and press `UP` once.
+      - Then try the same from (6,9) and (5,9).
+      - Any one that succeeds means that edge was the barrier. Delete it from ELEV.
+   2. DIAG `{'edges':ELEV,'goal':[1,1],'warp_stand':True}`. Then walk to the `near_goal` tiles and press toward (1,1) once each.
+   3. SOKOBAN `{'x':1,'y':1,'edges':ELEV,'warp_stand':True}` with the switch boulder left in place.
+6. **⛔ Do NOT exit VR1F while a boulder sits on (17,13)** unless you are deliberately testing persistence. At 8661, leaving reset every boulder and threw away all that work.
+   - **A persistence test** is only allowed after steps 4–5 fail. It goes:
+     1. Exit.
+     2. Re-enter.
+     3. Run REACH `{'edges':[]}` and GRID diff against the step-2 snapshot.
 
 **If boulders are wedged and no plan exists:**
-- Exit with DOWN from (8,17) or (9,17), then press `UP` to re-enter. This is the verified reset.
-- Re-activate STRENGTH, then go back to step 1.
+1. Exit with DOWN from (8,17) or (9,17).
+2. Press `UP` to re-enter.
+3. Re-activate STRENGTH.
+4. Re-run SOKOBAN.
 
 ---
 
@@ -73,7 +90,7 @@ Every fact in this window came from a **pressed button** or a **code result**:
 - **Rival:** beaten.
 - **Victory Road entrance:** Route 23 (4,31).
   - Exiting VR1F puts you at Route 23 (4,32).
-  - Pressing UP from there re-enters at VR1F (8,17).
+  - Pressing `UP` from there re-enters at VR1F (8,17).
 - **VR1F goal:** the ladder at **(1,1)**.
 
 ### VR1F verified facts
@@ -82,32 +99,42 @@ Every fact in this window came from a **pressed button** or a **code result**:
   ```
   ELEV = [[5,9,5,8],[6,9,6,8],[7,9,7,8]]
   ```
-- **Column 5 is open:** walking DOWN from (5,10) reaches (5,14) (step 8563). Do **not** add edges on column 5 between y=10 and y=14.
-- **Entrance boulder (5,15) pushes, all verified:**
-  - DOWN to (5,16).
-  - RIGHT ×4 along row 16 to (9,16).
-  - (10,16) is a wall, so the boulder stops at (9,16).
-- **Pushing it to (9,16) opened the walk route** from (7,16) toward the right region, including the area around (17,13).
-- **DIAG at 8566:** `switch_char` at (17,13) is `'.'`, and reach is 69 tiles from (5,14).
-- **Reset:** exiting and re-entering resets all boulders (verified).
+  - These edges could be the barrier that the switch opens. Re-test them after the switch.
+- **Warp tiles (8,17) and (9,17):** you can stand on both and stay on VR1F (verified at 8674).
+  - Exiting needs a further DOWN press.
+  - The player may stand on them; boulders may not.
+- **Pushes verified with boulder A, starting from the entrance (5,15):**
+
+  | From | Push | To |
+  |---|---|---|
+  | (5,15) | DOWN | (5,16) |
+  | (5,16) | RIGHT ×4 | (9,16) |
+  | (9,16) | UP, standing at (9,17) | (9,15) |
+  | (9,15) | UP | (9,14) |
+  | (9,14) | RIGHT, standing at (8,14) | (10,14) |
+
+  - (10,16) is a wall.
+- **Column 5 is open:** you can walk from (5,10) to (5,14).
+- **Reset:** exiting and re-entering resets all boulders (verified twice).
 - **Wedge:** pushing (2,10) UP onto (2,9) wedges it.
+- **Reach count from the entrance area** is about 69–71 tiles.
 - **Learning edges:** whenever a move fails on a walkable-looking tile with no battle or dialog, append `[from_x,from_y,to_x,to_y]` to ELEV.
 - **Wild encounters:** about one every 8 steps.
   - Run from them.
-  - After any battle, re-run PATH. Never re-press the old chunk.
+  - Afterwards, check the boulder position in `objects` and continue. Never re-press an old chunk.
 
 ---
 
 ## Verified facts (general)
 
 - **Activating STRENGTH:**
-  1. Press `START`. Check that ▶ is on POKéMON, then press `A`.
-  2. Press `UP` until ▶ is on BLASTOISE (the top slot), then press `A`.
+  1. Press `START`, then `DOWN,A` from POKéDEX to open POKéMON. Check ▶ first.
+  2. Press `A` on BLASTOISE (the top slot).
   3. Press `DOWN,A` to choose STRENGTH (SURF is listed first).
   4. Press `A`, then `B,B`.
   - STRENGTH wears off on a map change.
 - **STRENGTH push:** walk into the boulder. One press moves it one tile.
-- **Wild battle run:** press `["A","DOWN","RIGHT","A"]`, then `A`.
+- **Wild battle run:** press `["A","DOWN","RIGHT","A"]`, then `A` on "Got away safely".
 - **Switch prompt:** press `A` until YES/NO appears, then `DOWN,A`.
 - **Menu cursors:** the START menu, party and move cursors all remember their last position. Check ▶ before pressing `A`.
 - **Center heal:** `UP×4, A×6`, then `A×5, B×5`.
@@ -127,6 +154,7 @@ Every fact in this window came from a **pressed button** or a **code result**:
 2. Run REACH with an empty edge list.
 3. If a new warp is reachable, take it with PATH `warps_ok:True`.
 4. If not, run DIAG, then SOKOBAN (`warp_stand:True`) to that warp.
+   - If the floor has a switch, use the snapshot → push → diff routine from ▶ steps 2–4.
 5. Fight trainers. Heal below 70 HP.
 6. Run from wild Pokémon.
 
@@ -172,10 +200,30 @@ Every fact in this window came from a **pressed button** or a **code result**:
 | In battle | Attack using the table, or run if the foe is wild |
 | In dialog | `A×6` |
 | Have a chunk or plan step | Press it now |
-| On VR1F with no plan | The current ▶ step |
+| On VR1F with no plan, or the ▶ step does not fit | SOKOBAN `bgoal:[17,13]` |
+| Unsure whether a move or barrier works | Press that one direction once and read the coords |
 | Unneeded menu | `["B","B","B"]` |
 
 ---
+
+## GRID CODE (`run_code`): snapshot and diff
+
+**Args:**
+- `{}` returns a snapshot.
+- `{'base': <grid list from the snapshot>}` returns the changed tiles.
+
+```python
+d=tools['get_map_data']();g=d['grid'];b=args.get('base')
+ob=[(o['x'],o['y'],str(o.get('sprite',o.get('name','')))) for o in d.get('objects',[])]
+if not b:result={'grid':g,'objects':ob,'pos':(d['player']['x'],d['player']['y'])}
+else:
+    df=[]
+    for y in range(len(g)):
+        for x in range(len(g[y])):
+            o=b[y][x] if y<len(b) and x<len(b[y]) else '?'
+            if o!=g[y][x]:df.append((x,y,o,g[y][x]))
+    result={'diff':df,'n':len(df),'objects':ob}
+```
 
 ## DIAG CODE (`run_code`)
 
@@ -258,6 +306,7 @@ else:
 ## REACH CODE (`run_code`)
 
 **Args:** `{'edges':ELEV,'block':[]}`
+- `{'edges':[]}` tests whether the edges are the only obstruction.
 
 ```python
 from collections import deque
@@ -284,8 +333,9 @@ result={'pos':s,'reach_count':len(seen),'warps_reachable':warps,'objects':obj,'(
 **Args:**
 - `{'edges':ELEV,'bgoal':[17,13],'warp_stand':True}` puts any boulder onto (17,13).
 - `{'x':TX,'y':TY,'edges':ELEV,'warp_stand':True}` makes tile (TX,TY) reachable.
-- `warp_stand` lets the **player** stand on warp tiles, such as the bottom entrance row. Boulders still never go onto warps.
+- `warp_stand` lets the **player** stand on warp tiles (verified safe on (8,17) and (9,17)). Boulders still never go onto warps.
 - Optional `'floor'` extends the set of characters a boulder or player may stand on.
+- If you lose the plan mid-execution, just re-run it from the current state. It is cheap.
 
 ```python
 from collections import deque
@@ -332,12 +382,13 @@ else:
     result={'plan':plan[::-1],'pushes':len(plan),'boulders_now':B0}
 ```
 
-**Executing a plan:** do one action per turn.
-1. Run PATH to `stand` with `'edges':ELEV`. Add `'warps_ok':True` if `stand` is a warp tile. Press the chunk.
+**Executing a plan:** you may combine a short walk and its push into one press call. This worked well in 8690–8700.
+1. Walk to `stand`. Use PATH with `'edges':ELEV`, plus `'warps_ok':True` if `stand` is a warp tile.
 2. Press `press` once.
 3. Check `objects` to confirm the boulder is at `to`.
 4. If it did not move, re-activate STRENGTH and retry once. If it still fails, add the edge `[b,to]` and re-run SOKOBAN.
-5. If anything is wedged, reset by exiting and re-entering, then re-run SOKOBAN.
+5. After a wild battle, read the boulder position from `objects` and continue from there.
+6. If anything is wedged, reset by exiting and re-entering, then re-run SOKOBAN.
 
 **The skill library does not accept changes. Do not add or update skills.**
 
@@ -358,17 +409,22 @@ else:
 
 ## Verified lessons
 
-- **Physical tests produce facts; hand-tracing produces nothing.** The 5 pushes in steps 8580–8592 did more than 40 analysis turns.
-- **A NO SOLUTION result usually means the model forbids something the game allows.** Examples are warp tiles, edges, or unusual floor characters. Relax one assumption with a flag, or test it with a single button press. Do not trace by hand.
-- Cave elevation goes into the model as edges, never as blocked tiles.
-- Re-entering a floor resets its boulders, so experimenting with pushes is cheap.
+- **Physical tests produce facts; hand-tracing and recall produce nothing.**
+  - The warp-stand test took 1 press.
+  - Ten pushes took about 12 calls.
+  - About 20 recall and pixel turns produced zero facts.
+- **A NO SOLUTION result usually means the model forbids something the game allows.** Examples are warp tiles, edges, or unusual floor characters. Relax one assumption with a flag (`warp_stand`, `edges:[]`, `floor`), or test it with a single press.
+  - `warp_stand:True` turned NO SOLUTION into an 18-push plan.
+- **"Nothing changed" must be proven by a code check,** either a GRID diff or the boulder position in `objects`. Do not judge it from the screenshot.
+- **Never leave a floor right after solving a puzzle on it.** Exiting resets the boulders. Test everything in place first.
+- Cave elevation goes into the model as edges, never as blocked tiles. Learned edges may hide a switch barrier, so re-test them after any switch.
 
 ## Knowledge management
 
 Write memory only in calm turns, one entry per turn. Store these next:
-1. "verified: VR1F col 5 walkable (5,10)→(5,14); edges (5-7,9)-(5-7,8) blocked".
-2. "verified: VR1F entrance boulder (5,15) can go DOWN to (5,16), then RIGHT to (9,16); (10,16) is a wall; this opens the walk route to the (17,13) area".
-3. The warp-stand test result for (8,17).
+1. "verified: VR1F warp tiles (8,17),(9,17) standable; DOWN exits".
+2. "verified: VR1F boulder route (5,15)→D(5,16)→R×4(9,16)→U×2 from (9,17)→(9,14)→R(10,14); SOKOBAN warp_stand bgoal (17,13) = 18 pushes".
+3. The result of the switch: the GRID diff, the REACH results, and the edge re-tests.
 4. The VR1F solution once it works.
 
 *This block is updated over time by the evolution loop.*

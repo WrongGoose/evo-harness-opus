@@ -1,6 +1,6 @@
 """boulder_sokoban_solve_execute
 
-Sokoban solver plus executor. WARNING: on VR1F the solver relied on a wrong elevation/edge model. It reported no solution, and the player was blocked from regions that physical pushes opened at once. Only trust it after the edges have been validated with probe_walk_direction_flee. Prefer boulder_push_verified_deadlock_check for step-by-step pushes.
+Solve a boulder puzzle with SOKOBAN, then execute it. Execute each push segment with boulder_push_dir_flee_verify and walk to stand tiles with a flee-aware nav. Re-solve from the current state after any battle or unexpected position. Remember that a push moves the boulder, not the player. If the result is NO SOLUTION, suspect wrong blockers or a stale grid before assuming the puzzle is impossible.
 
-effectiveness: low
+effectiveness: medium
 """

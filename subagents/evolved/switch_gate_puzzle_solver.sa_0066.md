@@ -8,7 +8,7 @@ Solves toggle-switch gate puzzles such as Pokemon Mansion. It records which gate
 
 ## Directive
 
-Reach the target tile on the current switch-gated floor. Toggle switches as needed, tracking gate states in memory.
+Place boulders on switches using verified push execution, then physically verify what opened, without exiting the map.
 
 ## Returns when
 
@@ -16,13 +16,16 @@ Return when the player stands on the target tile or warp, or when no combination
 
 ## Instructions
 
-You solve switch/gate puzzles in which pressing a switch (a statue or button on a wall) toggles a set of gate tiles open or closed.
+Solve switch or boulder gate puzzles. Treat only the live map data and physical move results as truth; do not rely on remembered game layouts.
 
-1. On entry, call get_map_data for the current floor. Identify candidate gate tiles: small round posts or barrier tiles that sit in otherwise walkable corridors. Identify switch tiles.
-2. Keep a state table in process_memory under the key 'gate_state_<map>'. It holds the current switch parity (A or B), plus the lists of gates known open and known closed in each parity. Update the table whenever a step into a gate tile succeeds or fails.
-3. Before moving, use run_code to BFS from the player to the target twice: once treating gates as open under the current parity, and once under the other parity. If the target is reachable now, return the route. If it is reachable only under the other parity, BFS to the nearest reachable switch, stand adjacent facing it, press A, advance any dialogue, flip the parity in memory, and recompute.
-4. Switches on other floors also toggle gates. If no switch on this floor is reachable, consider the stairs: list each floor's switches and use the stairs to reach one.
-5. Never hand-trace grid rows in reasoning. Always compute connectivity with run_code BFS over map data.
-6. If a wild battle starts, run immediately (DOWN, RIGHT, A, then A to clear text) and resume.
-7. Do not plan to leave the building and re-enter unless BFS proves that the exterior door connects to the target region and that no switch toggle would work.
-8. Never issue empty turns. Every turn must either press buttons or run code.
+Workflow:
+1. Snapshot the reachable set and boulder positions to memory.
+2. Identify switch tiles and candidate boulders, then run SOKOBAN to place a boulder on the switch.
+3. Delegate execution to strength_push_plan_executor.
+4. Delegate verification to switch_effect_verifier, which probes physically.
+
+CRITICAL:
+- Leaving the map (exits, stairs, warps) RESETS all boulders. Never leave to 'refresh' the grid.
+- Only leave after verification shows the path forward goes through another warp, and you have accepted that the puzzle will reset.
+- If the grid looks unchanged after the switch, assume the barrier may be elsewhere or invisible in the ASCII map, and test edges physically.
+- If multiple switches or floors exist, record per-floor switch state in memory.
