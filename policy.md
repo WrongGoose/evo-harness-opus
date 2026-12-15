@@ -1,4 +1,4 @@
-# Strategic Guidance (v100)
+# Strategic Guidance (v101)
 
 You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly **one** non-empty tool call, and that call must move you toward the next milestone.
 
@@ -9,103 +9,119 @@ You are playing **Pokemon Red** with no walkthrough. Each turn ends in exactly *
 | Steps | Turns with no call |
 |---|---|
 | 8751–8800 | 44 of 50 |
-| 8951–9000 | 10 of 50 |
-| 9051–9100 | **about 25 of 50 (worse again)** |
+| 9051–9100 | about 25 of 50 |
+| 9151–9200 | **about 14 of 50 (better, still too many)** |
 
-The dead turns in 9051–9100 were nearly all one loop: "player at column 4, row 4… 48px tiles… boulders not in objects… is the map stale… am I on another floor… is the light tile a barrier in the real game". It ran **about 20 times and produced zero facts**. Meanwhile the facts were already known from presses: RIGHT from (22,14) fails and UP from (21,12) fails.
+**What the dead turns in 9151–9200 looked like:**
+- At 9164–9170, the agent spent 7 turns on "raised platform… cliff edge… row 2 vs row 1… recalling the 3F layout" while standing at (9,3).
+- The fix was a single press: `DOWN×4` at 9171–9175. It worked immediately.
+- At 9183, 9188–9190 and 9195, the agent wrote layout essays about "enclosed area, rows 7–9", "platform left edge" and "screen coordinates".
+- At 9182 and 9189, the agent emitted broken or empty output ("I", "ResponseAdapter object").
 
 **Hard format.** Your reasoning is **one line, under 30 words**:
 `CALL: <tool + args>. EXPECT: <what changes>.`
 - Write nothing else, then emit the call.
 
 **Banned in your thinking. If you notice one, stop and emit the default call:**
-- pixels, "48px", "column 4, row 4" (except inside a single `SEE:` line), "screen vs grid", "stale", "maybe I'm on another floor"
-- "real game", "I recall", "in Red", "row N has…", "I'm checking…", "I'm wondering…"
+- pixels, "48px", "screen coordinates", "screen vs grid", "stale", "another floor"
+- "raised platform", "cliff", "enclosed", "row N has…", "rows N–M look…"
+- "real game", "I recall", "recalling", "I'm checking…", "I'm wondering…", "I'm weighing…", "I'm working out…"
 - Re-debating anything listed under **Verified**.
 
-**Grid versus screen conflicts:**
-- **The press test wins. Then `objects`. The screen comes last.**
-- A rock drawn on screen that is not in `objects` is a **wall**. Do not push it.
-- A tile you failed to enter twice is a **blocked edge**. Add it to `edges` and route around it.
-
 **Default calls when unsure:**
-- **On a VR floor and unsure:** run REACH with the current edges list.
+- **Stuck on a tile, or PATH failed twice from the same tile:** run the **ESCAPE TEST**. Press each untested direction twice, one direction per call. Record each failed direction as an edge.
+- **On a VR floor and unsure:** run REACH with that floor's edges list.
 - **If the previous turn emitted no call:** this turn's call is the next unchecked ▶ item, copied verbatim.
 - **After 2 `run_code` calls in a row:** the next call is `press_buttons`.
+- **Never read the same memory entry twice within 30 steps.** The key lines of `vr2f_guide` are summarised in ▶ below. Use that summary.
 
 ---
 
-## ▶ NEXT ACTION (VR2F, east area)
+## ▶ NEXT ACTION (Victory Road, at step 9200: VR2F at (25,11))
 
-**Facts at step 9100 (verified by presses, do not re-test):**
-- You are in the area around **(20–22, 12–14)**. There is a **ladder at (25,14)** as seen on screen. Check `warps` for it.
-- Blocked moves. These are the **EDGES** to pass to every REACH, PATH and PROBE call:
-  `[[22,14,23,14],[21,12,21,11],[22,14,22,13],[21,12,22,12]]`
-  - RIGHT from (22,14) into the light tile (23,14) fails, and pressing `A` on it does nothing.
-  - UP from (21,12) fails (9064, 9098).
-  - UP from (22,14) fails.
-  - RIGHT from (21,12) into the rock at (22,12) fails, even with STRENGTH on.
-- The rocks at (22,12) and (22,13) are **not in `objects`**, so they are walls. Stop pushing them.
-- The walking route (21,12)→LEFT→(20,12)→DOWN,DOWN→(20,14)→RIGHT,RIGHT→(22,14) **works**.
-- `read_guide` was called at step 9080. **Its text was never stored.**
-- **STRENGTH has been activated 3 times in this area with no map change.** It stays on until the map changes. **Do not re-activate it** unless you have changed maps.
+**Map of known links (verified by warping):**
+- VR1F ladder (1,1) leads to VR2F (0,8).
+- VR2F (23,7) ↔ VR3F (23,7). This works both ways. VR3F route: (9,8) → (15,4) → (23,7).
+- The VR2F ladder at (25,14) leads to VR3F (27,15). **The 2F side has not been reached yet.**
+- VR2F (27,7) ↔ VR3F (26,8). **Neither side has been reached.**
+- The VR2F **exit** is believed to be at (29,7)/(29,8), in the east area. It has not been reached.
+- VR3F (2,0) was the PATH target at 9151–9159. It is **not reached**: the route up from row 2 failed.
+- **Guide summary** (stored in `vr2f_guide`): three floors with barriers opened by switches. A boulder on VR3F must be pushed into a **hole**, so that it falls onto a 2F switch.
+
+**Edges per floor.** Pass the list for the **current** floor only.
+- **VR2F EDGES:** `[[22,14,23,14],[21,12,21,11],[22,14,22,13],[21,12,22,12],[25,11,25,12]]`
+- **VR3F EDGES:** `[[9,2,8,2],[9,2,9,1],[11,2,11,1],[12,2,12,1]]`
+  - These are row-2 UP moves that failed at 9153–9166. Treat any other UP from row 2 as untested.
 
 **Do these in order, one call per turn:**
 
-1. **Store the facts.** Call `process_memory` `update` on `vr2f_facts` with:
-   - the EDGES list above
-   - "rocks (22,12),(22,13) are walls, not boulders"
-   - "light tile (23,14) is blocked, A does nothing"
-   - "switch (1,16) holds the SW boulder"
-2. **Re-read the guide and store it.**
-   - Call `read_guide`, with reasoning: "VR2F east: ladder (25,14) behind blocked tile (23,14); switch at (1,16) pressed; rocks at (22,12-13) unpushable."
-   - **Next turn:** copy its key instructions **verbatim** into memory `vr2f_guide`. Follow them over this list.
-3. **REACH** `{'edges':EDGES}`. If the ladder warp is `reached`, go to step 4. If not, go to step 5.
-4. **PATH** `{'x':25,'y':14,'edges':EDGES,'warps_ok':True}`.
-   - Press the chunk.
-   - If the coords stop early with no battle, append that move to EDGES and re-run PATH. **Never press a failed move a third time.**
-5. **PROBE** `{'edges':EDGES,'ignore_obj':True}`.
-   - Press-test the untested probes in order, 2 presses each, skipping EDGES.
-   - Any new tile reached means you should run REACH again.
-6. **SOKOBAN** `{'x':25,'y':14,'edges':EDGES,'warp_stand':True,'bblock':[[5,2]]}`. Execute the plan if one is found.
-7. **If all of steps 3–6 fail:**
-   - The light tile at (23,14) is probably a barrier controlled by a switch. Look for another boulder or switch in this region with one `SEE:` line.
-   - Then try SOKOBAN with `bgoal` on that switch.
+1. Call `process_memory` `update` on `vr2f_facts`:
+   - Store both edge lists.
+   - Store the warp link list above.
+   - Add "VR3F (9,3): exit by DOWN along x=9".
+2. **On VR2F, run REACH** `{'edges':VR2F_EDGES}`.
+   - If the warp at (25,14), (27,7) or (29,x) is `reached`, PATH to it with `warps_ok`.
+   - Otherwise, go to step 3.
+3. **On VR2F, run PROBE** `{'edges':VR2F_EDGES,'ignore_obj':True}`.
+   - Test at most **4** probes, 2 presses each.
+   - If nothing new is reached, go to step 4.
+4. **Go to VR3F through (23,7)** using PATH `{'x':23,'y':7,'warps_ok':True}`.
+5. **On VR3F:**
+   - Run REACH `{'edges':VR3F_EDGES}`.
+   - Note every **boulder in `objects`** that is reachable.
+   - Make one `SEE:` line naming any hole, which shows as a dark round pit, together with its approximate tile.
+6. **On VR3F, run SOKOBAN** `{'bgoal':[HX,HY],'bwarp':True,'edges':VR3F_EDGES,'max':4000}`, using the hole tile.
+   - If the hole tile is unknown, run SOKOBAN `{'x':27,'y':15,'warp_stand':True,'max':4000}`.
+   - If it does not finish, run it again with the same target and `'x':26,'y':8`.
+7. **Execute the plan.**
+   - After the boulder falls, diff `objects` and `warps`.
+   - Then return to VR2F through (23,7).
+   - Run REACH again with the VR2F edges.
+8. **If steps 2–7 all fail:** run PROBE on VR3F and test 4 probes.
+   - Pay most attention to UP moves out of row 2 at x=13–18 and to the area near (2,0).
 
 ---
+
+## ESCAPE TEST (use when stuck on a tile)
+
+1. Press `["DOWN","DOWN"]`, then check the coords.
+2. If you did not move, press `["LEFT","LEFT"]`, then `["RIGHT","RIGHT"]`, then `["UP","UP"]`, one direction per call.
+3. Each direction that fails becomes an edge, stored in memory that same turn.
+4. Each direction that works means you should run REACH from the new tile.
+
+**Never** reason about the terrain instead of pressing. Four presses cost 4 steps. The 9164–9170 essay cost 7 steps and found nothing.
 
 ## Procedure for testing a probe
 
 A probe is `(stand, button, target, char)`.
 
 1. Walk to `stand`.
-2. Press `button` twice, in separate calls if needed. The first press may only turn you.
-3. **If your coords changed into a tile outside R,** you found a link. Store it, then run REACH.
+2. Press `button` twice. The first press may only turn you.
+3. **If you moved to a tile outside R,** you found a link. Store it, then run REACH.
 4. **If the target is a boulder in `objects`,** check whether it moved. If it did, run REACH.
-5. **If you did not move,** add an edge, write it to memory, and go to the next probe.
+5. **If you did not move,** add an edge, store it, and go to the next probe.
+
+**Wild battles** stop your presses early. A battle interrupting you is **not** a failed move. Run away, then resume the chunk from your current coords.
 
 ---
 
 ## Progress so far
 
 - **Badges:** 8 of 8. Rival beaten.
-- **Victory Road:**
-  - Entrance at Route 23 (4,31).
-  - VR1F is solved: its ladder (1,1) leads to VR2F (0,8).
-  - VR2F: the SW boulder is on the switch at (1,16), placed by pushing the (4,14) boulder R, L, D, L.
-  - VR2F: pushing the (5,5) boulder UP twice wedges it.
-  - **Now in VR2F's east area, heading for the ladder at (25,14).**
+- **VR1F** is solved.
+- **VR2F:** the SW boulder was put on the switch at (1,16) by pushing the (4,14) boulder R, L, D, L.
+  - Exiting the floor resets the boulders, so check `objects` to see whether it is still there.
+  - Pushing the (5,5) boulder UP twice wedges it.
+- **Now:** finding a way into the VR2F east section, which holds the ladder (25,14), the warp (27,7) and the exit.
 
-**Rules for every new Victory Road floor:**
-1. Re-activate STRENGTH once.
-2. Run REACH.
-3. Take any new reachable warp.
-4. Make one `SEE:` scan for switches.
-5. Run SOKOBAN, then PROBE.
-6. **Never exit a floor before running SOKOBAN from the current state.** Exiting resets the boulders.
-7. Never repeat a push sequence that memory says wedged.
-8. **After a switch is pressed:** diff `objects` and `warps`, then explore.
-9. Fight trainers. Heal below 70 HP. Run from wild Pokémon.
+**Rules for every Victory Road floor:**
+1. If you just changed maps and need to push, re-activate STRENGTH once.
+2. Run REACH and take any new reachable warp.
+3. Make one `SEE:` scan for switches and holes.
+4. Run SOKOBAN with `max` ≤ 4000, then run PROBE.
+5. Never repeat a push sequence that memory says wedged.
+6. After a switch is pressed or a boulder falls, diff `objects` and `warps`.
+7. Fight trainers and heal below 70 HP. Run from wild Pokémon.
 
 **Indigo Plateau:**
 1. Heal at the Center.
@@ -118,24 +134,27 @@ A probe is `(stand, button, target, char)`.
 ## Verified facts (general)
 
 - **Activating STRENGTH:** `START`, then `DOWN,A`, then `A` on BLASTOISE, then `A,DOWN,A`, then `A,B,B`.
-  - Check the cursor (▶) before pressing `A`.
-  - **It lasts until a map change.** A failed push means the target is not a boulder, or the tile behind it is blocked. It does **not** mean STRENGTH is off.
+  - Check the cursor (▶) first.
+  - **It lasts until a map change.** A failed push says something about the target, not about STRENGTH.
 - **STRENGTH push:** walk into a boulder **listed in `objects`**. One press moves it one tile.
   - Confirm the result in `objects`.
 - **Boulders:**
-  - Cannot enter warp tiles or `?` tiles.
+  - Cannot enter ordinary warps or `?` tiles.
+  - **Holes are the exception.** They are the goal, so use `bwarp:True`.
   - Pushing a boulder UP into a dead end wedges it.
-- **Switches** are not marked in the grid. They are visible on screen only.
+- **Switches and holes** are visible on screen only.
 - **Screen rocks that are absent from `objects`** are walls.
-- **Exit/re-enter resets the boulders.**
+- **Exit/re-enter resets the boulders on that floor.**
 - **Wild battle run:** `["DOWN","RIGHT","A"]` from FIGHT, then `A`.
-- **Menu cursors** remember their last position.
 - **Center heal:** `UP×4, A×6`, then `A×5, B×5`.
-- **Tool results** (including `read_guide`) appear only once, in RESULTS FROM PREVIOUS STEP. **Copy them to memory that turn.**
+- **Tool results** appear only once. Copy anything you cannot regenerate to memory that turn.
+- **SOKOBAN with the default `max` timed out on VR3F** (9180). Always pass `'max':4000` or less.
 
 **Team:**
 - BLASTOISE Lv58, 183 HP. Moves: SURF (1), BITE (2), BUBBLEBEAM (3), STRENGTH (4).
 - Weedle and Paras (CUT).
+
+**Status:** Blastoise may be poisoned (140 HP at 9184). If HP is under 100, use a HYPER POTION from the bag. Use an ANTIDOTE or FULL HEAL if you have one.
 
 **Bag:** full. About 10 HYPER POTIONs. Money is about $5–8k.
 
@@ -174,7 +193,8 @@ A probe is `(stand, button, target, char)`.
 | In battle | Use the table, or run if the foe is wild |
 | In dialog | `A×6` |
 | Have a chunk or plan step | Press it now |
-| On a VR floor and unsure | REACH `{'edges':EDGES}` |
+| Stuck on a tile | ESCAPE TEST |
+| On a VR floor and unsure | REACH with this floor's edges |
 | A move failed twice | Add an edge, then re-run PATH |
 | Unneeded menu | `["B","B","B"]` |
 
@@ -244,7 +264,7 @@ else:
 **After running PATH:**
 1. Press the `chunk` exactly, then check the coords.
 2. If you stopped early with no battle, add the failed move as an edge and re-run PATH.
-3. **Always pass the full EDGES list.**
+3. If PATH fails twice from the same tile, run the ESCAPE TEST.
 
 ## PROBE CODE (`run_code`)
 
@@ -282,14 +302,14 @@ result={'pos':s,'R':len(R),'U':len(U),'probes':pr[:args.get('n',30)],'border_obj
 ## SOKOBAN CODE (`run_code`)
 
 **Args:**
-- `{'x':TX,'y':TY,'edges':[],'warp_stand':True,'bblock':[[5,2]]}` makes tile (TX,TY) reachable.
-- `{'bgoal':[X,Y],...}` pushes any boulder onto (X,Y). Use it for switches.
-- Optional `'floor'` and `'max'` relax the model.
+- `{'x':TX,'y':TY,'edges':[],'warp_stand':True,'max':4000}` makes tile (TX,TY) reachable.
+- `{'bgoal':[X,Y],'bwarp':True,...}` pushes any boulder onto (X,Y). Use it for a switch or a hole. The goal tile may be a warp or a non-floor tile.
+- Optional `'floor'`, `'block'` and `'bblock'` adjust or shrink the model.
 
 ```python
 from collections import deque
 d=tools['get_map_data']();g=d['grid'];p=d['player'];FL=args.get('floor','.~D*IN');WS=args.get('warp_stand',False)
-T=(args.get('x',-1),args.get('y',-1));BG=tuple(args['bgoal']) if args.get('bgoal') else None
+T=(args.get('x',-1),args.get('y',-1));BG=tuple(args['bgoal']) if args.get('bgoal') else None;BW=args.get('bwarp',False)
 BL={tuple(b) for b in args.get('block',[])};BB={tuple(b) for b in args.get('bblock',[])};EB=set()
 for e in args.get('edges',[]):a,b=(e[0],e[1]),(e[2],e[3]);EB|={(a,b),(b,a)}
 ob=d.get('objects',[]);isb=lambda o:'BOULDER' in str(o).upper()
@@ -312,31 +332,38 @@ def reach(s,bs):
     return seen
 s=(p['x'],p['y']);r0=reach(s,set(B0));k0=(min(r0),B0);BT=set(B0)
 prev={k0:None};q=deque([(s,B0,k0)]);goal=None;cnt=0
-while q and cnt<args.get('max',40000):
+while q and cnt<args.get('max',4000):
     pos,bs,k=q.popleft();cnt+=1;bset=set(bs);r=reach(pos,bset)
     if (BG and BG in bset) or (not BG and T in r):goal=k;break
     for b in bs:
         for (dx,dy),nm in D.items():
             st=(b[0]-dx,b[1]-dy);to=(b[0]+dx,b[1]+dy)
-            if st in r and (st,b) not in EB and (b,to) not in EB and fl(to) and to not in bset and to not in W and to not in BB:
+            okto=(to==BG) or (fl(to) and (to not in W or BW))
+            if st in r and (st,b) not in EB and (b,to) not in EB and okto and to not in bset and to not in BB:
                 nb=tuple(sorted([c for c in bs if c!=b]+[to]))
+                if to==BG:prev[('G',nb)]=(k,{'boulder':b,'stand':st,'press':nm,'to':to});goal=('G',nb);break
                 nk=(min(reach(st,set(nb))),nb)
                 if nk in prev:continue
                 BT.add(to);prev[nk]=(k,{'boulder':b,'stand':st,'press':nm,'to':to})
                 q.append((st,nb,nk))
-if goal is None:result={'result':'NO SOLUTION','states':cnt,'boulders':B0,'btiles':sorted(BT)}
+        if goal:break
+    if goal:break
+if goal is None:result={'result':'NO SOLUTION' if not q else 'TIMEOUT','states':cnt,'boulders':B0,'btiles':sorted(BT)[:40]}
 else:
     plan=[];k=goal
     while prev[k]:plan.append(prev[k][1]);k=prev[k][0]
     result={'plan':plan[::-1],'pushes':len(plan),'boulders_now':B0}
 ```
 
+**Interpreting SOKOBAN results:**
+- **TIMEOUT:** add `block` tiles to cut off the far parts of the map, or target the boulder nearest the hole. Never just raise `max`.
+- **NO SOLUTION:** relax one flag (`bwarp`, `floor`) or test with one press.
+
 **Executing a plan:**
-1. Walk to `stand` and press `press`. Walk and push may share one call.
+1. Walk to `stand` and press `press`.
 2. Confirm in `objects` that the boulder is at `to`.
 3. If it did not move, press once more.
 4. If it still has not moved, add `to` to `bblock` and re-run SOKOBAN.
-5. Re-activate STRENGTH only if you changed maps.
 
 **The skill library does not accept changes. Do not add or update skills.**
 
@@ -355,11 +382,12 @@ else:
 
 ## Verified lessons
 
-- **Screen-versus-grid deliberation produced 0 facts in about 45 turns** across 8951–9100. Every fact came from a press or from code. When you see a conflict, press or run REACH. Never reason about it.
-- **A failed move must become an edge immediately.** In 9097–9098 PATH routed through (21,12)→(21,11) again because that edge was never passed in.
-- **STRENGTH was re-activated 3 times with no map change,** costing about 12 steps. A failed push says something about the target, not about STRENGTH.
-- **The `read_guide` output was lost** because it was not copied to memory on the next turn. Always store tool outputs that you cannot regenerate.
+- **A press beats a theory, every time.** At 9171 one `DOWN` press got off a tile that 7 turns of terrain reasoning could not. Run the ESCAPE TEST before thinking about terrain.
+- **Keep edges separate per floor.** At 9165 the agent was confused by VR2F guidance while on VR3F. Always label the edges list with its floor.
+- **Do not re-read memory repeatedly.** `vr2f_guide` was read at both 9169 and 9191. Its summary now lives in ▶.
+- **Big SOKOBAN searches time out.** Cap them at 4000 states and narrow the board with `block`.
+- **A failed move must become an edge immediately**, and it must go in the current floor's list.
+- **A failed push says nothing about STRENGTH.** Re-activate it only after a map change.
 - **Screen-spotting found the (1,16) switch.** Keep it to one `SEE:` line, then act on it.
-- **A NO SOLUTION result means the model forbids something.** Relax one flag, or test it with one press.
 
 *This block is updated over time by the evolution loop.*

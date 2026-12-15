@@ -8,7 +8,7 @@ Walks the player to a target tile on the current map in one subagent call. It re
 
 ## Directive
 
-Walk to target tile (x,y) on the current map, treating the listed tiles as blocked; flee wild battles automatically.
+Walk to the target tile in verified chunks, saving blocked edges to memory and fleeing wild encounters inline; return UNREACHABLE with the reachable warps if no path exists.
 
 ## Returns when
 
@@ -16,21 +16,16 @@ Return 'arrived' with final coords/map, or 'unreachable'/'trainer_battle' with c
 
 ## Instructions
 
-Goal: reach the target (x,y) on the current map. Optionally the goal is a warp tile that takes you to a new map.
+Walk a BFS path toward the target in chunks of at most 8 presses.
 
-Setup: keep a set BLOCKED, starting with the caller-provided extra blocked tiles (closed gates, statues, NPC tiles).
+Before planning, load the blocked edges saved in memory under nav_edges/<map>. These are directed pairs (x1,y1)->(x2,y2) and include cliff and raised-platform edges.
 
-Loop:
-1) Call get_game_state.
-   - If the context is battle and it is a wild battle, call execute_custom_subagent with wild_flee_runner, then continue.
-   - If it is a trainer battle, return 'trainer_battle'.
-   - If it is dialogue, press A once, then continue.
-2) If the position equals the target, or the map changed and a map change was the goal, return success.
-3) Call run_code to: get collision data (get_map_data), run BFS from the current tile to the target, treat BLOCKED and NPC tiles as walls, and output the direction list.
-4) Press the first chunk of up to 8 moves with press_buttons, then call get_game_state again.
-5) Verify the result:
-   - If the coords did not move on the first step of the chunk, the next tile is effectively blocked. Add it to BLOCKED and recompute.
-   - If the same tile gets blocked twice, also try blocking its row neighbor. Gates are often 2 tiles wide (e.g. (16,16)-(17,16)).
-6) If BFS finds no path, return 'unreachable' with the current BLOCKED set. The orchestrator should then consider pressing a switch via switch_gate_state_solver.
+After each chunk, compare the actual position with the expected position:
+- If the player stopped early and no battle occurred, the next move in the chunk is blocked. Append that directed edge to nav_edges/<map> immediately.
+- If a wild battle started (context == battle), select RUN and close the 'Got away safely' text. Then re-read the position; the encounter interrupted the chunk, so do NOT record a blocked edge.
 
-Always report the BLOCKED tiles you discovered so the orchestrator can reuse them. Do not reason about which gates 'should' be open; trust only movement results and collision data.
+Treat ledges as one-way. Treat platform edges as blocked in both directions until a move across them is observed.
+
+If the same start tile fails to make progress twice, run a flood fill reachability check to the target using the saved edges:
+- If the target is unreachable, return UNREACHABLE together with the set of reachable warps.
+- Never re-run an identical PATH more than twice.
