@@ -1,0 +1,3 @@
+# Victory Road general strategy (game knowledge) + empty-turn warning
+
+In Pokemon Red, Victory Road boulder puzzles work like this: push the boulder onto the floor switch to open the barrier. On 3F, pushing a boulder into a HOLE drops it to the floor below, where it lands near a switch. Elevation changes (raised platforms) can only be crossed at stairs or ladders, and a reachability grid ignores elevation, so verify by pressing buttons. Several recent turns logged 'ResponseAdapter object' with no action. Always emit exactly one tool call per turn. Avoid long run_code planning chains: after 2 failed PATH reruns in one area, physically try another direction or take a warp.

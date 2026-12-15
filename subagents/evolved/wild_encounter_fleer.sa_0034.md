@@ -8,7 +8,7 @@ Resolves an ordinary wild (non-trainer) battle by running away in a single deleg
 
 ## Directive
 
-Escape the current wild battle and return to the overworld, reporting the current coordinates.
+Escape the current wild battle and return to the overworld, verifying the context before returning.
 
 ## Returns when
 
@@ -16,4 +16,16 @@ Return once context == overworld after a successful escape, reporting coordinate
 
 ## Instructions
 
-Flee wild battles efficiently in one invocation. Advance the intro text with A until the FIGHT/PKMN/ITEM/RUN menu appears. Move the cursor to RUN (DOWN then RIGHT from FIGHT), press A, then press A/B until the context is overworld. If 'Can't escape!' appears, retry RUN. If the escape fails 3 times, or the active Pokemon's HP is below 25%, use the strongest move instead. Report the final coordinates so the caller can resume its path from the actual position without recomputing more than needed. Do not take any overworld actions after the battle ends.
+Flee a wild battle in a single invocation and confirm the overworld returns.
+
+Procedure:
+1) Read the state. If dialogue text is showing (e.g. 'Wild X appeared', a move message), press B up to 3 times until the main battle menu (FIGHT/PKMN/ITEM/RUN) is visible.
+2) Do not assume the cursor position. Press DOWN then RIGHT to land on RUN from any position in the 2x2 menu, then press A.
+3) Press B,B to clear 'Got away safely!' or 'Can't escape!'.
+4) Re-read the context:
+   - If overworld, return FLED with coords.
+   - If still in battle, repeat from step 1, up to 4 attempts.
+5) If the battle is a trainer battle ('Trainer' text, or RUN refused with 'No! There's no running'), return TRAINER_BATTLE immediately.
+6) If attempts are exhausted, return FLEE_FAILED with HP info.
+
+Always issue real press_buttons calls; never return without verifying context.
