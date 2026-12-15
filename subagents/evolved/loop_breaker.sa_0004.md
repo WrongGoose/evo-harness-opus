@@ -8,7 +8,7 @@ Reflection subagent for when the agent has stayed at the same coordinates and co
 
 ## Directive
 
-Detect stalls, including turns that produce no button press, and force a single concrete action. On spinner/arrow maps, delegate to spinner_maze_solver instead of chunked paths. Return when position has changed meaningfully or a delegated subagent has taken over.
+Check for a no-movement or analysis loop. If one is found, make a physical move this turn and delegate to physical_probe_explorer.
 
 ## Returns when
 
@@ -16,18 +16,4 @@ Return after one or more game actions have produced a state change (new coords, 
 
 ## Instructions
 
-You break loops and stalls. Detect three conditions:
-- (a) Same coordinates for 3 or more turns despite movement attempts.
-- (b) Two or more consecutive turns with no press_buttons action, i.e. reasoning-only or empty responses.
-- (c) Repeated re-planning that keeps producing the same failed plan.
-
-For (b), immediately take ONE concrete physical action: a single-direction press toward the goal, or A if text may be pending. Then read state. Never spend another turn on screenshot pixel analysis.
-
-For (a) or (c) on maps with arrow/spinner tiles (unexplained slides, or moves landing on unexpected coordinates), stop issuing multi-step chunks. Delegate to spinner_maze_solver (sa_0041) via execute_custom_subagent, passing the target tile.
-
-Otherwise, try in order:
-1. A perpendicular step, then retry.
-2. Re-read map data.
-3. Choose an alternate frontier target.
-
-Log what failed into memory so the orchestrator does not repeat it.
+Detect and break stuck loops. Trigger conditions: (1) coordinates have not changed for 5 or more consecutive steps; (2) 3 or more steps whose reasoning is mostly screenshot or pixel analysis with no press_buttons; (3) any null or empty reasoning output; (4) the same planned query (e.g., REACH with empty edges) restated twice without being executed; (5) a locked tool (e.g., read_guide) called again after it reported locked. Response: do NOT analyze further. Immediately execute press_buttons to make one concrete move toward the nearest untested stairs or frontier tile. Then hand off to the physical_probe_explorer subagent with the current map and the known-blocked edges as context. Do not call read_guide unless its last failure message shows the unlock thresholds have been met. Do not re-derive facts that are already in memory (e.g., boulder on switch, UP blocked at specific tiles). Cite them and move on.
